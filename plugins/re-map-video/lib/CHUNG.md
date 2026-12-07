@@ -20,14 +20,27 @@
 ## Các bước
 
 1. **Hồ sơ**: có `ho-so.json` chưa? Chưa thì dùng skill `ho-so` (hoặc `python3 -I "$LIB/hoso.py" new ho-so.json`). Kiểm: `python3 -I "$LIB/hoso.py" check ho-so.json <tuyen>`; thiếu thì `hoso.py ask ho-so.json <tuyen>` để in câu hỏi cho sale.
-2. **Lên tập**: lệnh `plan` của từng skill tạo `<thu-muc>/<tuyen>-<tap>/scenes.json`. Mỗi tập là một video riêng. Sửa tiêu đề trong `scenes.json` cho tự nhiên: 2 dòng, mỗi dòng ngắn (chữ tự co lại cho vừa một hàng). Câu hook ở intro nên là câu hỏi khách hay hỏi.
-3. **Lời thoại (bắt buộc, video không có giọng là video chết)**: `plan` tự soạn nháp `"vo"` cho từng cảnh (đánh dấu `"vo_nhap": true`) từ đúng số trên màn hình. Viết lại từng câu như sale đang kể chuyện: câu hỏi mở đầu gây tò mò, nói số kèm ý nghĩa ("14 trường ngay trong quãng đi bộ"), câu nối giữa các cảnh, không đọc lại y chữ trên màn hình, không giả định nhu cầu của khách. Xong thì xoá `"vo_nhap"`. Trước khi viết, đọc `~/.zerotts/voice_dict.json` (số viết bằng chữ số được, tts.py tự đọc; không dùng ~ · /; tiền viết "4 tỷ 80 triệu", không viết "4,08 tỷ").
+2. **Lên tập**: lệnh `plan` của từng skill tạo `<thu-muc>/<tuyen>-<tap>/scenes.json`. Mỗi tập là một video riêng. Sửa tiêu đề trong `scenes.json` cho tự nhiên: 2 dòng, mỗi dòng ngắn (chữ tự co lại cho vừa một hàng). Tiêu đề intro là hook (xem mục **Hook 3 giây đầu**), không đặt dạng câu hỏi.
+3. **Lời thoại (bắt buộc, video không có giọng là video chết)**: `plan` tự soạn nháp `"vo"` cho từng cảnh (đánh dấu `"vo_nhap": true`) từ đúng số trên màn hình. Viết lại từng câu như sale đang kể chuyện: câu đầu là hook theo mục **Hook 3 giây đầu**, nói số kèm ý nghĩa ("14 trường ngay trong quãng đi bộ"), câu nối giữa các cảnh, không đọc lại y chữ trên màn hình, không giả định nhu cầu của khách. Xong thì xoá `"vo_nhap"`. Trước khi viết, đọc `~/.zerotts/voice_dict.json` (số viết bằng chữ số được, tts.py tự đọc; không dùng ~ · /; tiền viết "4 tỷ 80 triệu", không viết "4,08 tỷ").
    `make` tự sinh giọng ZeroTTS (chỉ sinh lại câu đổi chữ), giãn cảnh theo câu đọc, tự thêm **phụ đề** (2 dòng ngắn, chữ sáng dần theo lời, số to hơn). **Không dùng âm thanh hiệu ứng** (vút, tích, ding…): chỉ giọng đọc + nhạc nền. Nhạc tự hạ xuống 0.12. Giọng: `"voice_name"` trong scenes.json (baotrang, maichi, kimoanh, quangminh, giahuy, tiendat…). Đã có model ZeroTTS trên máy thì đặt `PYTTS=<python có zerotts>` và `ZEROTTS_MODEL=<thư mục>`; không thì `setup_tts.sh` tự cài lần đầu.
    Nghe lại 1–2 câu có số lớn (chép bằng Whisper nếu có) trước khi render bản giao. Tắt phụ đề: `"captions": false`.
 4. **Dựng**: lệnh `make` của skill → `index.html`. Nếu báo tập > 75s thì chuyển bớt cảnh sang tập khác.
 5. **Kiểm**: `npx --yes hyperframes@0.9.92 lint <tap>` (0 lỗi), `snapshot <tap> --at <giữa mỗi cảnh>` và xem contact sheet: chữ không tràn, không đè nhau, số đúng hồ sơ.
 6. **Render (một lần, ra thẳng bản giao)**: `npx --yes hyperframes@0.9.92 render <tap> --crf 23 --max-bitrate 6M --buffer-size 12M -o <tap>/renders/<tên>_fhd.mp4`.
    Không render bản gốc rồi nén lại: tốn gấp đôi dung lượng lúc chạy, máy người dùng có thể thiếu chỗ hoặc không có quyền xoá. Âm lượng đã chuẩn từ lúc sinh giọng (`make` đưa giọng về -18 LUFS, bản render ra khoảng -14 LUFS), không cần loudnorm sau. Báo người dùng đường dẫn file, không tự mở.
+
+## Hook 3 giây đầu
+
+Người xem quyết định lướt hay ở lại trong 3 giây đầu, nên câu mở đầu (lời đọc và tiêu đề intro) phải nói ngay **cái quan trọng nhất của tập**: con số hoặc lợi thế mạnh nhất, cụ thể, có nguồn.
+
+- **Không mở bằng câu hỏi** hay câu dẫn chung chung. Bỏ hẳn kiểu: "Sống ở đây thế nào, cùng em điểm qua…", "Pháp lý tới đâu rồi?", "Quanh nhà có gì?", "Em nói nhanh về … cho anh chị nắm", "Hôm nay em giới thiệu…".
+- **Nói thẳng điểm chính**, tên dự án đi kèm:
+  - "Bcons Aria, ra ga metro số 1 chỉ hơn 2 cây số."
+  - "Trong một cây số quanh Bcons Aria đã có 5 trường học."
+  - "Bcons Aria đã có quy hoạch 1/500 và được miễn giấy phép xây dựng."
+- Tiêu đề intro trên màn hình là cùng điểm đó, rút gọn thành 2 dòng: "METRO SỐ 1 / CÁCH 2,5 KM", không phải "QUANH ĐÂY / ĐƯỜNG SÁ RA SAO?".
+- Cảnh intro chỉ là cảnh hook: không chào hỏi, không giới thiệu "video này nói về…". Phần giải thích để các cảnh sau.
+- Tiêu đề intro mặc định do `plan` tạo ra còn dạng câu hỏi, chỉ là chỗ giữ chỗ: luôn thay bằng hook của tập. `make` cảnh báo nếu lời intro còn câu hỏi hoặc câu dẫn cứng.
 
 ## Cắm pin theo lời (cách dựng chính cho tuyến bản đồ)
 

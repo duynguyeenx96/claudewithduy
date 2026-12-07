@@ -64,7 +64,7 @@ Headline 2 dòng, mỗi dòng ≤ 14 ký tự (font 96px, khung 888px). `label` 
 
 - **music** (mặc định): nhạc nền. Lấy nhạc qua `/media-use` (`media-use resolve --type bgm --intent "luxury real estate cinematic, calm piano + strings"`) — cần `npx hyperframes auth login` (miễn phí). Không có → render không tiếng, báo người dùng.
 - **Kịch bản thoại (ai_voice / aroll gợi ý)**: một mạch tư vấn, không đọc rời từng cảnh.
-  - Intro = hook dạng câu hỏi về lợi thế lớn nhất (vd "Ở Dĩ An, nhưng vào trung tâm chỉ bằng một chuyến metro?").
+  - Intro = hook nói thẳng lợi thế lớn nhất trong 3 giây đầu, không đặt câu hỏi (vd "Bcons Aria, lên metro ở Suối Tiên là vào tới Bến Thành"). Quy tắc: CHUNG.md mục Hook 3 giây đầu.
   - Chọn 1 lợi thế xuyên suốt (metro, cao tốc, sông…) và quay lại nó ở điểm xa: không đọc "cách 21 km" trơ trọi mà nói cách đi nhanh
     (vd "lên metro ở Suối Tiên, khoảng 30 phút tới Bến Thành"). Đổi luôn `headline` + `sub` của beat đó cho khớp lời.
   - Mỗi tiện ích = 1 nhu cầu của người mua (con nhỏ/người già → bệnh viện; con đi học → trường; cuối tuần → TTTM; công tác → sân bay).

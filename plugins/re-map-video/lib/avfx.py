@@ -155,6 +155,12 @@ def ensure_voice(pdir, cfg):
     nhap = [s["id"] for s in scenes if s.get("vo_nhap")]
     if nhap:
         print(f"  LƯU Ý: {len(nhap)} cảnh còn lời nháp tự sinh ({', '.join(nhap)}): viết lại cho tự nhiên rồi xoá \"vo_nhap\".")
+    for s in scenes:  # hook 3 giây đầu: không mở bằng câu hỏi / câu dẫn cứng (CHUNG.md)
+        if s["type"] == "intro":
+            v = s["vo"].lower()
+            cung = [c for c in ("cùng em", "điểm qua", "em nói nhanh", "hôm nay em", "giới thiệu", "thế nào", "ra sao", "có gì") if c in v]
+            if "?" in v or "[viết hook" in v or cung:
+                print(f"  CẢNH BÁO hook: lời intro ({s['id']}) mở bằng câu hỏi / câu dẫn ({', '.join(cung) or '?'}). Nói thẳng con số hoặc lợi thế mạnh nhất (CHUNG.md, Hook 3 giây đầu).")
     ad = os.path.join(pdir, "assets", "audio")
     os.makedirs(ad, exist_ok=True)
     voice = cfg.get("voice_name", "baotrang")
@@ -307,7 +313,7 @@ def draft(s, name=""):
     t, T = s["type"], [x for x in s.get("title", []) if x]
     title = " ".join(T).lower()
     if t == "intro":
-        return f"{_cap(title)}{'' if title.endswith('?') else '.'} Em nói nhanh về {name} cho anh chị nắm."
+        return f"{name}: [viết hook, nói thẳng con số / lợi thế mạnh nhất của tập, không đặt câu hỏi]."
     if t == "outro":
         return f"{s.get('sub', '')}. {CTA_VO}"
     if t == "checklist":
