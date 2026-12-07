@@ -293,7 +293,7 @@ def tap_tai_chinh(d):
         taps["thanh-toan"] = [intro(d, "TIẾN ĐỘ THANH TOÁN", ["TRẢ THEO", "TỪNG ĐỢT"]),
                               {"type": "timeline", "k": f"{len(tt)} ĐỢT · TỔNG {pct(acc, 0)}", "title": ["LỊCH", "THANH TOÁN"], "items": items,
                                "src": src_line(d, ["gia.thanh_toan", "gia.tong_vnd"])},
-                              outro(d, ["GIỮ CHỖ", "SỚM HƠN"], "Chính sách thanh toán có thể đổi theo đợt mở bán")]
+                              outro(d, ["HỎI KỸ", "LỊCH TRẢ TIỀN"], "Lịch thanh toán có thể đổi theo thoả thuận hoặc đợt mở bán")]
     return taps
 
 
