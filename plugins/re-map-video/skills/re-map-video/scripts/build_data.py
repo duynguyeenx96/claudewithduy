@@ -7,7 +7,8 @@ Writes <project_dir>/assets/map/*.jpg, assets/photos/*, assets/data.js
 
 Free data sources only:
   - ESRI World Imagery tiles (attribution: "Esri, Maxar, Earthstar Geographics")
-  - OSRM public demo router (driving distance + route geometry)
+  - Khoảng cách mặc định là đường chim bay (project.json "khoang_cach": "chim-bay");
+    "duong-xe" thì dùng OSRM public demo router (đường lái xe + hình tuyến)
   - Overpass API (Metro line geometry, optional)
 """
 import json, math, os, sys, time, io, urllib.request, urllib.parse
@@ -92,6 +93,12 @@ def mosaic(name, lat, lon, z, half_tiles_x, half_tiles_y, outdir, frame, cache):
     return {"src": f"assets/map/{fn}", "x0": round(left), "z0": round(top), "x1": round(right), "z1": round(bottom), "level": z}
 
 
+def haversine_km(a, b):
+    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 6371 * 2 * math.asin(math.sqrt(h))
+
+
 def osrm(a, b):
     u = f"https://router.project-osrm.org/route/v1/driving/{a[1]},{a[0]};{b[1]},{b[0]}?overview=full&geometries=geojson"
     r = json.loads(get(u))["routes"][0]
@@ -161,12 +168,18 @@ def main():
         os.makedirs(d, exist_ok=True)
 
     speed = cfg.get("city_speed_kmh", 35)
+    chim_bay = cfg.get("khoang_cach", "chim-bay") != "duong-xe"
     pois = []
-    print("routes…")
+    print("routes…" + (" (đường chim bay)" if chim_bay else " (OSRM, đường lái xe)"))
     for p in cfg["pois"]:
-        km, mins, coords = osrm((lat0, lon0), (p["lat"], p["lon"]))
-        mins = max(mins, km / speed * 60)  # OSRM is free-flow; floor at city speed
-        route = simplify([frame.m(c[1], c[0]) for c in coords], 6)
+        if chim_bay:  # OSRM hay né cầu vượt / đường cấm ô tô nên dài hơn thực tế: lấy đường thẳng
+            km = haversine_km((lat0, lon0), (p["lat"], p["lon"]))
+            mins = km / speed * 60
+            route = [frame.m(lat0, lon0), frame.m(p["lat"], p["lon"])]
+        else:
+            km, mins, coords = osrm((lat0, lon0), (p["lat"], p["lon"]))
+            mins = max(mins, km / speed * 60)  # OSRM is free-flow; floor at city speed
+            route = simplify([frame.m(c[1], c[0]) for c in coords], 6)
         q = dict(p)
         q.update(pos=frame.m(p["lat"], p["lon"]), km=round(km, 1), min=int(round(mins)), route=route,
                  dist=round(math.hypot(*frame.m(p["lat"], p["lon"])) ))
@@ -176,7 +189,9 @@ def main():
             q["min"] = p["min_override"]
         pois.append(q)
         print(f"  {p['id']}: {q['km']} km ~{q['min']} min, {len(route)} pts")
-        time.sleep(1)
+        if not chim_bay:
+            time.sleep(1)
+    cfg["_chim_bay"] = chim_bay
 
     print("photos…")
     for q in pois:

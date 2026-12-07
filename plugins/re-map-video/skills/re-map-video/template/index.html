@@ -504,7 +504,7 @@
         tl.to("#hl-out .cta", { scale: 1.06, duration: 0.5, yoyo: true, repeat: 3, ease: "sine.inOut" }, o + 2.2);
       }
       const credits = $("#credits");
-      credits.textContent = "Bản đồ: Esri World Imagery · Dữ liệu: © OpenStreetMap, OSRM · Ảnh: Wikimedia Commons" + (D.credits_extra ? " · " + D.credits_extra : "") + ". Thời gian di chuyển ước tính.";
+      credits.textContent = "Bản đồ: Esri World Imagery · Dữ liệu: © OpenStreetMap" + (D._chim_bay === false ? ", OSRM" : "") + " · Ảnh: Wikimedia Commons" + (D.credits_extra ? " · " + D.credits_extra : "") + (D._chim_bay === false ? ". Thời gian di chuyển ước tính." : ". Khoảng cách đường chim bay, thời gian ước tính.");
       tl.fromTo("#credits", { opacity: 0 }, { opacity: 1, duration: 0.6 }, o + 1.5);
 
       if (T.hero) {

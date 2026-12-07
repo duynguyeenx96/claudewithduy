@@ -12,7 +12,7 @@ Phong cách: bản đồ vệ tinh, pin đỏ, nhãn xanh ngọc viền vàng, t
 
 Thư mục skill: `SK="${CLAUDE_SKILL_DIR}"` (đường dẫn tuyệt đối). Cần Python 3 + Pillow (`python3 -m pip install -r "$SK/requirements.txt"`), Node.js, FFmpeg.
 - `scripts/resolve.py` — link/tên → toạ độ; `--nearby` để tra tiện ích quanh dự án
-- `scripts/build_data.py` — OSRM route + km/phút, ảnh vệ tinh ESRI nhiều tầng zoom, Metro (Overpass), tải ảnh tiện ích → `assets/data.js`
+- `scripts/build_data.py` — km/phút (mặc định đường chim bay), ảnh vệ tinh ESRI nhiều tầng zoom, Metro (Overpass), tải ảnh tiện ích → `assets/data.js`
 - `scripts/make_html.py` — tính timing, chép template, chèn hero / A-roll / audio → `index.html`
 - `template/` — composition (camera 3D, mây, pin, nhãn tự né chồng, thẻ ảnh, tiêu đề) + fonts OFL + mây
 
@@ -24,7 +24,7 @@ Luôn chạy python với `-I`. Chạy HyperFrames qua `npx --yes hyperframes@<p
 - **KHÔNG đưa mặt bằng căn hộ / mặt bằng tầng** vào video, kể cả khi tìm thấy trên mạng.
 - Ảnh phối cảnh / logo dự án chỉ dùng ảnh **người dùng cung cấp** (`hero`). Không tự tải ảnh phối cảnh từ báo/web của chủ đầu tư; không vượt chặn anti-bot.
 - Ảnh tiện ích: Wikimedia Commons (CC0/PD/CC BY/CC BY-SA) — ghi `credit`; credits hiện ở cảnh cuối. Không có ảnh mở → bỏ thẻ ảnh, chỉ để pin + nhãn.
-- Km lấy từ OSRM (đường lái xe thực). Phút = max(OSRM, km / city_speed_kmh) — OSRM là tốc độ thông thoáng, quá lạc quan cho TP.HCM. Luôn hiển thị "~". Không chép số "5 phút tới…" từ tin môi giới.
+- Km mặc định là **đường chim bay** (OSRM tính theo đường ô tô, hay né cầu vượt / đường cấm nên dài hơn thực tế). Phút = km / city_speed_kmh. Đường vẽ trên bản đồ là nét thẳng từ dự án tới điểm. Muốn đường lái xe thực thì đặt `"khoang_cach": "duong-xe"` trong project.json (km OSRM, phút = max(OSRM, km / city_speed_kmh)). Luôn hiển thị "~". Không chép số "5 phút tới…" từ tin môi giới.
 - Xác minh tiện ích bằng toạ độ thật (tin rao hay sai: vd "cách Vincom 1 km" thực tế 6 km).
 
 ## Quy trình
@@ -97,7 +97,7 @@ Không đổi kiểu liên tục, không dời mặt khắp nơi, không zoom s�
    - `info` thẻ ảnh + kicker + tên + số phút + km, nằm trên đầu; người nói giữ nguyên. Dùng cho đa số tiện ích.
    - `cutaway` bản đồ full + bảng chữ trái + người nói trong ô bo góc phải. Chỉ 1–2 điểm mạnh nhất (vd Metro, đường về trung tâm).
    - `cta` nền tối dần + "Để lại bình luận" + nút. Phụ đề tự tắt khi CTA hiện.
-   Số trên màn hình lấy từ data.js (OSRM), không lấy theo lời nói. `face` = tâm mặt trên A-roll.
+   Số trên màn hình lấy từ data.js, không lấy theo lời nói. `face` = tâm mặt trên A-roll.
 4. `python3 -I "$SK/scripts/make_aroll_ui.py" <project>` → snapshot → render thẳng bản giao (cờ `--crf` như bước 7). Render ~8 phút cho 56s (giải mã nhiều luồng video).
 
 ## Chế độ scale (quy mô dự án)
