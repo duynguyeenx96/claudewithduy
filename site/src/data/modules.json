@@ -1598,7 +1598,7 @@
     {
       "topic": "Bất động sản",
       "name": "Bản đồ 3D vị trí",
-      "desc": "Bản đồ vệ tinh nghiêng, camera bay tới từng tiện ích, kèm tuyến đường, km và phút. Làm bằng module Bất động sản.",
+      "desc": "Bản đồ vệ tinh nghiêng, camera bay tới từng tiện ích, nối thẳng từ dự án, kèm km đường chim bay. Dự án thật: Bcons Aria.",
       "video": "videos/style/re-map-video.mp4",
       "href": "",
       "audio": true
@@ -1621,8 +1621,8 @@
     },
     {
       "topic": "Bất động sản",
-      "name": "Pháp lý trên sổ",
-      "desc": "Nền sáng, tiêu đề hai màu, dải phối cảnh dự án, băng chữ chạy. Loại sổ, loại đất, thời hạn, diện tích trên sổ. Tuyến pháp lý. Số liệu minh hoạ.",
+      "name": "Pháp lý dự án",
+      "desc": "Nền sáng, tiêu đề hai màu, dải phối cảnh dự án, băng chữ chạy. Giấy tờ đã có, lộ trình ký hợp đồng, nhận nhà, ra sổ. Tuyến pháp lý. Dự án thật: Bcons Aria.",
       "video": "videos/style/bds-phap-ly.mp4",
       "href": "",
       "audio": true
@@ -1645,16 +1645,24 @@
     },
     {
       "topic": "Bất động sản",
-      "name": "Quanh nhà có gì",
-      "desc": "Pin rơi đúng lúc giọng đọc nhắc tên từng địa điểm, kèm ảnh thật và khoảng cách. Tuyến môi trường sống. Số liệu minh hoạ.",
+      "name": "Tiện ích quanh nhà",
+      "desc": "Đếm trường, chợ, công viên, quán ăn trong 1 và 3 km trên bản đồ vệ tinh, vùng sáng là nơi tập trung nhiều. Tuyến môi trường sống. Dự án thật: Bcons Aria.",
       "video": "videos/style/bds-song.mp4",
       "href": "",
       "audio": true
     },
     {
       "topic": "Bất động sản",
+      "name": "Sống xanh",
+      "desc": "Pin rơi đúng lúc giọng đọc nhắc tên từng sân bóng, công viên, kèm khoảng cách. Tuyến môi trường sống. Dự án thật: Bcons Aria.",
+      "video": "videos/style/bds-song-xanh.mp4",
+      "href": "",
+      "audio": true
+    },
+    {
+      "topic": "Bất động sản",
       "name": "Hạ tầng theo tiến độ",
-      "desc": "Vẽ từng tuyến metro, vành đai, cầu, tô màu theo đã xong, đang thi công, đã phê duyệt. Tuyến hạ tầng. Số liệu minh hoạ.",
+      "desc": "Vẽ từng tuyến metro, vành đai, cầu, tô màu theo đã xong, đang thi công, đã phê duyệt. Tuyến hạ tầng. Dự án thật: Bcons Aria.",
       "video": "videos/style/bds-ha-tang.mp4",
       "href": "",
       "audio": true
