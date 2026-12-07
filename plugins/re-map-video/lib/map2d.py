@@ -170,7 +170,8 @@ def plan(hoso_path, tuyen, root):
         pdir = os.path.join(root, f"{tuyen}-{tid}")
         os.makedirs(pdir, exist_ok=True)
         out = {"tuyen": tuyen, "tap": tid, "name": val(d, "ten")[0], "kicker": "Môi trường sống" if tuyen == "song" else "Hạ tầng và quy hoạch",
-               "center": ext["center"], "lines": lines, "scenes": scenes, "music": {"source": "inspiration", "volume": 0.5}}
+               "center": ext["center"], "lines": lines, "scenes": scenes, "music": {"source": "inspiration", "volume": 0.5},
+               **({"quy_dinh": d["quy_dinh"]} if d.get("quy_dinh") else {})}
         p = os.path.join(pdir, "scenes.json")
         if os.path.exists(p):
             old = json.load(open(p, encoding="utf8"))
@@ -317,6 +318,7 @@ def make(pdir):
             s2["cam"] = views[v]
         out_sc.append(s2)
     import avfx
+    avfx.kiem_quy_dinh(cfg)
     vlen = avfx.ensure_voice(pdir, cfg)
     tms, t = [], 0.0
     for s in scenes:

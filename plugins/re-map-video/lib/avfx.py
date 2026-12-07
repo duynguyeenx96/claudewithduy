@@ -101,6 +101,52 @@ def mark_times(s, tm, vlen, pdir=None):
 VO_LUFS = "-18"  # đo thực tế: giọng -18 + nhạc nền → bản render ra -14 LUFS (chuẩn TikTok / Reels), khỏi loudnorm lần hai
 
 
+def _bo_dau(s):
+    import unicodedata
+    s = unicodedata.normalize("NFD", str(s).lower().replace("đ", "d"))
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", "".join(c for c in s if unicodedata.category(c) != "Mn"))).strip()
+
+
+ANH_MAT_BANG = re.compile(r"mat ?bang|layout|floor ?plan|hop ?den|\bmb\b|\bmbt\b", re.I)
+TIEN = re.compile(r"\d[\d.,]*\s*(triệu|tỷ|ty|trieu|%)|chiết khấu|chiet khau|ưu đãi|giảm", re.I)
+
+
+def _chuoi(x, path=""):
+    if isinstance(x, str):
+        yield path, x
+    elif isinstance(x, dict):
+        for k, v in x.items():
+            yield from _chuoi(v, f"{path}.{k}" if path else k)
+    elif isinstance(x, list):
+        for i, v in enumerate(x):
+            yield from _chuoi(v, f"{path}[{i}]")
+
+
+def kiem_quy_dinh(cfg):
+    """Quy định truyền thông của chủ đầu tư (ho-so → scenes.json "quy_dinh"): chữ cấm và ảnh mặt bằng thì dừng,
+    nhắc giá / chiết khấu thì nhắc đối chiếu tài liệu. Không có "quy_dinh" thì bỏ qua."""
+    q = cfg.get("quy_dinh") or {}
+    cam = [w for w in q.get("cam_tu", []) if w.strip()]
+    loi, nhac = [], []
+    for path, s in _chuoi({"scenes": cfg.get("scenes", []), "ticker": cfg.get("ticker", []), "name": cfg.get("name", "")}):
+        ns = " " + _bo_dau(s) + " "
+        for w in cam:
+            if " " + _bo_dau(w) + " " in ns:
+                loi.append(f"{path}: có chữ cấm \"{w}\" → {s[:70]}")
+        if q.get("cam_hinh") and re.search(r"\.(jpe?g|png|webp|heic)$", s, re.I) and ANH_MAT_BANG.search(_bo_dau(os.path.basename(s))):
+            loi.append(f"{path}: ảnh có vẻ là mặt bằng ({os.path.basename(s)}); chủ đầu tư cấm đăng {', '.join(q['cam_hinh'])}")
+        if q.get("gia_theo_tai_lieu") and path.endswith((".vo", ".text", ".sub", ".title")) and TIEN.search(s):
+            nhac.append(f"{path}: {s[:70]}")
+    hero = cfg.get("hero")
+    if q.get("cam_hinh") and hero and ANH_MAT_BANG.search(_bo_dau(os.path.basename(str(hero)))):
+        loi.append(f"hero: ảnh có vẻ là mặt bằng ({hero})")
+    for n in nhac:
+        print("  NHẮC (giá, ưu đãi phải đúng chính sách chủ đầu tư, đối chiếu tài liệu): " + n)
+    if loi:
+        raise SystemExit("Dừng: vi phạm quy định truyền thông của chủ đầu tư\n  " + "\n  ".join(loi)
+                         + "\nSửa lời thoại / ảnh trong scenes.json rồi chạy lại.")
+
+
 def ensure_voice(pdir, cfg):
     """Sinh vo_<id>.wav cho cảnh có "vo". Trả {id: thời lượng}."""
     scenes = [s for s in cfg["scenes"] if s.get("vo")]

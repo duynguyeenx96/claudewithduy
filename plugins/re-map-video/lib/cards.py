@@ -437,6 +437,8 @@ def plan(hoso_path, tuyen, root, tap="all"):
         out = {"tuyen": tuyen, "tap": tid, "name": val(d, "ten")[0], "kicker": f"{TUYEN[tuyen]}",
                "center": val(d, "vi_tri.center")[0], "demo": demo, "loai": val(d, "loai")[0],
                **({"theme": "giay", "hero": val(d, "phoi_canh")[0], "ticker": ticker(d)} if tuyen in GIAY else {}), "scenes": scenes, "music": {"source": "inspiration", "volume": 0.5}}
+        if d.get("quy_dinh"):  # quy định truyền thông của chủ đầu tư, make kiểm trước khi đọc giọng
+            out["quy_dinh"] = d["quy_dinh"]
         p = os.path.join(pdir, "scenes.json")
         if os.path.exists(p):
             old = json.load(open(p, encoding="utf8"))
@@ -522,6 +524,7 @@ def make(pdir, target=60):
     cfg = json.load(open(os.path.join(pdir, "scenes.json"), encoding="utf8"))
     scenes = cfg["scenes"]
     import avfx
+    avfx.kiem_quy_dinh(cfg)
     vlen = avfx.ensure_voice(pdir, cfg)
     tms, total = timing(scenes, target, vlen)
     if total > 75:

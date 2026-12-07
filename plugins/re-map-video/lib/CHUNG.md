@@ -12,6 +12,9 @@
 - Số giả lập để làm mẫu thì gắn `"nguon": "minh-hoa"`: video tự gắn nhãn "SỐ LIỆU MINH HOẠ". Không gán số minh hoạ cho tên một dự án có thật.
 - Có ưu thì có nhược: luôn gợi ý làm thêm tập `rui-ro`.
 - Hạ tầng phải nói rõ 1 trong 4 trạng thái: đã hoàn thành / đang thi công / đã phê duyệt / mới đề xuất.
+- **Quy định truyền thông của chủ đầu tư** (sale bị phạt nếu vi phạm): hỏi sale dự án có quy định không, ghi vào `ho-so.json`:
+  `"quy_dinh": {"cam_tu": ["cắt lỗ", "xả hàng", "giảm giá sâu"], "cam_hinh": ["mặt bằng tầng", "mặt bằng căn hộ"], "gia_theo_tai_lieu": true, "nguon": "số thông báo / sale báo"}`.
+  `plan` chép sang `scenes.json`, `make` dừng nếu lời thoại / chữ / băng chữ có chữ cấm (cả viết không dấu) hoặc dùng ảnh tên giống mặt bằng (mặt bằng, layout, hộp đèn…), và nhắc đối chiếu mỗi câu nói giá, chiết khấu, ưu đãi với tài liệu chủ đầu tư. Không có `quy_dinh` thì không kiểm. Không đưa mặt bằng tầng / mặt bằng căn vào video khi bị cấm, kể cả vẽ lại; loại căn và diện tích bằng chữ vẫn được.
 
 ## Các bước
 

@@ -127,7 +127,21 @@ def gop(hp, tp):
             conflicts.append((p, old, v, f["url"]))
         else:
             kept.append((p, f"giữ số nguồn {osrc}"))
+    # quy định truyền thông của chủ đầu tư (chữ cấm, hình cấm đăng): gộp vào hồ sơ, video kiểm lúc dựng
+    q = d.setdefault("quy_dinh", {})
+    for k in ("cam_tu", "cam_hinh"):
+        for w in t.get(k, []):
+            if w not in q.setdefault(k, []):
+                q[k].append(w)
+    if any(f.get("tep") or f.get("nguon") == "tai-lieu" for f in t.get("tim", [])):
+        q["gia_theo_tai_lieu"] = True  # có tài liệu chủ đầu tư: giá, ưu đãi trên video phải khớp tài liệu
+    if not any(q.values()):
+        d.pop("quy_dinh")
+    elif t.get("quy_dinh_nguon") and not q.get("nguon"):
+        q["nguon"] = t["quy_dinh_nguon"]
     json.dump(d, open(hp, "w", encoding="utf8"), ensure_ascii=False, indent=2)
+    if d.get("quy_dinh"):
+        print("Quy định truyền thông: " + "; ".join(f"{k}: {', '.join(map(str, v)) if isinstance(v, list) else v}" for k, v in q.items()))
     print(f"Đã điền {len(added)} · giữ nguyên {len(kept)} · lệch {len(conflicts)} · từ chối {len(refused)}")
     for p, s in added:
         print(f"  + {p:26} {s}")
