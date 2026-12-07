@@ -1440,10 +1440,10 @@
     {
       "id": "bat-dong-san",
       "name": "Bất động sản",
-      "desc": "Bộ video BĐS dọc 9:16, mỗi tập khoảng 1 phút, chia theo đúng những gì người mua cần biết: vị trí, hiện trạng, pháp lý, giá và vay, so sánh giá, rủi ro, môi trường sống, hạ tầng. Lập hồ sơ BĐS một lần, mọi con số trên video đều ghi nguồn.",
+      "desc": "Bộ video BĐS dọc 9:16, mỗi tập khoảng 1 phút, chia theo đúng những gì người mua cần biết: vị trí, hiện trạng, pháp lý, giá và vay, so sánh giá, môi trường sống, hạ tầng. Lập hồ sơ BĐS một lần, mọi con số trên video đều ghi nguồn.",
       "chips": [
         "9:16 · ~1 phút/tập",
-        "9 tuyến nội dung",
+        "7 tuyến nội dung",
         "Số liệu có nguồn"
       ],
       "video": {
@@ -1540,7 +1540,7 @@
           "cmd": "ho-so",
           "name": "Hồ sơ BĐS",
           "taps": "không ra video, ra bảng tuyến làm được",
-          "desc": "15 câu hỏi người mua cần được trả lời, mỗi số ghi nguồn: trên sổ, chủ đầu tư, sale, báo."
+          "desc": "14 câu hỏi người mua cần được trả lời, mỗi số ghi nguồn: trên sổ, chủ đầu tư, sale, báo."
         },
         {
           "cmd": "re-map-video",
@@ -1573,16 +1573,10 @@
           "desc": "Giá/m² so với các căn tương tự, tỷ suất cho thuê, thu chi một năm, lịch sử giá, thanh khoản."
         },
         {
-          "cmd": "rui-ro",
-          "name": "Rủi ro và hạn chế",
-          "taps": "tổng hợp",
-          "desc": "Hạn chế sale khai báo cộng hạn chế tự rút từ hồ sơ, xếp mức thấp, vừa, cao."
-        },
-        {
           "cmd": "song",
           "name": "Môi trường sống",
-          "taps": "tiện ích · môi trường",
-          "desc": "Đếm trường, chợ, y tế, công viên trong 1 và 3 km; khoảng cách tới KCN, bãi rác, nghĩa trang."
+          "taps": "tiện ích · sống xanh",
+          "desc": "Đếm trường, chợ, y tế, công viên trong 1 và 3 km; không gian xanh quanh nhà."
         },
         {
           "cmd": "ha-tang",
@@ -1646,14 +1640,6 @@
       "name": "Giá so với khu vực",
       "desc": "Giá/m² đặt cạnh các căn tương tự có nguồn, chênh lệch so với trung bình. Tuyến so sánh. Số liệu minh hoạ.",
       "video": "videos/style/bds-so-sanh.mp4",
-      "href": "",
-      "audio": true
-    },
-    {
-      "topic": "Bất động sản",
-      "name": "Điểm trừ cần biết",
-      "desc": "Hạn chế sale khai báo cộng hạn chế tự rút từ hồ sơ, gắn mức thấp, vừa, cao. Tuyến rủi ro. Số liệu minh hoạ.",
-      "video": "videos/style/bds-rui-ro.mp4",
       "href": "",
       "audio": true
     },

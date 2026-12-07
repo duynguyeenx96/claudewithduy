@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Video dạng thẻ (9:16, ~60s/tập) từ hồ sơ BĐS: hiện trạng, pháp lý, tài chính, so sánh giá, rủi ro.
+"""Video dạng thẻ (9:16, ~60s/tập) từ hồ sơ BĐS: hiện trạng, pháp lý, tài chính, so sánh giá.
 
   python3 -I cards.py plan <ho-so.json> <tuyen> <thu-muc-goc> [--tap <id>|all] [--target 60]
       → <thu-muc-goc>/<tuyen>-<tap>/scenes.json (mỗi tập 1 thư mục). Sửa tiêu đề / câu chữ trong scenes.json nếu cần.
@@ -11,7 +11,7 @@
 "music": {"source": "city-sunshine", "volume": 0.1}  (bài kèm gói hoặc đường dẫn file).
 Không bịa số: cảnh nào thiếu dữ liệu thì bỏ, nguồn từng dòng hiện bằng chip (TRÊN SỔ / CĐT / SALE / MINH HOẠ…).
 """
-import json, math, os, shutil, subprocess, sys
+import json, math, os, re, shutil, subprocess, sys
 
 LIB = os.path.dirname(os.path.abspath(__file__))
 PLUGIN = os.path.dirname(LIB)
@@ -153,45 +153,6 @@ def price_m2(d):
     return g / a if g and a else None
 
 
-def derived_risks(d):
-    """Hạn chế rút ra từ chính hồ sơ (không suy đoán thêm)."""
-    out = []
-    w = val(d, "hien_trang.duong_truoc_m")[0]
-    if w and float(w) < 4:
-        out.append({"nhom": "GIAO THÔNG", "noi_dung": f"Đường trước nhà {_num(float(w), 1)} m, ô tô khó ra vào", "muc": "vua"})
-    ng = val(d, "hien_trang.ngap")[0]
-    if ng and not str(ng).lower().startswith("không"):
-        out.append({"nhom": "NGẬP NƯỚC", "noi_dung": f"Ngập: {ng}", "muc": "cao" if "thường" in str(ng) else "vua"})
-    so = val(d, "phap_ly.so")[0]
-    if so and so not in ("so-hong", "so-do"):
-        out.append({"nhom": "PHÁP LÝ", "noi_dung": f"Giấy tờ hiện là: {SO_TXT.get(so, so)}", "muc": "cao" if so != "hdmb" else "vua"})
-    for p, nhom in (("phap_ly.the_chap", "PHÁP LÝ"), ("phap_ly.quy_hoach", "QUY HOẠCH"), ("phap_ly.tranh_chap", "PHÁP LÝ")):
-        v = val(d, p)[0]
-        if v and neg_ok(v) == "warn":
-            lab = {"phap_ly.the_chap": "Thế chấp", "phap_ly.quy_hoach": "Quy hoạch", "phap_ly.tranh_chap": "Tranh chấp"}[p]
-            out.append({"nhom": nhom, "noi_dung": f"{lab}: {v}", "muc": "cao" if "tranh" in p else "vua"})
-    pm, comps = price_m2(d), val(d, "dau_tu.so_sanh")[0]
-    if pm and comps:
-        avg = sum(c["gia_m2_vnd"] for c in comps) / len(comps)
-        if pm > avg * 1.1:
-            out.append({"nhom": "GIÁ", "noi_dung": f"Giá/m² cao hơn trung bình {len(comps)} căn so sánh khoảng {round((pm / avg - 1) * 100)}%", "muc": "vua"})
-    for h in d.get("ha_tang") or []:
-        if h.get("trang_thai") in ("phe-duyet", "de-xuat"):
-            st = "mới được phê duyệt, chưa thi công" if h["trang_thai"] == "phe-duyet" else "mới ở mức đề xuất"
-            out.append({"nhom": "HẠ TẦNG", "noi_dung": f"{h['ten']} {st}", "muc": "thap"})
-    return out
-
-
-def risk_pages(items, title, per=3):
-    pages = []
-    for i in range(0, len(items), per):
-        part = items[i:i + per]
-        n = i // per
-        pages.append({"type": "risks", "k": f"HẠN CHẾ {i + 1}–{i + len(part)} / {len(items)}", "title": title if n == 0 else ["CÒN", "NỮA"],
-                      "items": part, "src": "Nguồn: hồ sơ sale cung cấp và hạn chế tự rút từ chính hồ sơ."})
-    return pages
-
-
 # ---------------- tập của từng tuyến ----------------
 def tap_hien_trang(d):
     loai = val(d, "loai")[0]
@@ -223,7 +184,65 @@ def tap_hien_trang(d):
     return taps
 
 
+TT_TXT = {"chua-xay": "Chưa khởi công", "dang-xay": "Đang thi công", "da-ban-giao": "Đã bàn giao"}
+
+
+def _moc(v):
+    """Tách mốc thời gian ngắn (quý IV/2028, tháng 3/2027, 2028) khỏi câu dài để đặt lên timeline."""
+    m = re.search(r"(quý\s*[IVX1-4]+\s*/\s*\d{4}|tháng\s*\d{1,2}\s*/\s*\d{4}|\b20\d\d\b)", str(v), re.I)
+    return (m.group(1)[0].upper() + m.group(1)[1:]) if m else str(v)
+
+
+def _da_xay_xong(v):
+    s = str(v).lower()
+    return s.startswith("da-ban-giao") or "đã bàn giao" in s or "đã vào ở" in s
+
+
+def tap_phap_ly_du_an(d):
+    """Căn hộ dự án: chưa bàn giao thì kể lộ trình (1/500, giấy phép, HĐMB hay booking, bàn giao, ra sổ); đã ở thì nói sổ hồng."""
+    tt = val(d, "du_an.tinh_trang")[0]
+    st_txt = lambda v: TT_TXT.get(str(v).split()[0], v) if str(v).split() else v
+    note = "Giấy tờ dự án theo văn bản nhà nước và tài liệu chủ đầu tư"
+    if _da_xay_xong(tt):
+        rows = [row(d, "du_an.tinh_trang", "Tình trạng", lambda v: "ok", st_txt),
+                row(d, "du_an.ra_so", "Sổ hồng dự án", lambda v: "ok" if "đã" in str(v).lower() else "plan"),
+                row(d, "phap_ly.so", "Sổ của căn này", so_st, lambda v: SO_TXT.get(v, v)),
+                row(d, "phap_ly.thoi_han", "Thời hạn sở hữu", lambda v: "ok"),
+                row(d, "phap_ly.the_chap", "Thế chấp ngân hàng", neg_ok),
+                row(d, "phap_ly.chuyen_nhuong", "Sang tên", yes_ok),
+                row(d, "phap_ly.thu_tuc", "Thủ tục và thời gian", lambda v: "unk")]
+        ps = ["du_an.tinh_trang", "du_an.ra_so", "phap_ly.so", "phap_ly.thoi_han", "phap_ly.the_chap", "phap_ly.chuyen_nhuong", "phap_ly.thu_tuc"]
+        return {"so-hong": [intro(d, "PHÁP LÝ CĂN HỘ", ["ĐÃ CÓ", "SỔ HỒNG CHƯA?"]),
+                            checklist(d, "SỔ HỒNG", ["NHẬN NHÀ", "CÓ SỔ CHƯA?"], rows, ps),
+                            outro(d, ["SỔ HỒNG", "SẴN SÀNG"], "Anh chị xem sổ gốc khi công chứng")]}
+    ban = val(d, "du_an.giai_doan_ban")[0]
+    rows = [row(d, "du_an.tinh_trang", "Tình trạng", lambda v: "plan" if not str(v).startswith("dang-xay") else "ok", st_txt),
+            row(d, "du_an.qh_1500", "Quy hoạch 1/500", lambda v: "warn" if str(v).lower().startswith("chưa") else "ok"),
+            row(d, "du_an.gpxd", "Giấy phép xây dựng", lambda v: "warn" if str(v).lower().startswith("chưa") else "ok"),
+            row(d, "du_an.giai_doan_ban", "Hình thức mua", lambda v: "ok" if v == "hdmb" else "plan",
+                lambda v: {"hdmb": "Ký hợp đồng mua bán", "booking": "Booking (thoả thuận đăng ký)"}.get(v, v)),
+            row(d, "du_an.ngan_hang", "Ngân hàng bảo lãnh", lambda v: "ok")]
+    items = [{"p": "Hiện tại", "t": "Booking giữ chỗ", "m": "thoả thuận đăng ký"}] if ban == "booking" else []
+    if ban != "hdmb" and val(d, "du_an.ky_hdmb")[0]:
+        items.append({"p": _moc(val(d, "du_an.ky_hdmb")[0]), "t": "Ký hợp đồng mua bán", "m": "dự kiến"})
+    for path, lab in (("du_an.ban_giao", "Bàn giao nhà"), ("du_an.ra_so", "Ra sổ hồng")):
+        v = val(d, path)[0]
+        if v:
+            mo = _moc(v)
+            items.append({"p": mo if mo != str(v) else ("Sau bàn giao" if "sau bàn giao" in str(v).lower() else "Dự kiến"), "t": lab,
+                          "m": str(v) if mo == str(v) and "sau bàn giao" not in str(v).lower() else ("dự kiến" if "dự kiến" in str(v).lower() else "")})
+    tl = {"type": "timeline", "k": "LỘ TRÌNH", "title": ["KÝ HỢP ĐỒNG,", "NHẬN NHÀ, RA SỔ"], "items": items,
+          "src": src_line(d, ["du_an.ky_hdmb", "du_an.ban_giao", "du_an.ra_so"])} if items else None
+    return {"lo-trinh": [intro(d, "PHÁP LÝ DỰ ÁN", ["PHÁP LÝ", "TỚI ĐÂU RỒI?"]),
+                         checklist(d, "GIẤY TỜ DỰ ÁN", ["ĐÃ CÓ", "NHỮNG GÌ?"], rows,
+                                   ["du_an.tinh_trang", "du_an.qh_1500", "du_an.gpxd", "du_an.giai_doan_ban", "du_an.ngan_hang"]),
+                         tl, outro(d, ["MUA TỪ ĐẦU", "GIÁ ĐẦU"], note)]}
+
+
 def tap_phap_ly(d):
+    if val(d, "loai")[0] in ("can-ho", "du-an"):
+        return tap_phap_ly_du_an(d)
+    # nhà đất: sổ hồng như thế nào
     r1 = [row(d, "phap_ly.so", "Loại giấy tờ", so_st, lambda v: SO_TXT.get(v, v)),
           row(d, "phap_ly.so_rieng", "Sổ riêng / sổ chung", lambda v: "ok" if v is True else "warn", lambda v: "Sổ riêng" if v is True else "Sổ chung"),
           row(d, "phap_ly.loai_dat", "Loại đất", lambda v: "ok" if any(k in str(v).upper() for k in ("ODT", "ONT", "ĐẤT Ở", "Ở ")) else "warn"),
@@ -235,19 +254,18 @@ def tap_phap_ly(d):
         big = {"type": "big", "k": "DIỆN TÍCH TRÊN SỔ", "title": ["CÔNG NHẬN", "BAO NHIÊU?"], "value": float(a_so), "unit": "m²",
                "label": "Diện tích được công nhận trên giấy chứng nhận", "pills": pills,
                "src": src_line(d, ["phap_ly.dien_tich_so_m2", "hien_trang.dien_tich_m2"])}
-    r2 = [row(d, "phap_ly.quy_hoach", "Quy hoạch", neg_ok), row(d, "phap_ly.tranh_chap", "Tranh chấp", lambda v: "ok" if neg_ok(v) == "ok" else "bad"),
-          row(d, "phap_ly.the_chap", "Thế chấp ngân hàng", neg_ok), row(d, "phap_ly.duoc_xay", "Được phép xây dựng", yes_ok)]
-    r3 = [row(d, "phap_ly.chuyen_nhuong", "Chuyển nhượng, sang tên", yes_ok), row(d, "phap_ly.tach_thua", "Tách thửa", yes_ok),
-          row(d, "phap_ly.thu_tuc", "Thủ tục và thời gian", lambda v: "unk")]
-    note = "Nên xem sổ gốc và kiểm tại văn phòng đăng ký đất đai"
+    r2 = [row(d, "phap_ly.duoc_xay", "Được phép xây dựng", yes_ok), row(d, "phap_ly.quy_hoach", "Quy hoạch", neg_ok),
+          row(d, "phap_ly.the_chap", "Thế chấp ngân hàng", neg_ok), row(d, "phap_ly.chuyen_nhuong", "Chuyển nhượng, sang tên", yes_ok),
+          row(d, "phap_ly.tach_thua", "Tách thửa", yes_ok), row(d, "phap_ly.thu_tuc", "Thủ tục và thời gian", lambda v: "unk")]
+    note = "Anh chị xem sổ gốc khi công chứng"
     return {
-        "giay-to": [intro(d, "PHÁP LÝ · GIẤY TỜ", ["SỔ RIÊNG", "HAY SỔ CHUNG?"]),
+        "giay-to": [intro(d, "PHÁP LÝ · SỔ HỒNG", ["SỔ HỒNG", "THẾ NÀO?"]),
                     checklist(d, "GIẤY CHỨNG NHẬN", ["GIẤY TỜ", "ĐANG CÓ"], r1, ["phap_ly.so", "phap_ly.so_rieng", "phap_ly.loai_dat", "phap_ly.thoi_han"]),
-                    big, outro(d, ["XEM SỔ GỐC", "TRƯỚC KHI CỌC"], note)],
-        "han-che": [intro(d, "PHÁP LÝ · HẠN CHẾ", ["CÓ VƯỚNG", "GÌ KHÔNG?"]),
-                    checklist(d, "QUY HOẠCH VÀ TRANH CHẤP", ["NHỮNG ĐIỂM", "CẦN KIỂM"], r2, ["phap_ly.quy_hoach", "phap_ly.tranh_chap", "phap_ly.the_chap", "phap_ly.duoc_xay"]),
-                    checklist(d, "SANG TÊN", ["MUA XONG", "SANG TÊN NGAY?"], r3, ["phap_ly.chuyen_nhuong", "phap_ly.thu_tuc"]),
-                    outro(d, ["KIỂM QUY HOẠCH", "TẠI PHƯỜNG"], note)],
+                    big, outro(d, ["SỔ RÕ RÀNG", "MUA YÊN TÂM"], note)],
+        "sang-ten": [intro(d, "PHÁP LÝ · SANG TÊN", ["MUA XONG", "SANG TÊN NGAY?"]),
+                     checklist(d, "XÂY DỰNG VÀ SANG TÊN", ["XÂY ĐƯỢC,", "SANG TÊN ĐƯỢC"], r2,
+                               ["phap_ly.duoc_xay", "phap_ly.quy_hoach", "phap_ly.the_chap", "phap_ly.chuyen_nhuong", "phap_ly.thu_tuc"]),
+                     outro(d, ["THỦ TỤC", "NHANH GỌN"], note)],
     }
 
 
@@ -347,27 +365,14 @@ def tap_so_sanh(d):
     return taps
 
 
-def tap_rui_ro(d):
-    items = (d.get("rui_ro") or []) + derived_risks(d)
-    for it in items:
-        it["nhom"] = it.get("nhom", "").replace("-", " ").upper()
-    if not items:
-        return {}
-    first = items[:6]
-    taps = {"tong-hop": [intro(d, "RỦI RO VÀ HẠN CHẾ", ["ĐIỂM TRỪ", "CẦN BIẾT"], "Một video tư vấn không chỉ nói ưu điểm")]
-            + risk_pages(first, ["NHỮNG", "HẠN CHẾ"]) + [outro(d, ["CÂN NHẮC", "KỸ TRƯỚC"], "Anh chị tự cân với kế hoạch và tài chính của mình")]}
-    if len(items) > 6:
-        taps["rui-ro-2"] = [intro(d, "RỦI RO · PHẦN 2", ["CÒN GÌ", "CẦN LƯU Ý?"])] + risk_pages(items[6:12], ["THÊM", "HẠN CHẾ"]) + \
-                           [outro(d, ["HỎI KỸ", "TRƯỚC KHI CỌC"], "Anh chị tự cân với kế hoạch và tài chính của mình")]
-    return taps
-
-
-BUILDERS = {"hien-trang": tap_hien_trang, "phap-ly": tap_phap_ly, "tai-chinh": tap_tai_chinh, "so-sanh": tap_so_sanh, "rui-ro": tap_rui_ro}
+BUILDERS = {"hien-trang": tap_hien_trang, "phap-ly": tap_phap_ly, "tai-chinh": tap_tai_chinh, "so-sanh": tap_so_sanh}
 TAP_NAMES = {"hien-trang": {"tong-quan": "Tổng quan: ảnh, mặt bằng, diện tích", "chi-tiet": "Chi tiết: hiện trạng, đường, điện nước, ngập"},
-             "phap-ly": {"giay-to": "Giấy tờ: loại sổ, loại đất, thời hạn, diện tích trên sổ", "han-che": "Hạn chế: quy hoạch, tranh chấp, thế chấp, sang tên"},
+             "phap-ly": {"lo-trinh": "Căn hộ dự án chưa bàn giao: 1/500, giấy phép, HĐMB hay booking, bàn giao, ra sổ",
+                         "so-hong": "Căn hộ đã bàn giao: sổ hồng dự án, sổ của căn, sang tên",
+                         "giay-to": "Nhà đất: loại sổ, loại đất, thời hạn, diện tích trên sổ",
+                         "sang-ten": "Nhà đất: được xây, quy hoạch, thế chấp, sang tên"},
              "tai-chinh": {"gia": "Giá bán và tổng chi phí", "vay": "Vốn tự có và tiền trả hằng tháng", "thanh-toan": "Tiến độ thanh toán"},
-             "so-sanh": {"gia-khu-vuc": "So với giá khu vực", "dau-tu": "Cho thuê, lịch sử giá, thanh khoản"},
-             "rui-ro": {"tong-hop": "Các hạn chế (tối đa 6/tập, nhiều hơn thì có rui-ro-2)"}}
+             "so-sanh": {"gia-khu-vuc": "So với giá khu vực", "dau-tu": "Cho thuê, lịch sử giá, thanh khoản"}}
 
 # ---------------- thời lượng ----------------
 BASE = {"intro": 4.5, "outro": 6.0, "big": 5.5, "lot": 7.0, "history": 6.5}
@@ -378,8 +383,7 @@ def base_dur(s):
     if t in BASE:
         return BASE[t]
     n = len(s.get("rows") or s.get("items") or [])
-    return {"checklist": 2.0 + 1.3 * n, "breakdown": 2.2 + 1.0 * n, "bars": 2.8 + 0.9 * n, "timeline": 2.0 + 1.1 * n,
-            "risks": 2.0 + 2.0 * n, "photos": 3.2 * n}[t]
+    return {"checklist": 2.0 + 1.3 * n, "breakdown": 2.2 + 1.0 * n, "bars": 2.8 + 0.9 * n, "timeline": 2.0 + 1.1 * n, "photos": 3.2 * n}[t]
 
 
 def timing(scenes, target, vlen):
@@ -413,11 +417,21 @@ def probe(path):
 
 
 # ---------------- lệnh ----------------
+def _hero(hoso_path, p):
+    """Ảnh phối cảnh ghi tương đối theo thư mục hồ sơ (vd anh/phoi-canh.jpg) → đường dẫn tuyệt đối cho tập."""
+    if not p or os.path.isabs(p):
+        return p
+    q = os.path.join(os.path.dirname(os.path.abspath(hoso_path)), p)
+    return q if os.path.exists(q) else p
+
+
 def plan(hoso_path, tuyen, root, tap="all"):
     d = json.load(open(hoso_path, encoding="utf8"))
     must, nice = check(d, tuyen)
     if must:
         sys.exit(f"Thiếu dữ liệu bắt buộc cho tuyến {tuyen}: {', '.join(must)} (chạy hoso.py ask)")
+    if tuyen not in BUILDERS:
+        raise SystemExit(f"Tuyến không có: {tuyen}. Chọn: {', '.join(BUILDERS)}")
     taps = BUILDERS[tuyen](d)
     if tap != "all":
         taps = {tap: taps[tap]} if tap in taps else sys.exit(f"Không dựng được tập {tap} (thiếu dữ liệu). Có: {', '.join(taps)}")
@@ -436,7 +450,7 @@ def plan(hoso_path, tuyen, root, tap="all"):
         os.makedirs(pdir, exist_ok=True)
         out = {"tuyen": tuyen, "tap": tid, "name": val(d, "ten")[0], "kicker": f"{TUYEN[tuyen]}",
                "center": val(d, "vi_tri.center")[0], "demo": demo, "loai": val(d, "loai")[0],
-               **({"theme": "giay", "hero": val(d, "phoi_canh")[0], "ticker": ticker(d)} if tuyen in GIAY else {}), "scenes": scenes, "music": {"source": "inspiration", "volume": 0.5}}
+               **({"theme": "giay", "hero": _hero(hoso_path, val(d, "phoi_canh")[0]), "ticker": ticker(d)} if tuyen in GIAY else {}), "scenes": scenes, "music": {"source": "inspiration", "volume": 0.5}}
         if d.get("quy_dinh"):  # quy định truyền thông của chủ đầu tư, make kiểm trước khi đọc giọng
             out["quy_dinh"] = d["quy_dinh"]
         p = os.path.join(pdir, "scenes.json")
@@ -465,7 +479,7 @@ def _leaves(d, pre=""):
             yield p
 
 
-GIAY = {"phap-ly", "tai-chinh", "rui-ro"}  # tuyến dùng nền sáng + ảnh phối cảnh nhỏ, không ảnh vệ tinh
+GIAY = {"phap-ly", "tai-chinh"}  # tuyến dùng nền sáng + ảnh phối cảnh nhỏ, không ảnh vệ tinh
 
 
 def ticker(d):

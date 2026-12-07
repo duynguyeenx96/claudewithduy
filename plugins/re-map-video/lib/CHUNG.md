@@ -10,7 +10,8 @@
 - **Không bịa số.** Mọi số liệu lấy từ `ho-so.json`, bản đồ (OSM / OSRM) hoặc nguồn công khai có link. Thiếu thì hỏi sale hoặc bỏ cảnh, không điền "ước chừng".
 - Mỗi giá trị trong hồ sơ ghi nguồn (`so`, `cdt`, `sale`, `bao`, `ban-do`, `minh-hoa`). Video tự hiện chip nguồn và dòng "Nguồn: …".
 - Số giả lập để làm mẫu thì gắn `"nguon": "minh-hoa"`: video tự gắn nhãn "SỐ LIỆU MINH HOẠ". Không gán số minh hoạ cho tên một dự án có thật.
-- Có ưu thì có nhược: luôn gợi ý làm thêm tập `rui-ro`.
+- Video là **tư vấn bán hàng**: nói lợi thế bằng số có nguồn, không làm tập hay cảnh liệt kê rủi ro, điểm trừ, hạn chế. Không bịa ưu điểm để bù.
+- Mốc tiến độ, chính sách thanh toán kể theo hướng **lợi thế mua sớm**: mua từ lúc mở bán ký hợp đồng mua bán thì được giá đầu, giãn thanh toán theo tiến độ; đợi bàn giao mới mua thì giá thường đã lên. Không nói con số tăng giá cụ thể nếu không có nguồn.
 - Hạ tầng phải nói rõ 1 trong 4 trạng thái: đã hoàn thành / đang thi công / đã phê duyệt / mới đề xuất.
 - **Quy định truyền thông của chủ đầu tư** (sale bị phạt nếu vi phạm): hỏi sale dự án có quy định không, ghi vào `ho-so.json`:
   `"quy_dinh": {"cam_tu": ["cắt lỗ", "xả hàng", "giảm giá sâu"], "cam_hinh": ["mặt bằng tầng", "mặt bằng căn hộ"], "gia_theo_tai_lieu": true, "nguon": "số thông báo / sale báo"}`.
@@ -42,7 +43,7 @@ Không dựng cả tập quanh một nền bản đồ với vòng tròn. Mỗi 
 
 - `song`, `ha-tang`, `re-map-video`: bản đồ (đây là nội dung bản đồ thật).
 - `hien-trang`, `so-sanh`: ảnh vệ tinh / ảnh thật làm nền.
-- `phap-ly`, `tai-chinh`, `rui-ro`: **nền sáng, không ảnh vệ tinh** (`"theme": "giay"`). Tiêu đề lớn 2 màu, nhãn cam, ảnh phối cảnh dự án là một dải: to ở mở/kết, thu nhỏ thành dải mảnh ở cảnh nội dung; băng chữ chạy phía dưới (`"ticker"`, tự lấy từ hồ sơ). Ảnh phối cảnh: `"phoi_canh"` trong hồ sơ (ảnh ngang CĐT / sale gửi; đường dẫn tương đối theo thư mục tập hoặc tuyệt đối). Chưa có thì dùng hình khối minh hoạ (căn hộ = toà tháp, đất / nhà phố = nhà thấp), đổi theo tên dự án.
+- `phap-ly`, `tai-chinh`: **nền sáng, không ảnh vệ tinh** (`"theme": "giay"`). Tiêu đề lớn 2 màu, nhãn cam, ảnh phối cảnh dự án là một dải: to ở mở/kết, thu nhỏ thành dải mảnh ở cảnh nội dung; băng chữ chạy phía dưới (`"ticker"`, tự lấy từ hồ sơ). Ảnh phối cảnh: `"phoi_canh"` trong hồ sơ (ảnh ngang CĐT / sale gửi; đường dẫn tương đối theo thư mục tập hoặc tuyệt đối). Chưa có thì dùng hình khối minh hoạ (căn hộ = toà tháp, đất / nhà phố = nhà thấp), đổi theo tên dự án.
 
 ## Câu kết (CTA)
 
@@ -58,9 +59,8 @@ Sale xưng "em", gọi khách "anh chị". Lời đọc cảnh outro kết bằn
 |---|---|---|
 | `re-map-video` | vị trí và kết nối; quy mô dự án | OSM, OSRM, Commons |
 | `hien-trang` | `tong-quan` (ảnh thật, mặt bằng lô, diện tích) · `chi-tiet` (hiện trạng, đường, điện nước, ngập) | hồ sơ + ảnh sale chụp |
-| `phap-ly` | `giay-to` · `han-che` | hồ sơ (sổ) |
+| `phap-ly` | căn hộ dự án: `lo-trinh` (chưa bàn giao) hoặc `so-hong` (đã ở) · nhà đất: `giay-to` · `sang-ten` | hồ sơ (dự án: tài liệu CĐT; nhà đất: sổ) |
 | `tai-chinh` | `gia` · `vay` · `thanh-toan` | hồ sơ, tự tính trả góp |
 | `so-sanh` | `gia-khu-vuc` · `dau-tu` | hồ sơ (căn so sánh có nguồn) |
-| `rui-ro` | `tong-hop` (+ `rui-ro-2` nếu > 6 hạn chế) | hồ sơ + tự rút từ hồ sơ |
-| `song` | `tien-ich` (đếm theo 1 / 3 km) · `moi-truong` (KCN, bãi rác, nghĩa trang, cây xanh) | OSM |
+| `song` | `tien-ich` (đếm theo 1 / 3 km) · `xanh` (công viên, sân chơi + ghi nhận của sale) | OSM |
 | `ha-tang` | `tong-quan` (≤ 5 công trình/tập, nhiều hơn thì `phan-2`…) | nguồn báo / nhà nước + hình tuyến OSM |

@@ -23,7 +23,6 @@ TUYEN = {
     "phap-ly": "Pháp lý",
     "tai-chinh": "Giá và chi phí sở hữu",
     "so-sanh": "So sánh giá và đầu tư",
-    "rui-ro": "Rủi ro và hạn chế",
 }
 
 # đường dẫn -> (câu hỏi cho sale, gợi ý cách điền)
@@ -75,6 +74,12 @@ Q = {
     "du_an.tien_ich": ("Tiện ích nội khu?", '["hồ bơi", "gym", "công viên nội khu"]'),
     "du_an.ban_giao": ("Thời điểm khởi công / bàn giao và tình trạng thi công?", "vd: khởi công 2023, bàn giao dự kiến Q4/2026, đang xây tới tầng 25"),
     "du_an.phap_ly": ("Pháp lý dự án (quyết định giao đất, giấy phép xây dựng, đủ điều kiện bán nhà hình thành trong tương lai, sổ hồng)?", "liệt kê từng giấy tờ kèm số/ngày nếu có"),
+    "du_an.tinh_trang": ("Dự án đang ở giai đoạn nào?", "chua-xay | dang-xay (ghi tới đâu) | da-ban-giao (năm bàn giao)"),
+    "du_an.qh_1500": ("Đã có quy hoạch chi tiết 1/500 chưa?", "số quyết định, ngày; chưa có thì ghi chưa"),
+    "du_an.gpxd": ("Giấy phép xây dựng?", "số, ngày | miễn phép (văn bản số…)"),
+    "du_an.giai_doan_ban": ("Đang ký hợp đồng mua bán hay mới nhận booking?", "hdmb | booking"),
+    "du_an.ky_hdmb": ("Booking thì khi nào ký hợp đồng mua bán?", "vd: dự kiến tháng 3/2027"),
+    "du_an.ra_so": ("Sổ hồng: đã cấp chưa, chưa thì dự kiến khi nào?", "đã cấp từ 2024 | dự kiến sau bàn giao …"),
     "du_an.ngan_hang": ("Ngân hàng bảo lãnh / cho vay dự án?", ""),
     "du_an.gia_ban_m2": ("Giá bán chủ đầu tư công bố (VNĐ/m²)?", "khoảng giá, ghi rõ đã gồm VAT chưa"),
     "du_an.gia_rao_m2": ("Giá rao thứ cấp tham khảo (VNĐ/m²)?", "khoảng giá từ tin rao, ghi rõ là giá rao, không phải giá giao dịch"),
@@ -91,7 +96,6 @@ Q = {
     "song.an_ninh": ("Tình hình an ninh khu vực?", "nhận định có nguồn / quan sát thực tế"),
     "song.dan_cu": ("Dân cư hiện hữu?", "đông | thưa | khu mới đang lấp đầy"),
     "song.tieng_on": ("Có tiếng ồn, khói bụi không?", ""),
-    "rui_ro": ("Hạn chế, rủi ro sale biết?", '[{"nhom": "giao-thong|ngap|phap-ly|quy-hoach|ha-tang|dan-cu|tien-ich|khai-thac|gia|thanh-khoan", "noi_dung": "…", "muc": "thap|vua|cao"}]'),
 }
 
 # tuyến -> (bắt buộc, nên có). Bắt buộc thiếu thì không dựng; nên có thiếu thì bỏ cảnh đó.
@@ -110,7 +114,6 @@ NEED = {
                   ["gia.gom_thue_phi", "gia.phi", "gia.thanh_toan", "gia.vay.ty_le_pct", "gia.vay.lai_suat_pct", "gia.vay.nam", "phoi_canh"]),
     "so-sanh": (["ten", "gia.tong_vnd", "hien_trang.dien_tich_m2", "dau_tu.so_sanh"],
                 ["dau_tu.mat_bang_m2_vnd", "khai_thac.cho_thue", "dau_tu.lich_su_gia", "dau_tu.chi_phi_nam_giu_nam_vnd", "dau_tu.thanh_khoan"]),
-    "rui-ro": (["ten"], ["rui_ro", "phoi_canh"]),
 }
 
 
@@ -138,8 +141,22 @@ def has(d, path):
     return val(d, path)[0] is not None
 
 
+# Căn hộ dự án: pháp lý là lộ trình dự án (đã xây chưa, 1/500, HĐMB hay booking, bàn giao, ra sổ).
+NEED_DU_AN = {"phap-ly": (["ten", "du_an.tinh_trang"],
+                          ["du_an.qh_1500", "du_an.gpxd", "du_an.giai_doan_ban", "du_an.ky_hdmb", "du_an.ban_giao", "du_an.ra_so",
+                           "du_an.ngan_hang", "phap_ly.so", "phap_ly.thoi_han", "phoi_canh"])}
+
+
+def need(d, tuyen):
+    if tuyen not in NEED:
+        raise SystemExit(f"Tuyến không có: {tuyen}. Chọn: {', '.join(NEED)}")
+    if raw(d, "loai") in ("can-ho", "du-an") and tuyen in NEED_DU_AN:
+        return NEED_DU_AN[tuyen]
+    return NEED[tuyen]
+
+
 def check(d, tuyen):
-    must, nice = NEED[tuyen]
+    must, nice = need(d, tuyen)
     return [p for p in must if not has(d, p)], [p for p in nice if not has(d, p)]
 
 
@@ -149,7 +166,7 @@ def demo_sources(d, paths):
 
 def template(ten="", loai=""):
     t = {"ten": ten or None, "loai": loai or None, "vi_tri": {}, "hien_trang": {}, "phap_ly": {}, "gia": {"vay": {}},
-         "khai_thac": {}, "dau_tu": {}, "song": {}, "ha_tang": [], "rui_ro": []}
+         "khai_thac": {}, "dau_tu": {}, "song": {}, "ha_tang": []}
     for p in Q:
         parts = p.split(".")
         if len(parts) == 1:
@@ -180,8 +197,8 @@ def main():
         for t in (a[2:] or list(TUYEN)):
             must, nice = check(d, t)
             mark = "LÀM ĐƯỢC" if not must else "THIẾU"
-            need = NEED[t][0] + NEED[t][1]
-            demo = demo_sources(d, need)
+            ps = sum(need(d, t), [])
+            demo = demo_sources(d, ps)
             print(f"[{mark:8}] {t:11} {TUYEN[t]}" + (f"  · {len(demo)} số minh hoạ" if demo else ""))
             for p in must:
                 print(f"     bắt buộc  {p:28} {Q[p][0]}")

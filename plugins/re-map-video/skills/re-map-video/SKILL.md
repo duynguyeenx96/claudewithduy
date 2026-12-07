@@ -5,7 +5,7 @@ description: Làm video bất động sản dạng 3D map (9:16) từ tên dự 
 
 # re-map-video — video vị trí dự án BĐS dạng 3D map
 
-Đây là tuyến **Vị trí và kết nối** (và Quy mô dự án) trong bộ video BĐS. Các tuyến khác cùng plugin, mỗi tập ~60s, 9:16, dùng chung hồ sơ `ho-so.json`: `ho-so` (lập hồ sơ 15 câu hỏi), `hien-trang`, `phap-ly`, `tai-chinh`, `so-sanh`, `rui-ro`, `song`, `ha-tang`. Bảng tập: `${CLAUDE_SKILL_DIR}/../../lib/CHUNG.md`. Có `ho-so.json` thì lấy tên, địa chỉ, toạ độ từ đó.
+Đây là tuyến **Vị trí và kết nối** (và Quy mô dự án) trong bộ video BĐS. Các tuyến khác cùng plugin, mỗi tập ~60s, 9:16, dùng chung hồ sơ `ho-so.json`: `ho-so` (lập hồ sơ 14 câu hỏi), `hien-trang`, `phap-ly`, `tai-chinh`, `so-sanh`, `song`, `ha-tang`. Bảng tập: `${CLAUDE_SKILL_DIR}/../../lib/CHUNG.md`. Có `ho-so.json` thì lấy tên, địa chỉ, toạ độ từ đó.
 
 Output: project HyperFrames (Three.js + GSAP) → MP4 1080x1920, ~50–60s.
 Phong cách: bản đồ vệ tinh, pin đỏ, nhãn xanh ngọc viền vàng, tiêu đề serif trắng/vàng.

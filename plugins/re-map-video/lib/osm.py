@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tra OpenStreetMap (Overpass) cho tuyến Môi trường sống và Hạ tầng.
 
-  python3 -I osm.py song <lat> <lon> [--r 3000]          # đếm tiện ích + điểm trừ quanh BĐS (in JSON)
+  python3 -I osm.py song <lat> <lon> [--r 3000]          # đếm tiện ích quanh BĐS (in JSON)
   python3 -I osm.py diem <lat> <lon> [--r 3000]           # điểm có tên theo nhóm, ưu tiên nơi nổi tiếng (cho pin theo lời)
   python3 -I osm.py duong <lat> <lon> "<tên>" [--r 30000] # tìm đường / tuyến theo tên, in id + trạng thái OSM
 
@@ -21,12 +21,6 @@ CATS = {
     "ngan-hang": ("Ngân hàng, ATM", "bank", ['nwr["amenity"~"^(bank|atm)$"]']),
     "cong-vien": ("Công viên, thể thao", "park", ['nwr["leisure"~"^(park|sports_centre|pitch|playground)$"]']),
     "an-uong": ("Nhà hàng, quán ăn", "food", ['nwr["amenity"~"^(restaurant|cafe|fast_food)$"]']),
-}
-NEG = {
-    "kcn": ("Khu công nghiệp, nhà máy", 'nwr["landuse"="industrial"]'),
-    "rac": ("Bãi rác", 'nwr["landuse"="landfill"]'),
-    "xu-ly-nuoc": ("Trạm xử lý nước thải", 'nwr["man_made"="wastewater_plant"]'),
-    "nghia-trang": ("Nghĩa trang", 'nwr["landuse"="cemetery"]'),
 }
 
 
@@ -64,7 +58,7 @@ def song(lat, lon, r=3000):
             parts.append(f"{f}(around:{r},{lat},{lon});")
     q = f"[out:json][timeout:80];({''.join(parts)});out center tags;"
     els = overpass(q)["elements"]
-    out = {"center": [lat, lon], "r": r, "cats": {}, "neg": {}}
+    out = {"center": [lat, lon], "r": r, "cats": {}}
     for k, (lab, icon, fs) in CATS.items():
         items = []
         for e in els:
@@ -86,14 +80,6 @@ def song(lat, lon, r=3000):
                 uniq.append(it)
         out["cats"][k] = {"label": lab, "icon": icon, "n1": sum(1 for x in uniq if x["m"] <= 1000), "n3": len(uniq),
                           "nearest_named": next((x for x in uniq if x["name"]), None), "items": uniq}
-    time.sleep(2)
-    q = f"[out:json][timeout:80];({''.join(f'{f}(around:5000,{lat},{lon});' for _, f in NEG.values())});out center tags;"
-    els = overpass(q)["elements"]
-    for k, (lab, f) in NEG.items():
-        key, v = f.split('["')[1].split('"')[0], f.split('"')[3]
-        hits = sorted(({"name": e.get("tags", {}).get("name", ""), "pos": _pt(e), "m": round(dist((lat, lon), _pt(e)))}
-                       for e in els if e.get("tags", {}).get(key) == v and _pt(e)), key=lambda x: x["m"])
-        out["neg"][k] = {"label": lab, "nearest": hits[0] if hits else None, "n5": len(hits)}
     return out
 
 

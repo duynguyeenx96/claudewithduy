@@ -108,7 +108,7 @@ def _bo_dau(s):
 
 
 ANH_MAT_BANG = re.compile(r"mat ?bang|layout|floor ?plan|hop ?den|\bmb\b|\bmbt\b", re.I)
-TIEN = re.compile(r"\d[\d.,]*\s*(triệu|tỷ|ty|trieu|%)|chiết khấu|chiet khau|ưu đãi|giảm", re.I)
+TIEN = re.compile(r"triệu|tỷ|phần trăm|%|chiết khấu|ưu đãi|giảm giá|thuê lại", re.I)
 
 
 def _chuoi(x, path=""):
@@ -322,8 +322,6 @@ def draft(s, name=""):
         return f"Đặt cạnh {len(s['items']) - 1} căn tương tự. {s.get('verdict', '')}."
     if t == "timeline":
         return ". ".join(f"{i['t']} {i['p']}" for i in s["items"]) + "."
-    if t == "risks":
-        return ". ".join(r["noi_dung"] for r in s["items"]) + "."
     if t == "history":
         return s.get("verdict", "")
     if t == "lot":
@@ -341,8 +339,6 @@ def draft(s, name=""):
         return "Em vẽ hai vòng, một cây số là quãng đi bộ, ba cây số là quãng chạy xe ngắn."
     if t == "summary":
         return "Tổng lại trong bán kính ba cây số là như vậy. Số đếm từ bản đồ mở là con số tối thiểu."
-    if t == "neg":
-        return f"{_cap(title)}. {s.get('sub', '')}."
     if t == "line":
         return f"{_cap(T[0].lower())}, {s.get('sub', '').lower()}, {T[1].lower()}."
     if t == "legend":

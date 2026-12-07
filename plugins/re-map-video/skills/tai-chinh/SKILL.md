@@ -10,6 +10,6 @@ description: Làm video Tài chính BĐS: giá tổng, giá/m², thuế phí, t�
 1. `python3 -I "$LIB/hoso.py" check ho-so.json tai-chinh` → thiếu bắt buộc thì hỏi sale (`hoso.py ask ho-so.json tai-chinh`).
 2. Các tập: `python3 -I "$LIB/cards.py" taps tai-chinh`. Lên tập: `python3 -I "$LIB/cards.py" plan ho-so.json tai-chinh <thu-muc> [--tap <id>]` (mặc định tất cả tập đủ dữ liệu).
 3. Sửa `scenes.json` nếu cần (tiêu đề, câu sub). Viết `vo_lines.json` + sinh giọng theo CHUNG.md.
-4. `python3 -I "$LIB/cards.py" make <thu-muc>/tai-chinh-<tap>` → lint → snapshot → render → nén.
+4. `python3 -I "$LIB/cards.py" make <thu-muc>/tai-chinh-<tap>` → lint → snapshot → render một lần ra thẳng `_fhd.mp4` (CHUNG.md bước 6).
 
 Ghi chú: trả góp tính theo dư nợ giảm dần (gốc đều + lãi trên dư nợ). Lãi thả nổi `gia.vay.tha_noi_pct` là giả định do sale đưa, video ghi rõ. Không tự thêm thuế phí sale không đưa.

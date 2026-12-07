@@ -18,7 +18,7 @@ tra-cuu.json:
   "lech": [{"path": "…", "cac_gia_tri": [{"v": …, "url": …}, …], "chon": …, "ly_do": "…"}],
   "khong_tim_thay": ["du_an.mat_do_pct", …]
 }
-Trường danh sách (ha_tang, rui_ro, dau_tu.so_sanh, du_an.loai_can, du_an.tien_ich, du_an.phap_ly) được nối thêm, bỏ trùng.
+Trường danh sách (ha_tang, dau_tu.so_sanh, du_an.loai_can, du_an.tien_ich, du_an.phap_ly) được nối thêm, bỏ trùng.
 Giá trị lấy từ web luôn mang "xac_nhan": false: sale xác nhận xong thì xoá khoá này (hoặc đổi nguồn sang so / sale).
 Dữ kiện từ tài liệu dự án ("nguon": "tai-lieu", có "tep" thay cho "url") ghi vào hồ sơ là nguồn cdt kèm tên tệp,
 được thay số web cũ, và được điền thêm chính sách chung của dự án (tiến độ thanh toán, VAT, vay).
@@ -31,10 +31,11 @@ from hoso import Q, raw, val  # noqa: E402
 
 WEB = {"bao", "cdt", "ban-do"}  # nguồn tra cứu được ghi (ban-do: đo từ OSM, url = trang OSM)
 SAFE_OVERWRITE = {"minh-hoa"}  # số giả lập thì được thay bằng số thật có nguồn
-LISTS = {"ha_tang", "rui_ro", "dau_tu.so_sanh", "du_an.loai_can", "du_an.tien_ich", "du_an.phap_ly"}
+LISTS = {"ha_tang", "dau_tu.so_sanh", "du_an.loai_can", "du_an.tien_ich", "du_an.phap_ly"}
 # Cấp từng căn: web không biết, chỉ sale / sổ mới có. Tra cứu không được điền.
 UNIT_ONLY = ("hien_trang.", "phap_ly.", "gia.")
 # Chính sách chung cả dự án: tài liệu chủ đầu tư được điền (web thì không, dễ là tin cũ / tin môi giới).
+DOC_FULL = {"du_an.loai_can", "du_an.tien_ich", "du_an.phap_ly"}
 DOC_OK = ("gia.thanh_toan", "gia.gom_thue_phi", "gia.vay.")
 # Trường cấp dự án (tra được); phần còn lại là của từng căn, sale / sổ.
 PROJ = ("du_an.", "vi_tri.", "ten", "loai", "phoi_canh", "ha_tang", "song.", "dau_tu.mat_bang", "dau_tu.lich_su", "khai_thac.cho_thue")
@@ -98,7 +99,8 @@ def gop(hp, tp):
             cur = raw(d, p)
             cur = cur.get("v") if isinstance(cur, dict) and "v" in cur else cur
             cur = list(cur or [])
-            has_doc = any(isinstance(x, dict) and x.get("tep") for x in cur)
+            # loại căn, tiện ích, pháp lý: tài liệu chủ đầu tư là bản đầy đủ; hạ tầng thì cộng nhiều nguồn
+            has_doc = p in DOC_FULL and any(isinstance(x, dict) and x.get("tep") for x in cur)
             if not doc and has_doc:  # danh sách đã lấy từ tài liệu: web không trộn thêm
                 kept.append((p, "đã có từ tài liệu"))
                 continue

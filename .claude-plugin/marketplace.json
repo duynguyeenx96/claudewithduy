@@ -190,7 +190,7 @@
     {
       "name": "re-map-video",
       "source": "./plugins/re-map-video",
-      "description": "Bộ video BĐS 9:16, mỗi tập ~60s, chia tuyến: vị trí và kết nối (bản đồ 3D), quy mô, hiện trạng, pháp lý, giá và vay, so sánh giá, rủi ro, môi trường sống, hạ tầng. Một hồ sơ BĐS dùng chung, số liệu có nguồn.",
+      "description": "Bộ video BĐS 9:16, mỗi tập ~60s, chia tuyến: vị trí và kết nối (bản đồ 3D), quy mô, hiện trạng, pháp lý, giá và vay, so sánh giá, môi trường sống, hạ tầng. Một hồ sơ BĐS dùng chung, số liệu có nguồn.",
       "category": "video",
       "keywords": [
         "video",

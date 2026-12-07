@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Video bản đồ 2D nhìn từ trên (9:16, ~60s/tập): Môi trường sống và Hạ tầng.
 
-  python3 -I map2d.py plan <ho-so.json> song <thu-muc-goc>      # tra OSM, ra song-tien-ich/ và song-moi-truong/
+  python3 -I map2d.py plan <ho-so.json> song <thu-muc-goc>      # tra OSM, ra song-tien-ich/ và song-xanh/
   python3 -I map2d.py plan <ho-so.json> ha-tang <thu-muc-goc>   # cần ho-so.ha_tang (kèm osm id hoặc tên + nguồn)
   python3 -I map2d.py make <thu-muc-tap>                        # tải ảnh vệ tinh, ra index.html
 
@@ -23,12 +23,16 @@ from cards import probe, MUSIC, FONTS  # noqa: E402
 TODAY = datetime.date.today().strftime("%m/%Y")
 SHORT = {"truong": "TRƯỜNG HỌC", "y-te": "CƠ SỞ Y TẾ", "cho": "CHỢ, SIÊU THỊ", "ngan-hang": "NGÂN HÀNG, ATM",
          "cong-vien": "CÔNG VIÊN", "an-uong": "QUÁN ĂN"}
-NEG_SHORT = {"kcn": "KCN, NHÀ MÁY", "rac": "BÃI RÁC", "xu-ly-nuoc": "TRẠM XỬ LÝ", "nghia-trang": "NGHĨA TRANG"}
 MANY = 10
 COLOR = {"truong": "#ffd166", "y-te": "#ff6b6b", "cho": "#4fd1c5", "ngan-hang": "#8fb3ff", "cong-vien": "#3ddc84", "an-uong": "#ff9f43"}
 ST_ORDER = ["xong", "thi-cong", "phe-duyet", "de-xuat"]
 ST_TXT = {"xong": "Đã hoàn thành", "thi-cong": "Đang thi công", "phe-duyet": "Đã phê duyệt", "de-xuat": "Mới đề xuất"}
 OSM_SRC = f"Nguồn: © OpenStreetMap contributors (tra {TODAY}). Số đếm là tối thiểu, OSM có thể thiếu điểm. Khoảng cách đường chim bay."
+
+
+def _cap(s):
+    s = str(s)
+    return s[:1].upper() + s[1:]
 
 
 def km(m):
@@ -66,18 +70,7 @@ def plan_song(d, root):
     sc.append(outro(d, ["ĐI XEM", "TẬN NƠI"], "Thử đi một vòng quanh khu vào giờ cao điểm"))
     taps = {"tien-ich": sc}
 
-    sc2 = [{"type": "intro", "k": "MÔI TRƯỜNG SỐNG", "title": ["XUNG QUANH", "CÓ GÌ CẦN NÉ?"], "sub": name, "view": "r5", "rings": False}]
-    for k, n in data["neg"].items():
-        hit = n["nearest"]
-        if hit:
-            sc2.append({"type": "neg", "k": n["label"].upper() + " GẦN NHẤT", "title": [f"CÁCH {NEG_SHORT[k]}", km(hit["m"]).upper()],
-                        "sub": (hit["name"] or "Không có tên trên bản đồ") + f" · {n['n5']} điểm trong 5 km",
-                        "dots": [{"ll": hit["pos"], "hot": True}], "link_ll": hit["pos"],
-                        "label": {"ll": hit["pos"], "t1": n["label"].upper(), "t2": f"{(hit['name'] or 'Không tên')[:22]} · {km(hit['m'])}"},
-                        "view": "fit", "fit_ll": [hit["pos"]], "src": OSM_SRC + " Nên tự đến xem thực tế."})
-        else:
-            sc2.append({"type": "neg", "k": n["label"].upper(), "title": [f"KHÔNG CÓ {NEG_SHORT[k]}", "TRONG 5 KM"],
-                        "sub": "Theo dữ liệu bản đồ mở", "view": "r5", "src": OSM_SRC})
+    sc2 = [{"type": "intro", "k": "MÔI TRƯỜNG SỐNG", "title": ["SỐNG XANH", "QUANH NHÀ"], "sub": name, "view": "r3", "rings": False}]
     parks = data["cats"]["cong-vien"]
     near_parks = [it for it in parks["items"] if it["m"] <= 1000]
     if near_parks:
@@ -94,8 +87,11 @@ def plan_song(d, root):
     if rows:
         sc2.append({"type": "checklist", "k": "GHI NHẬN THỰC TẾ", "title": ["SỐNG Ở ĐÂY", "THẾ NÀO?"], "rows": rows, "dim": True, "view": "r3",
                     "src": "Nguồn: sale ghi nhận tại chỗ."})
-    sc2.append(outro(d, ["XEM VÀO", "GIỜ CAO ĐIỂM"], "Tiếng ồn, mùi, kẹt xe chỉ thấy khi đến tận nơi"))
-    taps["moi-truong"] = sc2
+    if len(sc2) > 1:  # không có công viên gần lẫn ghi nhận của sale thì bỏ tập này
+        sc2.append(outro(d, ["ĐI DẠO", "MỘT VÒNG"], "Đến tận nơi, đi bộ quanh khu một buổi chiều"))
+        taps["xanh"] = sc2
+    else:
+        print("  bỏ tập song-xanh: không có công viên trong 1 km và chưa có ghi nhận song.* của sale")
     return taps, {"center": [lat, lon], "radius_m": 5200}
 
 
@@ -110,7 +106,7 @@ def fetch_geom(item, lat, lon):
     elif item.get("loc"):  # bộ lọc Overpass thô, vd way["railway"="subway"]
         q = f'[out:json][timeout:90];{item["loc"]}(around:{item.get("r", 15000)},{lat},{lon});out geom;'
     else:
-        q = f'[out:json][timeout:90];way["name"~"{item["tim"]}",i](around:{item.get("r", 15000)},{lat},{lon});out geom;'
+        q = f'[out:json][timeout:90];way["name"~"{item.get("tim") or item["ten"]}",i](around:{item.get("r", 15000)},{lat},{lon});out geom;'
     parts = []
     for e in overpass(q)["elements"]:
         if e["type"] == "way" and e.get("geometry"):
@@ -144,7 +140,8 @@ def plan_ha_tang(d, root):
         for i, L in enumerate(chunk):
             h = L["h"]
             when = (f"Hoàn thành {h['nam']}" if h["trang_thai"] == "xong" and h.get("nam") else
-                    f"Dự kiến {h['du_kien']}" if h.get("du_kien") else ST_TXT[h["trang_thai"]])
+                    (_cap(h['du_kien']) if h["trang_thai"] == "xong" or str(h['du_kien']).lower().startswith("dự kiến") else f"Dự kiến {h['du_kien']}")
+                    if h.get("du_kien") else ST_TXT[h["trang_thai"]])
             host = h.get("nguon", "").split("/")[2] if "://" in h.get("nguon", "") else h.get("nguon", "")
             sc.append({"type": "line", "line": i, "badge": h["trang_thai"], "title": [h["ten"].upper(), f"CÁCH {km(L['m']).upper()}"],
                        "sub": when + (f" · {h['ghi']}" if h.get("ghi") else ""), "view": "line",
@@ -206,7 +203,7 @@ def simplify(pts, tol):
     return simplify(pts[:idx + 1], tol)[:-1] + simplify(pts[idx:], tol) if dm > tol else [a, b]
 
 
-BASE = {"pins": 5.0, "intro": 4.5, "rings": 5.0, "cat": 6.5, "summary": 7.0, "neg": 6.0, "checklist": 7.0, "line": 7.0, "legend": 6.0, "outro": 6.0}
+BASE = {"pins": 5.0, "intro": 4.5, "rings": 5.0, "cat": 6.5, "summary": 7.0, "checklist": 7.0, "line": 7.0, "legend": 6.0, "outro": 6.0}
 
 
 def make(pdir):
