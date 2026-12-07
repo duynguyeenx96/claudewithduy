@@ -27,6 +27,7 @@
   "spotlight-type": "fx-pack-1-02",
   "spotlight-neon": "fx-pack-1-02",
   "cover-star": "fx-pack-1-02",
+  "paper-word": "fx-pack-1-02",
   "noise": "fx-pack-1-03",
   "orbit": "fx-pack-1-03",
   "carousel-spin": "fx-pack-1-03",
@@ -65,6 +66,17 @@
   "shortcut-rain": "fx-pack-1-06",
   "headline-box": "fx-pack-1-06",
   "split-headline": "fx-pack-1-06",
-  "dot-reveal": "fx-pack-1-06"
+  "dot-reveal": "fx-pack-1-06",
+  "brand-card": "fx-pack-1-07",
+  "guide-word": "fx-pack-1-07",
+  "highlight-pill": "fx-pack-1-07",
+  "question-frame": "fx-pack-1-07",
+  "serif-stack": "fx-pack-1-07",
+  "light-leak": "fx-pack-1-07",
+  "sticker-name": "fx-pack-1-08",
+  "script-line": "fx-pack-1-08",
+  "type-caption": "fx-pack-1-08",
+  "star-list": "fx-pack-1-08",
+  "echo-wall": "fx-pack-1-08"
  }
 }

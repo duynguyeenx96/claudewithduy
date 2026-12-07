@@ -1,11 +1,11 @@
 ---
 name: effects
-description: Add any of 51 video effects to a talking-head video (orbit, spotlight, glass widgets, timeline, checklist, headline wall, comment box, phone fan, liquid glass graph, match-cut, iPhone toggles, LED sign, over-the-shoulder zoom, iMessage pop-ups, place-in-grid and more). Effects track the speaker's face and can sit behind their head. Use when the user types /effects, names one of the effects, or asks to add an effect, zoom, grade, sticker or animation to their video. Tiếng Việt: "hiệu ứng", "chữ sau lưng", "ảnh xoay quanh đầu", "tắt đèn chỉ còn người", "đèn LED", "checklist trên video", "biểu đồ kính" cho video người nói.
+description: Add any of 71 video effects to a talking-head video (orbit, spotlight, glass widgets, timeline, checklist, headline wall, comment box, phone fan, liquid glass graph, match-cut, iPhone toggles, LED sign, over-the-shoulder zoom, iMessage pop-ups, place-in-grid, brand card, neon question frame, highlight pill, serif title stack, light leak, paper word and more). Effects track the speaker's face and can sit behind their head. Use when the user types /effects, names one of the effects, or asks to add an effect, zoom, grade, sticker or animation to their video. Tiếng Việt: "hiệu ứng", "chữ sau lưng", "ảnh xoay quanh đầu", "tắt đèn chỉ còn người", "đèn LED", "checklist trên video", "biểu đồ kính" cho video người nói.
 ---
 
 > Đọc `README.md` cạnh file này trước (lệnh chạy, phông tiếng Việt, crf 12, vùng an toàn).
 
-# Effects: 51 starter video effects
+# Effects: 71 starter video effects
 
 The user is usually not technical. Keep replies short and friendly, do the work for them, and never ask them to run commands themselves.
 
@@ -41,7 +41,7 @@ Every `--plan` run first checks the plan (`custom/plan_check.py`): it counts eff
 
 A single effect needs no plan: `$PY custom/fx_vi.py orbit <video> <out.mp4> --start 3 --end 6 --text "..." --opt key=value`.
 
-## The 51 effects
+## The effects
 | # | `fx` name | What it does | Options (all optional) |
 |---|---|---|---|
 | 1 | `noise` | Reels pile up behind your head, one every quarter second | `images` (folder of screenshots or clips), `size` |
@@ -96,6 +96,18 @@ A single effect needs no plan: `$PY custom/fx_vi.py orbit <video> <out.mp4> --st
 | 50 | `crayon-write` | A red crayon writes your word behind your head, then underlines it and flies off | `text` |
 | 51 | `fan-build` | Your reel covers deal into a fan behind your head, one card at a time | `images` (folder of your covers), `count` (default 13) |
 | 52 | `screenshot` | Your own screenshot (only when the user gives one) pops up as a card: it scrolls to the right spot, a highlighter marks a line, a cursor clicks a button | `image` (required), `highlight` and `click` (boxes from `scripts/find_text.py`), `hl_at`, `click_at`, `click_text`, `y` |
+| 53 | `brand-card` | Your shot shrinks into a rounded card on a sunny yellow page, your head pops out over the top edge, a giant ghost word behind the card and a second one in front, yellow tags pop at two corners | `text` (two words with `\|`: behind, in front), `tags` (two tags with `\|`), `scale` |
+| 54 | `guide-word` | The room drains to black and white while you keep your colour, a slanted yellow word slides in behind your neck, framed by dashed guide lines | `text` (1 word), `color` |
+| 55 | `light-leak` | A purple and pink light leak washes over the frame with a white swirl of light: a soft transition between two ideas (0.4 to 0.8 s) | `color`, `color2` |
+| 56 | `highlight-pill` | A glossy yellow pill with your key word in bold slanted type lands on your chest, a small line types in under it, white light bars streak behind your head | `text` (1 to 2 words), `sub` (short line) |
+| 57 | `question-frame` | A red neon frame draws itself behind your head, two red "?" bubbles pop at its corners, a big glowing yellow word lands on your chest with a white caption pill | `text` (the question word), `sub`, `color` (frame) |
+| 58 | `serif-stack` | An elegant stacked title above your head: a small word, one huge slanted serif word that wipes in from the left, a small tail word under it | `text` (`small\|BIG\|tail`), `color` (the big word) |
+| 59 | `paper-word` | The room fades to bright paper and a small slanted lead-in plus one huge teal 3D word builds out of dust behind your head, then breaks back into dust: several phrases in a row, each one timed to when you say it. Short words move up by themselves until they read | `text` (phrases with `;`, each `small\|BIG`, e.g. `mình làm\|VIDEO;bằng\|AI`), `at` (video second each phrase starts, with `;`), `color`, `ghost` (how much of the room still shows, default 0.12), `show` (share of a short word that must stay visible, default 0.62) |
+| 60 | `sticker-name` | Cut-paper shapes (green rays, pink grid paper, yellow star, blue grid) fly in behind you, a big glowing word sits behind your head, a neon-yellow handwritten line writes itself next to it | `text` (`handwritten\|BIG`), `script` (`below`: handwritten line under you instead of above the word) |
+| 61 | `script-line` | A neon-yellow handwritten line writes itself across your chest, with a few paper shapes at the edges | `text`, `stickers` (`0` = no paper) |
+| 62 | `type-caption` | A tall white caption types itself across your chest letter by letter, in time with your words (1 to 2 lines) | `text` (the whole line), `at` (video seconds when each word starts, `;`, from `words.py`) |
+| 63 | `star-list` | Two or three short lines, each with a `*` bullet, type in one by one as you say them | `text` (lines with `\|`), `at` (video seconds when each line starts, `;`) |
+| 64 | `echo-wall` | The wall behind you darkens and turns into one word repeated row after row in glowing purple, rows sliding opposite ways, with a punch-in | `text` (1 word), `color`, `rows` (default 6), `zoom` (default 1.25, `1` = no punch-in) |
 
 **Named looks** (same effect, a fancier look; they don't add to the count):
 - `glitter-spotlight` = `spotlight` with `look=sparkle`: the room goes dark, golden rays burst from behind your head, a big gold word with a shine sweep, twinkling sparkles and a glow around you. `text` (the word), `color`, `push`.
@@ -103,7 +115,7 @@ A single effect needs no plan: `$PY custom/fx_vi.py orbit <video> <out.mp4> --st
 - `liquid-glass-graph` with `look=bento`: the climbing graph moves to a smoked glass screen behind your head, with glass bento tiles in front of you (a donut, a KPI, bars). `text`, `from`, `to`, `donut` (`29%::label`), `kpi` (`672K::label`), `bars` (`197\|140\|124::label`).
 - `apple-toggles` now sits above you, tucked behind your head, with a gentle zoom (`pos=below` for the old under-the-chin card; `overlap`, `zoom`).
 
-Aliases work too: `bill`, `to-do`, `follow`, `stamp`, `countdown`, `cover`, `rain`, `pause`.
+Aliases work too: `bill`, `to-do`, `follow`, `stamp`, `countdown`, `cover`, `rain`, `pause`, `brand`, `guides`, `leak`, `pill`, `question`, `serif`, `paper`.
 
 ## Rules
 - Never cover the face. Everything either goes behind the person or avoids the face by itself; if a check frame still shows text over the face, move it (`x`, `y`) or shorten the text.

@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="vi" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Real-estate area map</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/data.js"></script>
+    <script src="assets/timing.js"></script>
+    <style>
+      @font-face { font-family: "Playfair"; src: url("assets/fonts/PlayfairDisplay.ttf") format("truetype"); font-weight: 400 900; }
+      @font-face { font-family: "BeVN"; src: url("assets/fonts/BeVietnamPro-Medium.ttf") format("truetype"); font-weight: 500; }
+      @font-face { font-family: "BeVN"; src: url("assets/fonts/BeVietnamPro-Bold.ttf") format("truetype"); font-weight: 700; }
+      @font-face { font-family: "BeVN"; src: url("assets/fonts/BeVietnamPro-ExtraBold.ttf") format("truetype"); font-weight: 800; }
+      :root {
+        --ground: #17231c; --ink: #fff; --gold: #e2c27d; --panel: rgba(9, 34, 27, 0.82); --edge: rgba(226, 194, 125, 0.5);
+        --ok: #3ddc84; --warn: #ffb547; --bad: #ff5a5f; --unk: #9aa7a1; --pin: #e0262f;
+        --st-xong: #3ddc84; --st-thi-cong: #ffb547; --st-phe-duyet: #4fa3ff; --st-de-xuat: #c58bff;
+        --font-display: "Playfair", serif; --font-ui: "BeVN", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: var(--font-ui); color: var(--ink); }
+      .layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #map0 { position: absolute; left: 0; top: 0; transform-origin: 0 0; filter: saturate(0.9); }
+      #map { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+      #dim { background: #06100c; opacity: 0; }
+      #vignette { background: linear-gradient(180deg, rgba(8,18,14,0.7) 0%, rgba(8,18,14,0) 14%), linear-gradient(0deg, rgba(8,18,14,0.94) 0%, rgba(8,18,14,0.75) 30%, rgba(8,18,14,0) 48%); }
+      svg.layer { overflow: visible; }
+      .ring { fill: rgba(226,194,125,0.06); stroke: var(--gold); stroke-width: 4; stroke-dasharray: 18 12; }
+      .ring-tx { fill: var(--gold); font: 800 28px "BeVN"; letter-spacing: 0.08em; paint-order: stroke; stroke: rgba(0,0,0,0.6); stroke-width: 6px; }
+      .link { stroke: #fff; stroke-width: 5; stroke-dasharray: 14 10; fill: none; filter: drop-shadow(0 0 6px rgba(0,0,0,0.7)); }
+      .inf-under { fill: none; stroke: rgba(0,0,0,0.55); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
+      .inf { fill: none; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+      .inf.de-xuat, .inf.phe-duyet { stroke-dasharray: 22 14; }
+      .dot { position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #fff; border: 4px solid var(--gold); box-shadow: 0 2px 8px rgba(0,0,0,0.6); opacity: 0; }
+      .dot.hot { width: 34px; height: 34px; margin: -17px 0 0 -17px; background: var(--gold); border-color: #fff; }
+      .dot.neg { background: var(--bad); border-color: #fff; width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+      .home { position: absolute; left: 0; top: 0; width: 64px; height: 80px; margin: -78px 0 0 -32px; opacity: 0; }
+      .home svg { width: 100%; height: 100%; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.5)); }
+      .lab { position: absolute; left: 0; top: 0; padding: 8px 16px 10px; border-radius: 10px; background: var(--panel); border: 2px solid var(--edge); white-space: nowrap; transform: translate(-50%, -100%); opacity: 0; }
+      .lab .t1 { display: block; font-size: 17px; font-weight: 800; letter-spacing: 0.08em; color: var(--gold); }
+      .lab .t2 { display: block; font-size: 26px; font-weight: 800; }
+      .lab.neg { border-color: var(--bad); } .lab.neg .t1 { color: var(--bad); }
+
+      #brand { position: absolute; right: 120px; top: 150px; text-align: right; }
+      #brand .b1 { display: block; font-family: var(--font-display); font-weight: 700; font-size: 32px; letter-spacing: 0.08em; text-shadow: 0 2px 10px rgba(0,0,0,0.7); }
+      #brand .b2 { display: block; font-size: 17px; font-weight: 700; letter-spacing: 0.24em; color: #f6e2b0; margin-top: 4px; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
+      .sc { position: absolute; inset: 0; opacity: 0; }
+      .hl { position: absolute; left: 80px; right: 120px; top: 1170px; }
+      .hl .k { display: block; font-size: 24px; font-weight: 800; letter-spacing: 0.22em; color: var(--gold); margin-bottom: 12px; }
+      .hl .l1, .hl .l2 { display: block; font-family: var(--font-display); font-weight: 700; font-size: 92px; line-height: 1.03; text-shadow: 0 6px 24px rgba(0,0,0,0.5); white-space: nowrap; }
+      .hl .l2 { color: var(--gold); }
+      .hl .num { display: inline-block; font-variant-numeric: tabular-nums; }
+      .hl .rule { display: block; width: 110px; height: 3px; margin: 22px 0 18px; background: var(--gold); }
+      .hl .sub { display: block; font-size: 32px; font-weight: 700; line-height: 1.32; }
+      .badge { display: inline-block; padding: 8px 18px; border-radius: 10px; font-size: 24px; font-weight: 800; letter-spacing: 0.1em; color: #0b1a14; margin-bottom: 16px; }
+      .cta { display: inline-block; margin-top: 28px; padding: 20px 44px; border-radius: 999px; background: linear-gradient(180deg, #f3dca6, #c9a35c); color: #2a1e08; font-size: 34px; font-weight: 800; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+      .src { position: absolute; left: 80px; right: 120px; top: 1560px; font-size: 19px; font-weight: 500; line-height: 1.4; color: rgba(255,255,255,0.62); }
+      .grid { position: absolute; left: 80px; right: 120px; top: 560px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+      .cell { padding: 24px 26px; border-radius: 18px; background: var(--panel); border: 2px solid var(--edge); opacity: 0; }
+      .cell b { display: block; font-size: 76px; font-weight: 800; line-height: 1; }
+      .cell span { display: block; font-size: 24px; font-weight: 700; color: rgba(255,255,255,0.78); margin-top: 8px; }
+      .cell em { font-style: normal; font-size: 20px; color: var(--gold); font-weight: 800; }
+      .legend { position: absolute; left: 80px; right: 120px; top: 1170px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; }
+      .lg { display: flex; align-items: center; gap: 14px; font-size: 27px; font-weight: 800; opacity: 0; }
+      .lg i { flex: 0 0 56px; height: 10px; border-radius: 5px; }
+      .lg i.dash { background: repeating-linear-gradient(90deg, currentColor 0 16px, transparent 16px 26px) !important; }
+      .lg small { font-size: 22px; color: rgba(255,255,255,0.7); margin-left: 4px; }
+      .rows { position: absolute; left: 80px; right: 120px; top: 560px; }
+      .row { display: flex; align-items: center; gap: 24px; padding: 24px 26px; margin-bottom: 16px; border-radius: 18px; background: var(--panel); border: 2px solid var(--edge); opacity: 0; }
+      .ic { flex: 0 0 66px; height: 66px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; color: #0b1a14; }
+      .ic.ok { background: var(--ok); } .ic.warn { background: var(--warn); } .ic.bad { background: var(--bad); color: #fff; } .ic.unk { background: var(--unk); }
+      .row .lb { display: block; font-size: 24px; font-weight: 700; color: rgba(255,255,255,0.66); }
+      .row .vl { display: block; font-size: 38px; font-weight: 800; line-height: 1.22; }
+      #spot { fill: #040a07; fill-rule: evenodd; opacity: 0; }
+      #radar { position: absolute; left: 0; top: 0; border-radius: 50%; opacity: 0; background: conic-gradient(from 0deg, rgba(226,194,125,0) 0deg, rgba(226,194,125,0) 290deg, rgba(226,194,125,0.38) 356deg, rgba(255,240,200,0.75) 360deg); mix-blend-mode: screen; }
+      #grain { background: url(assets/grain.png); opacity: 0.07; mix-blend-mode: overlay; pointer-events: none; }
+      .ico { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; vertical-align: middle; }
+      .ico svg { width: 58%; height: 58%; fill: none; stroke: #0b1a14; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .hl .k .ico { width: 54px; height: 54px; margin: -6px 16px 0 0; }
+      .sting { position: absolute; inset: 0; background: #07120e; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; clip-path: inset(0 0 0 100%); }
+      .sting .ico { width: 220px; height: 220px; box-shadow: 0 0 0 18px rgba(255,255,255,0.06), 0 0 120px var(--c); }
+      .sting b { font-family: var(--font-display); font-size: 84px; font-weight: 700; letter-spacing: 0.02em; }
+      .sting i { position: absolute; left: 0; top: 0; bottom: 0; width: 22px; background: var(--c); }
+      .sting em { font-style: normal; font-size: 26px; font-weight: 800; letter-spacing: 0.3em; color: var(--c); }
+      .split { position: absolute; left: 60px; right: 100px; top: 1185px; padding: 30px 40px 34px; border-radius: 30px; background: rgba(6, 15, 11, 0.9); border-top: 7px solid var(--c); box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
+      .split .top { display: flex; align-items: center; gap: 22px; font-size: 26px; font-weight: 800; letter-spacing: 0.2em; color: var(--c); }
+      .split .top .ico { width: 84px; height: 84px; }
+      .split .big { display: flex; align-items: baseline; gap: 22px; margin: 14px 0 18px; }
+      .split .big b { font-size: 150px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--c); }
+      .split .big span { font-family: var(--font-display); font-size: 58px; font-weight: 700; }
+      .bar { position: relative; height: 66px; margin-top: 14px; border-radius: 14px; background: rgba(255,255,255,0.07); overflow: hidden; }
+      .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--c); opacity: 0.85; border-radius: 14px; }
+      .bar span, .bar u { position: absolute; top: 50%; transform: translateY(-50%); font-size: 28px; font-weight: 800; text-decoration: none; }
+      .bar span { left: 22px; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.7); }
+      .bar u { right: 22px; color: #fff; }
+      .cell { border-left: 8px solid var(--c, var(--gold)); }
+      .cell .ico { width: 56px; height: 56px; float: right; }
+      .pin { position: absolute; left: 0; top: 0; width: 58px; height: 74px; margin: -72px 0 0 -29px; opacity: 0; transform-origin: 50% 100%; }
+      .pin svg { width: 100%; height: 100%; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.55)); }
+      .plab { position: absolute; left: 0; top: 0; padding: 8px 16px 10px; border-radius: 12px; background: rgba(6,15,11,0.9); border: 2px solid var(--c); white-space: nowrap; opacity: 0; }
+      .plab b { display: block; font-size: 27px; font-weight: 800; }
+      .plab span { display: block; font-size: 19px; font-weight: 800; letter-spacing: 0.1em; color: var(--c); }
+      .plink { fill: none; stroke-width: 4; stroke-dasharray: 12 9; opacity: 0; filter: drop-shadow(0 0 5px rgba(0,0,0,0.8)); }
+      .phd { position: absolute; left: 80px; top: 238px; display: flex; align-items: center; gap: 16px; font-size: 25px; font-weight: 800; letter-spacing: 0.2em; color: var(--c); text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+      .phd .ico { width: 52px; height: 52px; }
+      .phd small { font-size: 23px; letter-spacing: 0.04em; color: #fff; font-weight: 700; margin-left: 6px; }
+      .pcard { position: absolute; left: 60px; right: 100px; top: 1190px; border-radius: 26px; overflow: hidden; background: #08130f; box-shadow: 0 28px 70px rgba(0,0,0,0.65); opacity: 0; }
+      .pcard .im { position: relative; height: 470px; overflow: hidden; }
+      .pcard .im img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .pcard .cp { display: flex; align-items: center; gap: 20px; padding: 20px 28px 22px; border-top: 6px solid var(--c); }
+      .pcard .cp .ico { flex: 0 0 64px; height: 64px; }
+      .pcard .cp b { display: block; font-size: 40px; font-weight: 800; line-height: 1.12; }
+      .pcard .cp span { display: block; font-size: 24px; font-weight: 800; color: var(--c); letter-spacing: 0.06em; margin-top: 4px; }
+      .pcard small { position: absolute; right: 14px; top: 12px; padding: 4px 10px; border-radius: 8px; background: rgba(0,0,0,0.55); font-size: 15px; color: rgba(255,255,255,0.8); }
+/*CAPCSS*/
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__" data-width="1080" data-height="1920">
+      <img id="map0" src="assets/map0.jpg" alt="" />
+      <img id="map" src="assets/map.jpg" alt="" />
+      <svg id="ov" class="layer" viewBox="0 0 1080 1920"></svg>
+      <div id="radar"></div>
+      <div id="pts" class="layer"></div>
+      <div id="dim" class="layer"></div>
+      <div id="vignette" class="layer"></div>
+      <div id="scenes" class="layer"></div>
+      <div id="grain" class="layer"></div>
+      <!--CAPS-->
+      <div id="brand"><span class="b1"></span><span class="b2"></span></div>
+      <!--AUDIO-->
+    </div>
+    <script>
+      const D = window.MAP_DATA, T = window.RE_TIMING;
+      const W = 1080, FY = 640;
+      const $ = (s, r = document) => r.querySelector(s);
+      const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+      const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const lerp = (a, b, k) => a + (b - a) * k;
+      const ramp = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+      const easeIO = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+      const easeOut = (k) => 1 - Math.pow(1 - k, 3);
+      const backOut = (k) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+      const ST = { xong: "ĐÃ HOÀN THÀNH", "thi-cong": "ĐANG THI CÔNG", "phe-duyet": "ĐÃ PHÊ DUYỆT", "de-xuat": "MỚI ĐỀ XUẤT" };
+      const SC = (s) => getComputedStyle(document.documentElement).getPropertyValue("--st-" + s).trim();
+      const ICON = { ok: "✓", warn: "!", bad: "✕", unk: "?" };
+      $("#brand .b1").textContent = D.name;
+      $("#brand .b2").textContent = (D.kicker || "").toUpperCase();
+
+      // ---------- camera: keyframes from python, cam = {x, y, s} in map pixels ----------
+      const K = D.cams; // [{t, x, y, s}]
+      function camAt(t) {
+        if (t <= K[0].t) return K[0];
+        for (let i = 1; i < K.length; i++) if (t <= K[i].t) {
+          const a = K[i - 1], b = K[i], k = easeIO(ramp(t, a.t, b.t));
+          return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), s: Math.exp(lerp(Math.log(a.s), Math.log(b.s), k)) };
+        }
+        return K[K.length - 1];
+      }
+      let cam = K[0];
+      const P = (p) => [(p[0] - cam.x) * cam.s + W / 2, (p[1] - cam.y) * cam.s + FY];
+
+      // ---------- overlay elements ----------
+      const NS = "http://www.w3.org/2000/svg", ov = $("#ov"), pts = $("#pts");
+      const svgEl = (tag, cls) => { const e = document.createElementNS(NS, tag); if (cls) e.setAttribute("class", cls); ov.appendChild(e); return e; };
+      const homeEl = el("div", "home", `<svg viewBox="-32 -36 64 80"><path d="M0 42 C-6 30 -28 14 -28 -6 A28 28 0 0 1 28 -6 C28 14 6 30 0 42Z" fill="#0f3a31" stroke="#e2c27d" stroke-width="3"/><path d="M0 -17 L12 -6 H8 V5 H-8 V-6 H-12Z" fill="#fff"/></svg>`);
+      const rings = (D.rings || []).map((r) => ({ r, c: svgEl("circle", "ring"), tx: (() => { const e = svgEl("text", "ring-tx"); e.textContent = r.label; return e; })() }));
+      const infra = (D.lines || []).map((L) => ({ L, u: L.parts.map(() => svgEl("path", "inf-under")), p: L.parts.map(() => { const e = svgEl("path", "inf " + L.st); e.style.stroke = SC(L.st); return e; }) }));
+      const link = svgEl("path", "link");
+      const spot = document.createElementNS(NS, "path"); spot.id = "spot"; ov.insertBefore(spot, ov.firstChild);
+      const radar = $("#radar");
+      const IP = {
+        truong: "M2 9 L12 4 L22 9 L12 14 Z M6 11 V16 C6 18.5 18 18.5 18 16 V11 M22 9 V14",
+        "y-te": "M9 3 H15 V9 H21 V15 H15 V21 H9 V15 H3 V9 H9 Z",
+        cho: "M2.5 4 H6 L8.2 15 H18.5 L20.5 7 H6.8 M9.5 19.5 h0.01 M17 19.5 h0.01",
+        "ngan-hang": "M3 9 L12 4 L21 9 Z M5.5 11 V17 M10 11 V17 M14 11 V17 M18.5 11 V17 M3 20 H21",
+        "cong-vien": "M12 3 C8 3 6 7 7.5 10 C4.5 11.5 5.5 17 12 16.5 C18.5 17 19.5 11.5 16.5 10 C18 7 16 3 12 3 Z M12 16.5 V22",
+        metro: "M7 3 H17 A3 3 0 0 1 20 6 V15 A3 3 0 0 1 17 18 H7 A3 3 0 0 1 4 15 V6 A3 3 0 0 1 7 3 Z M4 11 H20 M8 21 L9.5 18 M16 21 L14.5 18",
+        "an-uong": "M7 3 V9 M4.5 3 V8 C4.5 10.5 9.5 10.5 9.5 8 V3 M7 10 V21 M17 3 C14.5 3.5 13.5 7 13.5 12 H17 V21",
+      };
+      const COLCAT = { "#ffd166": "truong", "#ff6b6b": "y-te", "#4fd1c5": "cho", "#8fb3ff": "ngan-hang", "#3ddc84": "cong-vien", "#ff9f43": "an-uong" };
+      const catOf = (s) => s.cat || COLCAT[(s.color || s.c || "").toLowerCase()];
+      const ico = (cat, col) => IP[cat] ? `<span class="ico" style="background:${col}"><svg viewBox="0 0 24 24"><path d="${IP[cat]}"/></svg></span>` : "";
+      // nhóm tiện ích xen kẽ 2 bố cục: phủ tối + tiêu đề, và chia đôi màn hình (bản đồ trên, bảng số dưới)
+      let nCat = 0;
+      D.scenes.forEach((s) => { if (s.count) s._split = (nCat++ % 2) === 1; });
+      // density glow: soft blobs per category (where they cluster, not exact spots)
+      const defs = document.createElementNS(NS, "defs"); ov.insertBefore(defs, ov.firstChild);
+      const heatG = D.scenes.map((s, si) => {
+        if (!s.heat || !s.heat.length) return null;
+        const id = "hg" + si;
+        defs.innerHTML += `<radialGradient id="${id}"><stop offset="0" stop-color="${s.color}" stop-opacity="0.55"/><stop offset="0.5" stop-color="${s.color}" stop-opacity="0.22"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></radialGradient>`;
+        const g = document.createElementNS(NS, "g"); g.style.mixBlendMode = "screen"; ov.insertBefore(g, ov.children[1] || null);
+        return { si, g, c: s.heat.map((h) => { const e = document.createElementNS(NS, "circle"); e.setAttribute("fill", `url(#${id})`); g.appendChild(e); return { e, h }; }) };
+      });
+      pts.append(homeEl);
+      const dots = [];
+      D.scenes.forEach((s, si) => (s.dots || []).forEach((d, di) => { const e = el("div", "dot" + (d.hot ? " hot" : "") + (s.type === "neg" ? " neg" : "")); pts.append(e); dots.push({ e, d, si, di }); }));
+      const pinEls = [];
+      D.scenes.forEach((s, si) => (s.pins || []).forEach((pn, i) => {
+        const col = s.color || "#e2c27d", cat = catOf(s);
+        const e = el("div", "pin", `<svg viewBox="-32 -36 64 80"><path d="M0 42 C-6 30 -28 14 -28 -6 A28 28 0 0 1 28 -6 C28 14 6 30 0 42Z" fill="${col}" stroke="#fff" stroke-width="4"/><circle cx="0" cy="-6" r="10" fill="#0b1a14"/></svg>`);
+        const lab = el("div", "plab", `<b>${esc(pn.name)}</b><span>${esc(pn.dist || "")}</span>`);
+        lab.style.setProperty("--c", col);
+        const ln = svgEl("path", "plink"); ln.style.stroke = col;
+        pts.append(e, lab);
+        const nx = (s.pins[i + 1] || {}).t;
+        pinEls.push({ e, lab, ln, pn, si, nx });
+      }));
+      const labs = [];
+      D.scenes.forEach((s, si) => { if (s.label) { const e = el("div", "lab" + (s.type === "neg" ? " neg" : ""), `<span class="t1">${esc(s.label.t1)}</span><span class="t2">${esc(s.label.t2)}</span>`); pts.append(e); labs.push({ e, s, si }); } });
+
+      const segLen = (pp) => pp.reduce((x, p, i) => x + (i ? Math.hypot(p[0] - pp[i - 1][0], p[1] - pp[i - 1][1]) : 0), 0);
+      function partial(pp, f) {
+        if (f >= 1) return pp;
+        let left = segLen(pp) * f; const out = [pp[0]];
+        for (let i = 1; i < pp.length; i++) {
+          const l = Math.hypot(pp[i][0] - pp[i - 1][0], pp[i][1] - pp[i - 1][1]);
+          if (left >= l) { out.push(pp[i]); left -= l; continue; }
+          const k = l ? left / l : 0; out.push([lerp(pp[i - 1][0], pp[i][0], k), lerp(pp[i - 1][1], pp[i][1], k)]); break;
+        }
+        return out;
+      }
+      const pathD = (pp) => pp.map((p, i) => { const q = P(p); return (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); }).join("");
+      const S = T.scenes, sceneAt = (t) => S.findIndex((x) => t >= x.start && t < x.start + x.dur);
+
+      function renderAt(t) {
+        cam = camAt(t);
+        const B = D.back, bs = cam.s * B.k;
+        $("#map0").style.transform = `translate(${(W / 2 + (B.x - cam.x) * cam.s).toFixed(2)}px, ${(FY + (B.y - cam.y) * cam.s).toFixed(2)}px) scale(${bs.toFixed(5)})`;
+        $("#map").style.transform = `translate(${(W / 2 - cam.x * cam.s).toFixed(2)}px, ${(FY - cam.y * cam.s).toFixed(2)}px) scale(${cam.s.toFixed(5)})`;
+        const cur = sceneAt(t), sc = D.scenes[cur] || D.scenes[D.scenes.length - 1], st = S[cur] || S[S.length - 1];
+        const h = P(D.home);
+        homeEl.style.transform = `translate(${h[0].toFixed(1)}px, ${h[1].toFixed(1)}px) scale(${backOut(ramp(t, 0.8, 1.4)).toFixed(3)})`;
+        homeEl.style.opacity = ramp(t, 0.8, 1.0);
+        // rings: from the rings scene on, until the summary / outro
+        const rs = D.scenes.findIndex((x) => x.type === "rings");
+        rings.forEach((R, i) => {
+          const on = rs < 0 ? 0 : easeOut(ramp(t, S[rs].start + 0.5 + i * 0.6, S[rs].start + 1.6 + i * 0.6));
+          const keep = sc.rings !== false ? 1 : 0;
+          const rad = R.r.px * cam.s * on;
+          R.c.setAttribute("cx", h[0]); R.c.setAttribute("cy", h[1]); R.c.setAttribute("r", Math.max(0, rad));
+          R.tx.setAttribute("x", h[0] + rad * 0.707 + 10); R.tx.setAttribute("y", h[1] - rad * 0.707 - 10);
+          R.c.style.opacity = R.tx.style.opacity = on * keep;
+        });
+        heatG.forEach((H) => {
+          if (!H) return;
+          const s0 = S[H.si], sd = D.scenes[H.si], mid = s0.start + s0.dur * 0.45;
+          const out = 1 - ramp(t, s0.start + s0.dur - 0.4, s0.start + s0.dur);
+          const r = sd.heat_r * cam.s;
+          H.c.forEach(({ e, h }) => {
+            const a = h.m <= 1000 || !sd.cam2 ? s0.start + 0.8 + (h.m / 1000) * 0.8 : mid + 0.3 + ((h.m - 1000) / 2000) * 1.2;
+            const k = ramp(t, a, a + 0.6), q = P(h.p);
+            e.setAttribute("cx", q[0].toFixed(1)); e.setAttribute("cy", q[1].toFixed(1)); e.setAttribute("r", (r * (0.6 + 0.4 * easeOut(k))).toFixed(1));
+            e.style.opacity = (k * out).toFixed(3);
+          });
+        });
+        // in a two-step count scene, the ring being counted lights up
+        if (sc.count && sc.color) {
+          const mid = st.start + st.dur * 0.45;
+          rings.forEach((R, i) => {
+            const hot = i === 0 ? t < mid + 0.3 : t >= mid + 0.3;
+            R.c.style.stroke = hot ? sc.color : ""; R.c.style.strokeWidth = hot ? 7 : 4;
+            R.c.style.fill = hot ? sc.color + "1f" : ""; R.tx.style.fill = hot ? sc.color : "";
+          });
+        } else rings.forEach((R) => { R.c.style.stroke = R.c.style.strokeWidth = R.c.style.fill = R.tx.style.fill = ""; });
+        // dots of the current scene pop in, previous ones fade
+        dots.forEach(({ e, d, si, di }) => {
+          const a = S[si].start + 0.6 + (D.scenes[si].dot_step || 0.05) * di;
+          const k = ramp(t, a, a + 0.35), out = 1 - ramp(t, S[si].start + S[si].dur - 0.4, S[si].start + S[si].dur);
+          const q = P(d.p);
+          e.style.transform = `translate(${q[0].toFixed(1)}px, ${q[1].toFixed(1)}px) scale(${backOut(k).toFixed(3)})`;
+          e.style.opacity = k > 0 ? Math.min(1, k * 2) * out : 0;
+        });
+        labs.forEach(({ e, s, si }) => {
+          const q = P(s.label.p), k = ramp(t, S[si].start + 1.4, S[si].start + 1.8), out = 1 - ramp(t, S[si].start + S[si].dur - 0.4, S[si].start + S[si].dur);
+          e.style.transform = `translate(${clamp(q[0], (e._w || 300) / 2 + 60, W - 120 - (e._w || 300) / 2).toFixed(1)}px, ${(q[1] - 24).toFixed(1)}px) translate(-50%, -100%)`;
+          e.style.opacity = k * out;
+        });
+        // dashed link home -> target (neg scenes)
+        if (sc.link) {
+          const k = easeIO(ramp(t, st.start + 0.6, st.start + 1.6));
+          link.setAttribute("d", pathD(partial([D.home, sc.link], k)));
+          link.style.opacity = 1 - ramp(t, st.start + st.dur - 0.4, st.start + st.dur);
+        } else link.style.opacity = 0;
+        // infrastructure lines: draw in their scene, stay (thinner) after; legend scene shows all
+        infra.forEach(({ L, u, p }, i) => {
+          const own = D.scenes.findIndex((x) => x.line === i);
+          const isAll = sc.type === "legend" || sc.type === "outro";
+          const a = own >= 0 ? S[own].start + 0.5 : 0;
+          const draw = own >= 0 ? easeIO(ramp(t, a, a + 1.8)) : isAll ? 1 : 0;
+          const active = cur === own;
+          L.parts.forEach((pp, j) => {
+            const d = draw > 0 ? pathD(partial(pp, draw)) : "M0 0";
+            u[j].setAttribute("d", d); p[j].setAttribute("d", d);
+            const o = draw > 0 ? (active || isAll ? 1 : 0.55) : 0;
+            u[j].style.opacity = o; p[j].style.opacity = o;
+            p[j].style.strokeWidth = active ? 11 : 7; u[j].style.strokeWidth = active ? 18 : 13;
+          });
+        });
+        // pin theo lời: rơi xuống lúc giọng đọc tới tên, thẻ tên + nét nối chỉ hiện khi đang nói tới
+        pinEls.forEach(({ e, lab, ln, pn, si, nx }) => {
+          const s0 = S[si], end = s0.start + s0.dur, q = P(pn.p);
+          const k = ramp(t, pn.t, pn.t + 0.38), out = 1 - ramp(t, end - 0.35, end);
+          const act = t >= pn.t && (nx == null || t < nx);
+          const sc2 = act ? 1 : 0.7;
+          e.style.transform = `translate(${q[0].toFixed(1)}px, ${(q[1] - 90 * (1 - easeOut(k))).toFixed(1)}px) scale(${(sc2 * (k < 1 ? 0.6 + 0.4 * backOut(k) : 1)).toFixed(3)})`;
+          e.style.opacity = k > 0 ? Math.min(1, k * 3) * out : 0;
+          const lw = lab._w || 300;
+          const lx = clamp(q[0], lw / 2 + 50, W - 110 - lw / 2), ly = q[1] - 92;
+          lab.style.transform = `translate(${(lx - lw / 2).toFixed(1)}px, ${(ly - 70).toFixed(1)}px)`;
+          lab.style.opacity = act ? (ramp(t, pn.t + 0.12, pn.t + 0.32) * out).toFixed(3) : 0;
+          if (k > 0) {
+            ln.setAttribute("d", pathD(partial([D.home, pn.p], easeIO(ramp(t, pn.t, pn.t + 0.45)))));
+            ln.style.opacity = act ? (0.95 * out).toFixed(3) : (0.25 * out).toFixed(3);
+          } else ln.style.opacity = 0;
+        });
+        // phủ tối ngoài vòng đang đếm
+        if (sc.count && rings.length > 1) {
+          const mid = st.start + st.dur * 0.45, r1v = sc.view2 === "r1";
+          const k = easeIO(ramp(t, mid + 0.05, mid + 0.75));
+          const ra = rings[r1v ? 1 : 0].r.px, rb = rings[r1v ? 0 : 1].r.px;
+          const rr = Math.max(1, lerp(ra, rb, k) * cam.s);
+          spot.setAttribute("d", `M-50 -50H1130V1970H-50Z M${(h[0] - rr).toFixed(1)} ${h[1].toFixed(1)} a${rr.toFixed(1)} ${rr.toFixed(1)} 0 1 0 ${(2 * rr).toFixed(1)} 0 a${rr.toFixed(1)} ${rr.toFixed(1)} 0 1 0 ${(-2 * rr).toFixed(1)} 0Z`);
+          spot.style.opacity = (0.66 * win(t, st.start + 0.6, st.start + st.dur, 0.6, 0.4)).toFixed(3);
+        } else spot.style.opacity = 0;
+        // radar quét trong cảnh vẽ vòng
+        if (sc.type === "rings" && rings.length) {
+          const rr = rings[rings.length - 1].r.px * cam.s;
+          radar.style.width = radar.style.height = (2 * rr).toFixed(1) + "px";
+          radar.style.transform = `translate(${(h[0] - rr).toFixed(1)}px, ${(h[1] - rr).toFixed(1)}px) rotate(${((t - st.start) * 150).toFixed(1)}deg)`;
+          radar.style.opacity = (0.9 * win(t, st.start + 0.6, st.start + st.dur, 0.6, 0.5)).toFixed(3);
+        } else radar.style.opacity = 0;
+        // nhoè chuyển động khi camera lướt nhanh
+        const c0 = camAt(Math.max(0, t - 1 / 30)), sp = Math.hypot((cam.x - c0.x) * cam.s, (cam.y - c0.y) * cam.s) + Math.abs(Math.log(cam.s / c0.s)) * 900;
+        const bl = clamp((sp - 6) * 0.12, 0, 7);
+        $("#map").style.filter = bl > 0.2 ? `blur(${bl.toFixed(2)}px)` : "";
+        $("#map0").style.filter = `saturate(0.9)${bl > 0.2 ? ` blur(${bl.toFixed(2)}px)` : ""}`;
+        const fr = Math.floor(t * 12);
+        $("#grain").style.backgroundPosition = `${(fr * 73) % 256}px ${(fr * 151) % 256}px`;
+        $("#dim").style.opacity = sc.dim ? 0.55 * win(t, st.start, st.start + st.dur, 0.5, 0.4) : 0;
+      }
+      const win = (t, a, b, fi, fo) => Math.min(easeOut(ramp(t, a, a + fi)), 1 - easeIO(ramp(t, b - fo, b)));
+
+      // ---------- text per scene ----------
+      const tl = gsap.timeline({ paused: true }), root = $("#scenes");
+      const hl = (s) => `<div class="hl">${s.badge ? `<span class="badge" style="background:${SC(s.badge)}">${ST[s.badge]}</span>` : ""}${s.k ? `<span class="k">${esc(s.k)}</span>` : ""}<span class="l1">${esc(s.title[0])}</span><span class="l2">${esc(s.title[1] || "")}</span><span class="rule"></span>${s.sub ? `<span class="sub">${esc(s.sub)}</span>` : ""}${s.cta ? `<span class="cta">${esc(s.cta)}</span>` : ""}</div>`;
+      D.scenes.forEach((s, i) => {
+        const a = S[i].start, c = el("div", "sc");
+        root.append(c);
+        if (s.type === "summary") {
+          c.innerHTML = `<div class="hl" style="top:300px"><span class="k">${esc(s.k)}</span><span class="l1">${esc(s.title[0])}</span><span class="l2">${esc(s.title[1])}</span></div><div class="grid" style="top:640px">${s.cells.map((x) => `<div class="cell" style="--c:${x.c || "var(--gold)"}">${ico(catOf(x), x.c || "#e2c27d")}<b>0</b><span>${esc(x.l)} <em>${esc(x.e || "")}</em></span></div>`).join("")}</div>${s.src ? `<div class="src">${esc(s.src)}</div>` : ""}`;
+          c.querySelectorAll(".cell").forEach((e, j) => {
+            const o = { v: 0 }, b = $("b", e), to = s.cells[j].v;
+            tl.fromTo(e, { opacity: 0, y: 60, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, a + 0.7 + j * 0.25);
+            tl.fromTo(o, { v: 0 }, { v: to, duration: 1.0, ease: "power2.out", onUpdate: () => { b.textContent = Math.round(o.v).toLocaleString("vi-VN"); } }, a + 0.8 + j * 0.25);
+          });
+        } else if (s.type === "checklist") {
+          c.innerHTML = `<div class="hl" style="top:300px"><span class="k">${esc(s.k)}</span><span class="l1">${esc(s.title[0])}</span><span class="l2">${esc(s.title[1])}</span></div><div class="rows" style="top:660px">${s.rows.map((r) => `<div class="row"><div class="ic ${r.st}">${ICON[r.st]}</div><div><span class="lb">${esc(r.label)}</span><span class="vl">${esc(r.value)}</span></div></div>`).join("")}</div>${s.src ? `<div class="src">${esc(s.src)}</div>` : ""}`;
+          c.querySelectorAll(".row").forEach((e, j) => tl.fromTo(e, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.45 }, a + 0.8 + j * 1.0));
+        } else if (s.type === "legend") {
+          c.innerHTML = `<div class="hl" style="top:1170px"><span class="k">${esc(s.k)}</span></div><div class="legend" style="top:1230px">${s.items.map((x) => `<div class="lg" style="color:${SC(x.st)}"><i class="${x.st === "de-xuat" || x.st === "phe-duyet" ? "dash" : ""}" style="background:${SC(x.st)}"></i><span style="color:#fff">${ST[x.st]}<small>${x.n}</small></span></div>`).join("")}</div>${s.src ? `<div class="src">${esc(s.src)}</div>` : ""}`;
+          c.querySelectorAll(".lg").forEach((e, j) => tl.fromTo(e, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4 }, a + 0.6 + j * 0.3));
+        } else if (s.pins) {
+          const cat = catOf(s), col = s.color || "#e2c27d", d0 = cat ? 0.6 : 0;
+          c.style.setProperty("--c", col);
+          c.innerHTML = `<div class="phd" style="--c:${col}">${ico(cat, col)}<span>${esc(s.k || "")}</span>${s.note ? `<small>${esc(s.note)}</small>` : ""}</div>`;
+          tl.fromTo($(".phd", c), { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, a + d0);
+          s.pins.forEach((pn, j) => {
+            const card = el("div", "pcard", pn.img
+              ? `<div class="im"><img src="${pn.img}" alt="" /></div><div class="cp">${ico(cat, col)}<div><b>${esc(pn.name)}</b><span>${esc(pn.dist || "")}</span></div></div>${pn.credit ? `<small>Ảnh: ${esc(pn.credit)}</small>` : ""}`
+              : `<div class="cp">${ico(cat, col)}<div><b>${esc(pn.name)}</b><span>${esc(pn.dist || "")}</span></div></div>`);
+            c.append(card);
+            const t0 = pn.t, nx = (s.pins[j + 1] || {}).t, t1 = nx != null ? nx : a + S[i].dur - 0.3;
+            tl.fromTo(card, { opacity: 0, y: 90, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "power3.out" }, t0);
+            if (pn.img) tl.fromTo($("img", card), { scale: 1.02, xPercent: j % 2 ? 2 : -2 }, { scale: 1.14, xPercent: j % 2 ? -2 : 2, duration: Math.max(0.6, t1 - t0 + 0.4), ease: "none" }, t0);
+            tl.to(card, { opacity: 0, y: nx != null ? -40 : 0, duration: 0.22, ease: "power2.in" }, Math.max(t0 + 0.4, t1 - 0.1));
+          });
+          if (cat) {
+            const g = el("div", "sting", `<i></i>${ico(cat, col)}<b>${esc(s.sting || s.k)}</b>`);
+            g.style.setProperty("--c", col); $("#root").append(g);
+            tl.fromTo(g, { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.28, ease: "power3.in" }, Math.max(0, a - 0.2));
+            tl.fromTo($(".ico", g), { scale: 0.4, rotate: -40 }, { scale: 1, rotate: 0, duration: 0.4, ease: "back.out(2)" }, a - 0.05);
+            tl.fromTo($("b", g), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, a);
+            tl.to(g, { clipPath: "inset(0% 100% 0% 0%)", duration: 0.3, ease: "power3.inOut" }, a + d0 - 0.2);
+          }
+        } else if (s.count) {
+          const cn = s.count, mid = a + S[i].dur * 0.45, cat = catOf(s), col = s.color;
+          const r1 = s.view2 === "r1"; // công viên: 3 km -> 1 km
+          const first = r1 ? cn.n3 : cn.n1, second = r1 ? cn.n1 : cn.n3, d0 = 0.75; // d0: chờ màn quét
+          if (s._split) {
+            const big = Math.max(cn.n1, cn.n3), w1 = Math.max(4, Math.round(100 * cn.n1 / big)), w3 = Math.max(4, Math.round(100 * cn.n3 / big));
+            c.innerHTML = `<div class="split" style="--c:${col}"><div class="top">${ico(cat, col)}<span>${esc(s.k)}</span></div><div class="big"><b class="num">${big}</b><span>${esc(cn.word.toLowerCase())}</span></div>` +
+              `<div class="bar b1"><i style="--w:${w1}%"></i><span>TRONG 1 KM</span><u>${cn.n1}</u></div><div class="bar b3"><i style="--w:${w3}%"></i><span>TRONG 3 KM</span><u>${cn.n3}</u></div></div>` +
+              (s.src ? `<div class="src" style="top:1745px">${esc(s.src)}</div>` : "");
+            const num = $(".num", c), o = { v: 0 }, sb = [$(".b1", c), $(".b3", c)];
+            tl.fromTo($(".split", c), { opacity: 0, y: 260 }, { opacity: 1, y: 0, duration: 0.7, ease: "power4.out" }, a + d0);
+            tl.fromTo($(".split .ico", c), { scale: 0, rotate: -90 }, { scale: 1, rotate: 0, duration: 0.6, ease: "back.out(2.4)" }, a + d0 + 0.3);
+            sb.forEach((b, j) => tl.fromTo(b, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4 }, a + d0 + 0.4 + j * 0.12));
+            const fb = r1 ? sb[1] : sb[0], sbb = r1 ? sb[0] : sb[1];
+            tl.fromTo($("i", fb), { width: "0%" }, { width: $("i", fb).style.getPropertyValue("--w"), duration: 1.1, ease: "power3.out" }, a + d0 + 0.5);
+            tl.fromTo($("i", sbb), { width: "0%" }, { width: $("i", sbb).style.getPropertyValue("--w"), duration: 1.3, ease: "power3.out" }, mid + 0.3);
+            tl.fromTo(o, { v: 0 }, { v: first, duration: 1.1, ease: "power2.out", onUpdate: () => { num.textContent = Math.round(o.v); } }, a + d0 + 0.5);
+            tl.fromTo(o, { v: first }, { v: second, duration: 1.3, ease: "power2.out", immediateRender: false, onUpdate: () => { num.textContent = Math.round(o.v); } }, mid + 0.3);
+            tl.fromTo(num, { scale: 1 }, { scale: 1.15, duration: 0.18, yoyo: true, repeat: 1, transformOrigin: "0% 70%", immediateRender: false }, mid + 1.55);
+          } else {
+            c.innerHTML = `<div class="hl"><span class="k">${ico(cat, col)}${esc(s.k)}</span><span class="l1"><b class="num" style="color:${col}">${Math.max(cn.n1, cn.n3)}</b> ${esc(cn.word)}</span><span class="l2" style="position:relative"><span class="ka">${r1 ? "TRONG 3 KM" : "TRONG 1 KM"}</span><span class="kb" style="position:absolute;left:0;top:0">${r1 ? "TRONG 1 KM" : "TRONG 3 KM"}</span></span><span class="rule"></span>${s.sub ? `<span class="sub">${esc(s.sub)}</span>` : ""}</div>` + (s.src ? `<div class="src">${esc(s.src)}</div>` : "");
+            const num = $(".num", c), o = { v: 0 };
+            tl.fromTo($(".k", c), { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4 }, a + d0);
+            if ($(".k .ico", c)) tl.fromTo($(".k .ico", c), { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(2.6)" }, a + d0 + 0.05);
+            tl.fromTo($(".l1", c), { opacity: 0, y: 70, skewY: 4 }, { opacity: 1, y: 0, skewY: 0, duration: 0.7, ease: "power4.out" }, a + d0 + 0.1);
+            tl.fromTo($(".l2", c), { opacity: 0, y: 70, skewY: 4 }, { opacity: 1, y: 0, skewY: 0, duration: 0.7, ease: "power4.out" }, a + d0 + 0.22);
+            tl.fromTo(o, { v: 0 }, { v: first, duration: 1.1, ease: "power2.out", onUpdate: () => { num.textContent = Math.round(o.v); } }, a + d0 + 0.2);
+            tl.fromTo(o, { v: first }, { v: second, duration: 1.4, ease: "power2.out", immediateRender: false, onUpdate: () => { num.textContent = Math.round(o.v); } }, mid + 0.3);
+            tl.fromTo(num, { scale: 1 }, { scale: 1.18, duration: 0.22, yoyo: true, repeat: 1, transformOrigin: "50% 60%", immediateRender: false }, mid + 1.6);
+            tl.fromTo($(".ka", c), { opacity: 1 }, { opacity: 0, y: -30, duration: 0.4, immediateRender: false }, mid + 0.3);
+            tl.fromTo($(".kb", c), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45 }, mid + 0.35);
+            tl.fromTo($(".rule", c), { scaleX: 0 }, { scaleX: 1, transformOrigin: "0 50%", duration: 0.5 }, a + d0 + 0.4);
+            if ($(".sub", c)) tl.fromTo($(".sub", c), { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.5 }, a + d0 + 0.6);
+          }
+          // màn quét chuyển nhóm: che chỗ camera nhảy, giới thiệu nhóm
+          const g = el("div", "sting", `<i></i>${ico(cat, col)}<b>${esc(cn.word.charAt(0) + cn.word.slice(1).toLowerCase())}</b>${s.k.toLowerCase() !== cn.word.toLowerCase() ? `<em>${esc(s.k)}</em>` : ""}`);
+          g.style.setProperty("--c", col); $("#root").append(g); // trên cả phụ đề
+          tl.fromTo(g, { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.32, ease: "power3.in" }, Math.max(0, a - 0.22));
+          tl.fromTo($(".ico", g), { scale: 0.4, rotate: -40 }, { scale: 1, rotate: 0, duration: 0.45, ease: "back.out(2)" }, a - 0.05);
+          tl.fromTo($("b", g), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, a + 0.02);
+          tl.to(g, { clipPath: "inset(0% 100% 0% 0%)", duration: 0.34, ease: "power3.inOut" }, a + d0 - 0.2);
+        } else {
+          c.innerHTML = hl(s) + (s.src ? `<div class="src"${s.cta ? ' style="top:1700px"' : ""}>${esc(s.src)}</div>` : "");
+          const at = a + (s.type === "intro" ? 0.6 : 0.3);
+          if ($(".badge", c)) tl.fromTo($(".badge", c), { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, at);
+          if ($(".k", c)) tl.fromTo($(".k", c), { opacity: 0 }, { opacity: 1, duration: 0.4 }, at);
+          tl.fromTo($(".l1", c), { opacity: 0, y: 46 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, at + 0.1);
+          tl.fromTo($(".l2", c), { opacity: 0, y: 46 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, at + 0.25);
+          tl.fromTo($(".rule", c), { scaleX: 0 }, { scaleX: 1, transformOrigin: "0 50%", duration: 0.5 }, at + 0.5);
+          if ($(".sub", c)) tl.fromTo($(".sub", c), { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.5 }, at + 0.65);
+          if ($(".cta", c)) {
+            tl.fromTo($(".cta", c), { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(2)" }, at + 1.0);
+            tl.to($(".cta", c), { scale: 1.06, duration: 0.5, yoyo: true, repeat: 3, ease: "sine.inOut" }, at + 1.9);
+          }
+        }
+        if (s.src && $(".src", c)) tl.fromTo($(".src", c), { opacity: 0 }, { opacity: 1, duration: 0.5 }, a + 1.2);
+        tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: i ? 0.3 : 0.01 }, a);
+        if (i < D.scenes.length - 1) tl.to(c, { opacity: 0, duration: 0.35 }, a + S[i].dur - 0.35);
+      });
+
+      const clock = { t: 0 };
+      tl.fromTo(clock, { t: 0 }, { t: T.total, duration: T.total, ease: "none", onUpdate: () => renderAt(clock.t) }, 0);
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+//CAPJS
+      window.__timelines = window.__timelines || {};
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["re-map2d"] = document.fonts.ready.then(() => {
+        document.querySelectorAll(".hl .l1, .hl .l2").forEach((e) => {
+          let fs = parseFloat(getComputedStyle(e).fontSize);
+          const max = e.parentElement.clientWidth;
+          while (e.scrollWidth > max && fs > 40) { fs -= 2; e.style.fontSize = fs + "px"; }
+        });
+        labs.forEach((l) => { l.e._w = l.e.offsetWidth; });
+        pinEls.forEach((p) => { p.lab._w = p.lab.offsetWidth; });
+        renderAt(0);
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+        if (window.__hfForceTimelineRebind) window.__hfForceTimelineRebind();
+      });
+    </script>
+  </body>
+</html>

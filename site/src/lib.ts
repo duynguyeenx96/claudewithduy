@@ -5,6 +5,7 @@ export type Mod = (typeof data.modules)[number] & {
   tool?: { line: string; req: string[]; zip?: string };
   credits?: Credit[];
   effects?: { fx: string; desc: string; extra?: boolean }[];
+  series?: { cmd: string; name: string; taps: string; desc: string }[];
 };
 export type Credit = { name: string; url: string; by: string; license: string; use: string };
 

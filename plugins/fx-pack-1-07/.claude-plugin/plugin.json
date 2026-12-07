@@ -1,0 +1,11 @@
+{
+  "name": "fx-pack-1-07",
+  "version": "1.3.0",
+  "description": "FX Pack 1-07 · Raw → Final: 6 hiệu ứng cho video người nói. Kiểu reel \"Raw vs Final\": thẻ vàng đầu trồi ra, chữ vàng giữa đường kẻ, viên chữ vàng, khung neon dấu hỏi, tiêu đề serif xếp tầng, chuyển cảnh ánh tím.",
+  "author": {
+    "name": "Claude with Duy"
+  },
+  "homepage": "https://github.com/duynguyeenx96/claudewithduy/tree/main/plugins/fx-pack-1-07",
+  "repository": "https://github.com/duynguyeenx96/claudewithduy",
+  "license": "MIT"
+}

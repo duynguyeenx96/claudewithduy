@@ -1,13 +1,13 @@
 ---
 name: effects
-description: FX Pack 1-02 · Chữ sau đầu. Add one of 10 talking-head video effects: backdrop-word, huge-strike, crayon-write, red-collage, pastel-word, led-sign, match-cut, spotlight-type, spotlight-neon, cover-star. Effects track the speaker's face and can sit behind their head. Use when the user types /effects, names one of these effects, or asks for this kind of effect. Tiếng Việt: "hiệu ứng", "chữ sau lưng", "chữ to sau đầu", "chữ neon", "bìa tạp chí".
+description: FX Pack 1-02 · Chữ sau đầu. Add one of 11 talking-head video effects: backdrop-word, huge-strike, crayon-write, red-collage, pastel-word, led-sign, match-cut, spotlight-type, spotlight-neon, cover-star, paper-word. Effects track the speaker's face and can sit behind their head. Use when the user types /effects, names one of these effects, or asks for this kind of effect. Tiếng Việt: "hiệu ứng", "chữ sau lưng", "chữ to sau đầu", "chữ neon", "bìa tạp chí", "nền trắng chữ xanh".
 ---
 
 > Đọc `README.md` cạnh file này trước (lệnh chạy, phông tiếng Việt, vùng an toàn).
 
-# FX Pack 1-02 · Chữ sau đầu (10 hiệu ứng)
+# FX Pack 1-02 · Chữ sau đầu (11 hiệu ứng)
 
-Gói này nằm trong bộ FX Pack 1 của Claude with Duy (59 hiệu ứng miễn phí, chia 6 gói; gói đủ 59 là `fx-pack-1`). Gói này chỉ có 10 hiệu ứng bên dưới, cộng 3 hiệu ứng kèm theo (lean-in, slow-push, screenshot) (dùng chung mọi gói: điểm nhấn đặt được ở mọi câu, và thẻ ảnh khi người dùng đưa ảnh).
+Gói này nằm trong bộ FX Pack 1 của Claude with Duy (71 hiệu ứng miễn phí, chia 8 gói; gói đủ 71 là `fx-pack-1`). Gói này chỉ có 11 hiệu ứng bên dưới, cộng 3 hiệu ứng kèm theo (lean-in, slow-push, screenshot) (dùng chung mọi gói: điểm nhấn đặt được ở mọi câu, và thẻ ảnh khi người dùng đưa ảnh).
 Người dùng nhắc tới hiệu ứng không có ở đây: nói nó nằm trong gói nào (xem cuối file) và cách cài, đừng cố làm thay bằng hiệu ứng khác.
 
 The user is usually not technical. Keep replies short and friendly, do the work for them, and never ask them to run commands themselves.
@@ -41,7 +41,7 @@ Every `--plan` run first checks the plan (`custom/plan_check.py`): it counts eff
 A single effect needs no plan: `$PY custom/fx_vi.py backdrop-word <video> <out.mp4> --start 3 --end 6 --text "..." --opt key=value`.
 Always run `custom/fx_vi.py` (Vietnamese text works), never `scripts/fx.py` directly.
 
-## The 10 effects
+## The 11 effects
 | # | `fx` name | What it does | Options (all optional) |
 |---|---|---|---|
 | 1 | `backdrop-word` | A giant word drops in behind you | `text`, `color` (hex), `font` (`bold` or `serif`) |
@@ -54,6 +54,7 @@ Always run `custom/fx_vi.py` (Vietnamese text works), never `scripts/fx.py` dire
 | 8 | `spotlight-type` | The room goes dark and a crisp word types itself in above your head, one letter at a time | `text`, `color`, `step` (seconds per letter), `type_at` |
 | 9 | `spotlight-neon` | The room goes dark and a glowing neon word switches on letter by letter behind you, with bloom and wall spill | `text`, `step` (seconds per letter), `type_at` |
 | 10 | `cover-star` | You become a magazine cover, title behind your head | `text` (title), `lines` (with `\|`), `issue`, `color` |
+| 11 | `paper-word` | The room fades to bright paper and a small slanted lead-in plus one huge teal 3D word builds out of dust behind your head, then breaks back into dust: several phrases in a row, each one timed to when you say it. Short words move up by themselves until they read | `text` (phrases with `;`, each `small\|BIG`, e.g. `mình làm\|VIDEO;bằng\|AI`), `at` (video second each phrase starts, with `;`), `color`, `ghost` (how much of the room still shows, default 0.12), `show` (share of a short word that must stay visible, default 0.62) |
 | + | `lean-in` | (kèm theo) A fast punch-in on one word, optionally a number or key phrase pops up above your head | `zoom` (default 1.45, max 2), `speed`, `text`, `color` |
 | + | `slow-push` | (kèm theo) A slow cinematic push-in to your face while the room melts out of focus | `zoom` (default 1.6), `blur` |
 | + | `screenshot` | (kèm theo) Your own screenshot (only when the user gives one) pops up as a card: it scrolls to the right spot, a highlighter marks a line, a cursor clicks a button | `image` (required), `highlight` and `click` (boxes from `scripts/find_text.py`), `hl_at`, `click_at`, `click_text`, `y` |
@@ -73,4 +74,6 @@ Always run `custom/fx_vi.py` (Vietnamese text works), never `scripts/fx.py` dire
 - `fx-pack-1-04` · Thẻ & danh sách: todo, checklist, apple-toggles, the-bill, lineup, tier-list, glass-widgets, messages, comment-box, tap
 - `fx-pack-1-05` · Số liệu & dựng: liquid-glass-graph, split-graph, split-graph-v1, timeline, wave-trim, select-resize, editor, countdown-flip, broll-split
 - `fx-pack-1-06` · Nhãn & điểm nhấn: tape-label, scribble, pause-point, reject-stamp, uninstall, reel-frame, shortcut-rain, headline-box, split-headline, dot-reveal
-Cài thêm gói: `/plugin install fx-pack-1-0N@claudewithduy`, hoặc cả 59 hiệu ứng: `/plugin install fx-pack-1@claudewithduy` (đã thêm marketplace `duynguyeenx96/claudewithduy`).
+- `fx-pack-1-07` · Raw → Final: brand-card, guide-word, highlight-pill, question-frame, serif-stack, light-leak
+- `fx-pack-1-08` · Reel tự giới thiệu: sticker-name, script-line, type-caption, star-list, echo-wall
+Cài thêm gói: `/plugin install fx-pack-1-0N@claudewithduy`, hoặc cả 71 hiệu ứng: `/plugin install fx-pack-1@claudewithduy` (đã thêm marketplace `duynguyeenx96/claudewithduy`).

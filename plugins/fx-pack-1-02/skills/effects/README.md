@@ -1,6 +1,6 @@
-# FX Pack 1-02 · Chữ sau đầu (10 hiệu ứng)
+# FX Pack 1-02 · Chữ sau đầu (11 hiệu ứng)
 
-Một trong 6 gói tách từ FX Pack 1 (59 hiệu ứng, gói đủ là `fx-pack-1`). Gói này: backdrop-word, huge-strike, crayon-write, red-collage, pastel-word, led-sign, match-cut, spotlight-type, spotlight-neon, cover-star.
+Một trong 8 gói tách từ FX Pack 1 (71 hiệu ứng, gói đủ là `fx-pack-1`). Gói này: backdrop-word, huge-strike, crayon-write, red-collage, pastel-word, led-sign, match-cut, spotlight-type, spotlight-neon, cover-star, paper-word.
 
 Nguồn: skill `effects` ("claude-video-effects", MIT, © 2026 Vibha Ramprakash, xem `LICENSE`) + 8 hiệu ứng thêm trong `custom/fx_custom.py`.
 Model: YuNet (MIT) và MediaPipe Selfie Segmenter (Apache-2.0), xem `models/NOTICE.md`. Phông trong `fonts/` đều OFL.

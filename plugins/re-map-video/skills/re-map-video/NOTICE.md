@@ -11,7 +11,7 @@ Mã trong skill này: của Claude with Duy.
 
 ## Dữ liệu tải lúc chạy (không kèm trong plugin)
 - Ảnh vệ tinh: Esri World Imagery (Esri, Maxar, Earthstar Geographics) — phải ghi nguồn; xem điều khoản Esri trước khi dùng thương mại.
-- Địa điểm, đường Metro: © OpenStreetMap contributors (ODbL), qua Nominatim / Overpass — tuân thủ giới hạn 1 request/giây.
+- Địa điểm, đường Metro, tiện ích quanh BĐS (skill song), hình tuyến hạ tầng (skill ha-tang): © OpenStreetMap contributors (ODbL), qua Nominatim / Overpass — tuân thủ giới hạn 1 request/giây.
 - Tuyến đường: OSRM demo server (router.project-osrm.org) — dùng nhẹ, không phải dịch vụ sản xuất.
 - Ảnh tiện ích: Wikimedia Commons — mỗi ảnh theo license riêng (CC0/PD/CC BY/CC BY-SA), skill ghi nguồn ở cảnh cuối.
 - Render: HyperFrames (Apache-2.0), three.js (MIT), GSAP (GSAP Standard License) — tải từ CDN.

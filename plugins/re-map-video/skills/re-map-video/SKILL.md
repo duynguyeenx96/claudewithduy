@@ -5,6 +5,8 @@ description: Làm video bất động sản dạng 3D map (9:16) từ tên dự 
 
 # re-map-video — video vị trí dự án BĐS dạng 3D map
 
+Đây là tuyến **Vị trí và kết nối** (và Quy mô dự án) trong bộ video BĐS. Các tuyến khác cùng plugin, mỗi tập ~60s, 9:16, dùng chung hồ sơ `ho-so.json`: `ho-so` (lập hồ sơ 15 câu hỏi), `hien-trang`, `phap-ly`, `tai-chinh`, `so-sanh`, `rui-ro`, `song`, `ha-tang`. Bảng tập: `${CLAUDE_SKILL_DIR}/../../lib/CHUNG.md`. Có `ho-so.json` thì lấy tên, địa chỉ, toạ độ từ đó.
+
 Output: project HyperFrames (Three.js + GSAP) → MP4 1080x1920, ~50–60s.
 Phong cách: bản đồ vệ tinh, pin đỏ, nhãn xanh ngọc viền vàng, tiêu đề serif trắng/vàng.
 
@@ -34,9 +36,7 @@ Luôn chạy python với `-I`. Chạy HyperFrames qua `npx --yes hyperframes@<p
 4. **Dữ liệu**: `python3 -I "$SK/scripts/build_data.py" <project>` (~1–2 phút, ~700 tile ESRI, cache ở `.tilecache/`).
 5. **Lắp HTML**: `python3 -I "$SK/scripts/make_html.py" <project>`.
 6. **Kiểm tra**: `lint` → `snapshot --at <giữa mỗi beat>` (xem contact-sheet) → `check` phải 0 error. Lỗi hay gặp: nhãn đè tiêu đề (culling đã có), pin bị thẻ ảnh che (camera close-up phải nhắm đúng POI).
-7. **Render**: `npx --yes hyperframes@<pin> render -o renders/<slug>.mp4` (~1–3 phút cho 54s). Mở Studio preview trước khi render bản giao nếu người dùng muốn sửa tay.
-   Bản giao: nén lại Full HD 1080x1920 khoảng 40 MB/phút (render gốc ~200 MB/phút vì ảnh vệ tinh nhiều chi tiết):
-   `ffmpeg -i renders/<slug>.mp4 -c:v libx264 -preset slow -crf 23 -maxrate 6M -bufsize 12M -pix_fmt yuv420p -c:a aac -b:a 160k -af loudnorm=I=-14:TP=-1.5:LRA=11 -movflags +faststart renders/<slug>_fhd.mp4`
+7. **Render**: `npx --yes hyperframes@<pin> render --crf 23 --max-bitrate 6M --buffer-size 12M -o renders/<slug>_fhd.mp4` (~1–3 phút cho 54s): ra thẳng bản giao Full HD 1080x1920 khoảng 40 MB/phút, chỉ một file. Không render bản gốc rồi nén lại (tốn gấp đôi dung lượng, máy người dùng có thể thiếu chỗ hoặc không có quyền xoá). Mở Studio preview trước khi render nếu người dùng muốn sửa tay.
 
 ## project.json
 
@@ -68,7 +68,7 @@ Headline 2 dòng, mỗi dòng ≤ 14 ký tự (font 96px, khung 888px). `label` 
   - Chọn 1 lợi thế xuyên suốt (metro, cao tốc, sông…) và quay lại nó ở điểm xa: không đọc "cách 21 km" trơ trọi mà nói cách đi nhanh
     (vd "lên metro ở Suối Tiên, khoảng 30 phút tới Bến Thành"). Đổi luôn `headline` + `sub` của beat đó cho khớp lời.
   - Mỗi tiện ích = 1 nhu cầu của người mua (con nhỏ/người già → bệnh viện; con đi học → trường; cuối tuần → TTTM; công tác → sân bay).
-  - Ưu tiên nói phút thay vì km. Outro = tóm lợi thế + CTA hành động cụ thể ("Bình luận chữ giá, mình gửi bảng giá…").
+  - Ưu tiên nói phút thay vì km. Outro = tóm lợi thế + CTA: "Anh chị quan tâm hay cần tư vấn thêm hãy để lại bình luận, em sẽ gửi thêm thông tin chi tiết." (không dùng "bình luận chữ giá").
   - Không bịa giá, tiến độ, pháp lý. Số liệu metro / cao tốc lấy từ nguồn công khai và báo người dùng kiểm lại.
   - Tên tiếng Anh: thử vài cách viết rồi nghe lại bằng Whisper (vd "Bcons" → viết "Bi-cons").
   - **Trước khi viết thoại: đọc từ điển phát âm dùng chung `~/.zerotts/voice_dict.json`** (cách viết tên riêng / viết tắt / đơn vị đã kiểm bằng Whisper; máy mới thì `tts.py` tự chép `voice_dict.seed.json` sang). Tên mới chưa có → thử 3–4 cách viết,
@@ -96,9 +96,9 @@ Không đổi kiểu liên tục, không dời mặt khắp nơi, không zoom s�
    - `title` thẻ tên dự án lúc mở đầu.
    - `info` thẻ ảnh + kicker + tên + số phút + km, nằm trên đầu; người nói giữ nguyên. Dùng cho đa số tiện ích.
    - `cutaway` bản đồ full + bảng chữ trái + người nói trong ô bo góc phải. Chỉ 1–2 điểm mạnh nhất (vd Metro, đường về trung tâm).
-   - `cta` nền tối dần + "Bình luận GIÁ" + nút. Phụ đề tự tắt khi CTA hiện.
+   - `cta` nền tối dần + "Để lại bình luận" + nút. Phụ đề tự tắt khi CTA hiện.
    Số trên màn hình lấy từ data.js (OSRM), không lấy theo lời nói. `face` = tâm mặt trên A-roll.
-4. `python3 -I "$SK/scripts/make_aroll_ui.py" <project>` → snapshot → render → nén Full HD. Render ~8 phút cho 56s (giải mã nhiều luồng video).
+4. `python3 -I "$SK/scripts/make_aroll_ui.py" <project>` → snapshot → render thẳng bản giao (cờ `--crf` như bước 7). Render ~8 phút cho 56s (giải mã nhiều luồng video).
 
 ## Chế độ scale (quy mô dự án)
 
@@ -113,7 +113,7 @@ Cảnh: bay xuống → viền vàng vẽ quanh khu đất + nền tím + "DIỆ
 2. **Phân khu** (`zones`, 0–6 cái): polygon OSM có tên bên trong ranh giới (phân khu, công viên `kind: "park"`). Quá nhỏ (<1% tổng) thì bỏ, nhìn không rõ.
 3. **Số liệu**: diện tích, kích thước, số sân bóng tính từ polygon. `area_ha` = số chủ đầu tư công bố (nếu có, ghi nguồn) — tiêu đề dùng số này, sân bóng quy đổi theo số này.
    `stats` (≤4 ô) chỉ lấy số có nguồn công khai, nguồn lệch nhau thì làm tròn xuống kiểu "70+". Không bịa giá, pháp lý, tiến độ.
-4. `python3 -I "$SK/scripts/build_scale.py" <project>` → `python3 -I "$SK/scripts/make_scale.py" <project>` → snapshot (giữa mỗi cảnh) → check → render → nén như trên.
+4. `python3 -I "$SK/scripts/build_scale.py" <project>` → `python3 -I "$SK/scripts/make_scale.py" <project>` → snapshot (giữa mỗi cảnh) → check → render thẳng bản giao như bước 7.
 
 ```json
 {

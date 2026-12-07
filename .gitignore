@@ -22,3 +22,12 @@ work/
 
 # thư viện plugin cài khi chạy tay (dạng plugin nằm ở CLAUDE_PLUGIN_DATA)
 plugins/*/skills/*/.deps/
+
+# mô hình tách nền RVM (GPL-3.0) tải lúc setup, không đưa vào repo
+plugins/*/skills/effects/models/rvm_*.onnx
+
+# footage quay thô (lớn, không đưa lên git)
+quay-site/
+
+# sheet theo dõi công việc (riêng, không đưa lên GitHub)
+tools/tracker_sheet.py

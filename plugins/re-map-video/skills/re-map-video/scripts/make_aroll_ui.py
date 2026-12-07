@@ -18,7 +18,7 @@ Reads <project_dir>/aroll_ui.json:
     {"kind": "title",   "start": 0.4, "end": 3.8},
     {"kind": "cutaway", "start": 6.98, "end": 14.52, "kicker": "GA METRO SỐ 1", "l1": "KẾT NỐI", "l2": "METRO SỐ 1", "sub": "~9 phút · 5,1 km"},
     {"kind": "info",    "start": 14.8, "end": 20.9, "photo": "assets/photos/x.jpg", "icon": "hospital", "kicker": "BỆNH VIỆN", "label": "Hoàn Mỹ Thủ Đức", "stat": "~4 phút", "sub": "2,5 km"},
-    {"kind": "cta",     "start": 49.5, "end": 56.46, "title": "Bình luận GIÁ", "sub": "…", "button": "Nhắn tin ngay"}
+    {"kind": "cta",     "start": 49.5, "end": 56.46, "title": "Để lại bình luận", "sub": "…", "button": "Nhắn tin ngay"}
   ]
 }
 kinds (keep it calm: speaker full frame most of the time, face never jumps around):

@@ -1,0 +1,63 @@
+# Quy trình chung cho các tuyến video BĐS
+
+Áp dụng cho mọi skill trong plugin (trừ `re-map-video` gốc có quy trình riêng). Mọi tuyến xuất video **9:16 (1080x1920)**, mỗi **tập khoảng 60 giây**, đăng TikTok / Reels / Shorts.
+
+`LIB="${CLAUDE_SKILL_DIR}/../../lib"`. Luôn chạy python với `-I`. Render: `npx --yes hyperframes@0.9.92 …`.
+
+## Nguyên tắc nội dung (bắt buộc)
+
+- Sale **cung cấp thông tin, không giả định nhu cầu của khách**: không nói "phù hợp gia đình trẻ của anh chị". Khách tự đối chiếu với mục đích và tài chính của mình.
+- **Không bịa số.** Mọi số liệu lấy từ `ho-so.json`, bản đồ (OSM / OSRM) hoặc nguồn công khai có link. Thiếu thì hỏi sale hoặc bỏ cảnh, không điền "ước chừng".
+- Mỗi giá trị trong hồ sơ ghi nguồn (`so`, `cdt`, `sale`, `bao`, `ban-do`, `minh-hoa`). Video tự hiện chip nguồn và dòng "Nguồn: …".
+- Số giả lập để làm mẫu thì gắn `"nguon": "minh-hoa"`: video tự gắn nhãn "SỐ LIỆU MINH HOẠ". Không gán số minh hoạ cho tên một dự án có thật.
+- Có ưu thì có nhược: luôn gợi ý làm thêm tập `rui-ro`.
+- Hạ tầng phải nói rõ 1 trong 4 trạng thái: đã hoàn thành / đang thi công / đã phê duyệt / mới đề xuất.
+
+## Các bước
+
+1. **Hồ sơ**: có `ho-so.json` chưa? Chưa thì dùng skill `ho-so` (hoặc `python3 -I "$LIB/hoso.py" new ho-so.json`). Kiểm: `python3 -I "$LIB/hoso.py" check ho-so.json <tuyen>`; thiếu thì `hoso.py ask ho-so.json <tuyen>` để in câu hỏi cho sale.
+2. **Lên tập**: lệnh `plan` của từng skill tạo `<thu-muc>/<tuyen>-<tap>/scenes.json`. Mỗi tập là một video riêng. Sửa tiêu đề trong `scenes.json` cho tự nhiên: 2 dòng, mỗi dòng ngắn (chữ tự co lại cho vừa một hàng). Câu hook ở intro nên là câu hỏi khách hay hỏi.
+3. **Lời thoại (bắt buộc, video không có giọng là video chết)**: `plan` tự soạn nháp `"vo"` cho từng cảnh (đánh dấu `"vo_nhap": true`) từ đúng số trên màn hình. Viết lại từng câu như sale đang kể chuyện: câu hỏi mở đầu gây tò mò, nói số kèm ý nghĩa ("14 trường ngay trong quãng đi bộ"), câu nối giữa các cảnh, không đọc lại y chữ trên màn hình, không giả định nhu cầu của khách. Xong thì xoá `"vo_nhap"`. Trước khi viết, đọc `~/.zerotts/voice_dict.json` (số viết bằng chữ số được, tts.py tự đọc; không dùng ~ · /; tiền viết "4 tỷ 80 triệu", không viết "4,08 tỷ").
+   `make` tự sinh giọng ZeroTTS (chỉ sinh lại câu đổi chữ), giãn cảnh theo câu đọc, tự thêm **phụ đề** (2 dòng ngắn, chữ sáng dần theo lời, số to hơn). **Không dùng âm thanh hiệu ứng** (vút, tích, ding…): chỉ giọng đọc + nhạc nền. Nhạc tự hạ xuống 0.12. Giọng: `"voice_name"` trong scenes.json (baotrang, maichi, kimoanh, quangminh, giahuy, tiendat…). Đã có model ZeroTTS trên máy thì đặt `PYTTS=<python có zerotts>` và `ZEROTTS_MODEL=<thư mục>`; không thì `setup_tts.sh` tự cài lần đầu.
+   Nghe lại 1–2 câu có số lớn (chép bằng Whisper nếu có) trước khi render bản giao. Tắt phụ đề: `"captions": false`.
+4. **Dựng**: lệnh `make` của skill → `index.html`. Nếu báo tập > 75s thì chuyển bớt cảnh sang tập khác.
+5. **Kiểm**: `npx --yes hyperframes@0.9.92 lint <tap>` (0 lỗi), `snapshot <tap> --at <giữa mỗi cảnh>` và xem contact sheet: chữ không tràn, không đè nhau, số đúng hồ sơ.
+6. **Render (một lần, ra thẳng bản giao)**: `npx --yes hyperframes@0.9.92 render <tap> --crf 23 --max-bitrate 6M --buffer-size 12M -o <tap>/renders/<tên>_fhd.mp4`.
+   Không render bản gốc rồi nén lại: tốn gấp đôi dung lượng lúc chạy, máy người dùng có thể thiếu chỗ hoặc không có quyền xoá. Âm lượng đã chuẩn từ lúc sinh giọng (`make` đưa giọng về -18 LUFS, bản render ra khoảng -14 LUFS), không cần loudnorm sau. Báo người dùng đường dẫn file, không tự mở.
+
+## Cắm pin theo lời (cách dựng chính cho tuyến bản đồ)
+
+Không dựng cả tập quanh một nền bản đồ với vòng tròn. Mỗi cảnh là một nhóm (mua sắm, di chuyển, trường, y tế, công viên, ăn uống…) dạng `"type": "pins"`:
+
+- Lời thoại **ngắn**, có câu chuyển ("Sát bên là…", "Đi thêm chút có…", "Xa hơn là…"). Tên địa điểm đặt trong ngoặc vuông: `"vo": "Sát bên là [Vincom Megamall Thảo Điền], chưa tới 200 mét."`. Ngoặc không được đọc, chỉ để canh lúc cắm pin. Chữ trong ngoặc có thể là cụm bất kỳ (ví dụ `[gần nhất]`) nếu tên tiếng Anh khó đọc.
+- `"pins": [{"name", "ll": [lat, lon], "dist": "170 M", "img"?, "credit"?}]` theo đúng thứ tự các ngoặc. Pin rơi đúng lúc giọng đọc tới tên (canh bằng Whisper nếu máy có, không thì theo độ dài chữ), camera đẩy nhẹ về phía điểm, nét đứt nối từ nhà.
+- Có ảnh thì hiện thẻ ảnh lớn phía dưới, không có thì hiện thẻ tên. Nhóm đông chỉ nêu số trong `"note"` ("· 55 trường trong 3 km") và cắm 2–4 điểm tiêu biểu.
+- Tìm điểm có tên: `python3 -I "$LIB/osm.py" diem <lat> <lon>` (ưu tiên nơi nổi tiếng). Tìm ảnh: `python3 -I "$LIB/anh.py" tim "<tên>" <lat> <lon> [--wikidata Q…]`, tải: `anh.py tai "<File:…>" <tap>/assets/places/<ten>.jpg` (in credit, ghi vào `"credit"`). **Xem ảnh trước khi dùng**: Commons hay có ảnh trùng tên khác chỗ. Không có ảnh mở (ví dụ trung tâm thương mại) thì xin ảnh sale chụp, không lấy ảnh Google.
+- Không dùng âm thanh hiệu ứng.
+
+## Giao diện theo tuyến
+
+- `song`, `ha-tang`, `re-map-video`: bản đồ (đây là nội dung bản đồ thật).
+- `hien-trang`, `so-sanh`: ảnh vệ tinh / ảnh thật làm nền.
+- `phap-ly`, `tai-chinh`, `rui-ro`: **nền sáng, không ảnh vệ tinh** (`"theme": "giay"`). Tiêu đề lớn 2 màu, nhãn cam, ảnh phối cảnh dự án là một dải: to ở mở/kết, thu nhỏ thành dải mảnh ở cảnh nội dung; băng chữ chạy phía dưới (`"ticker"`, tự lấy từ hồ sơ). Ảnh phối cảnh: `"phoi_canh"` trong hồ sơ (ảnh ngang CĐT / sale gửi; đường dẫn tương đối theo thư mục tập hoặc tuyệt đối). Chưa có thì dùng hình khối minh hoạ (căn hộ = toà tháp, đất / nhà phố = nhà thấp), đổi theo tên dự án.
+
+## Câu kết (CTA)
+
+Sale xưng "em", gọi khách "anh chị". Lời đọc cảnh outro kết bằng: "Anh chị quan tâm hay cần tư vấn thêm hãy để lại bình luận, em sẽ gửi thêm thông tin chi tiết." Nút trên màn hình: `ĐỂ LẠI BÌNH LUẬN ĐỂ ĐƯỢC TƯ VẤN`. Không dùng "bình luận chữ giá".
+
+## Nhạc
+
+`"music": {"source": "inspiration"}` (hoặc `city-sunshine`, `happy-whistling-ukulele`: FreePD CC0 kèm gói), hoặc đường dẫn file người dùng đưa. Bỏ hẳn: xoá khoá `music`.
+
+## Các tuyến và tập
+
+| Skill | Tập | Nguồn dữ liệu |
+|---|---|---|
+| `re-map-video` | vị trí và kết nối; quy mô dự án | OSM, OSRM, Commons |
+| `hien-trang` | `tong-quan` (ảnh thật, mặt bằng lô, diện tích) · `chi-tiet` (hiện trạng, đường, điện nước, ngập) | hồ sơ + ảnh sale chụp |
+| `phap-ly` | `giay-to` · `han-che` | hồ sơ (sổ) |
+| `tai-chinh` | `gia` · `vay` · `thanh-toan` | hồ sơ, tự tính trả góp |
+| `so-sanh` | `gia-khu-vuc` · `dau-tu` | hồ sơ (căn so sánh có nguồn) |
+| `rui-ro` | `tong-hop` (+ `rui-ro-2` nếu > 6 hạn chế) | hồ sơ + tự rút từ hồ sơ |
+| `song` | `tien-ich` (đếm theo 1 / 3 km) · `moi-truong` (KCN, bãi rác, nghĩa trang, cây xanh) | OSM |
+| `ha-tang` | `tong-quan` (≤ 5 công trình/tập, nhiều hơn thì `phan-2`…) | nguồn báo / nhà nước + hình tuyến OSM |

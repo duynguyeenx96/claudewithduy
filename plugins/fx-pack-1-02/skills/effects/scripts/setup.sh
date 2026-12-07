@@ -15,7 +15,21 @@ fi
 
 pybin() { if [ -x "$VENV/bin/python" ]; then echo "$VENV/bin/python"; else echo "$VENV/Scripts/python.exe"; fi; }
 
-if [ -x "$(pybin)" ] && "$(pybin)" -c "import mediapipe, cv2, PIL, numpy" 2>/dev/null; then echo "READY $(pybin)"; exit 0; fi
+# Tách nền tốt hơn (RobustVideoMatting, GPL-3.0, tác giả PeterL1n): tải 1 lần, không có cũng chạy (dùng MediaPipe).
+# Dạng plugin: để chung ở ~/.claudewithduy/models cho mọi gói FX, cập nhật plugin không phải tải lại.
+RVM_URL="https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx"
+RVM_DIR="${CLAUDE_PLUGIN_DATA:+$HOME/.claudewithduy/models}"; RVM_DIR="${RVM_DIR:-$SKILL/models}"
+better_matte() {
+  "$(pybin)" -c "import onnxruntime" 2>/dev/null || "$(pybin)" -m pip install -q onnxruntime >/dev/null 2>&1 || true
+  if [ ! -s "$RVM_DIR/rvm_mobilenetv3_fp32.onnx" ]; then
+    mkdir -p "$RVM_DIR"
+    curl -fsSL -o "$RVM_DIR/rvm_mobilenetv3_fp32.onnx.part" "$RVM_URL" 2>/dev/null \
+      && mv "$RVM_DIR/rvm_mobilenetv3_fp32.onnx.part" "$RVM_DIR/rvm_mobilenetv3_fp32.onnx" \
+      || { rm -f "$RVM_DIR/rvm_mobilenetv3_fp32.onnx.part"; echo "(tách nền: không tải được mô hình RVM, dùng MediaPipe)"; }
+  fi
+}
+
+if [ -x "$(pybin)" ] && "$(pybin)" -c "import mediapipe, cv2, PIL, numpy" 2>/dev/null; then better_matte; echo "READY $(pybin)"; exit 0; fi
 
 PY=""
 for v in python3.12 python3.11 python3.13 python3.10 python3 python py; do
@@ -34,4 +48,4 @@ else
   echo "NEED_PYTHON: install Python 3.10 or newer (python.org/downloads), then run this again"; exit 1
 fi
 
-"$(pybin)" -c "import mediapipe, cv2, PIL, numpy" && echo "READY $(pybin)"
+"$(pybin)" -c "import mediapipe, cv2, PIL, numpy" && better_matte && echo "READY $(pybin)"

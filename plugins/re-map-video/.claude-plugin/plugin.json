@@ -1,8 +1,10 @@
 {
   "name": "re-map-video",
-  "version": "1.1.1",
-  "description": "Video vị trí bất động sản 9:16 dạng bản đồ 3D từ tên dự án hoặc link Google Maps: camera bay tới từng tiện ích, tuyến đường, km/phút, Metro, CTA; hoặc video quy mô dự án (viền khu đất, diện tích, kích thước, số sân bóng, phân khu). Nhạc nền, AI voice hoặc A-roll sale nói ở góc.",
-  "author": { "name": "Claude with Duy" },
+  "version": "1.2.0",
+  "description": "Bộ video bất động sản 9:16 (~60s/tập) chia theo tuyến nội dung người mua cần biết: vị trí và kết nối (bản đồ 3D), quy mô, hiện trạng, pháp lý, giá và vay, so sánh giá và đầu tư, rủi ro, môi trường sống (đếm tiện ích theo bán kính), hạ tầng (4 trạng thái). Dùng chung một hồ sơ BĐS 15 câu hỏi, mọi số có nguồn.",
+  "author": {
+    "name": "Claude with Duy"
+  },
   "homepage": "https://github.com/duynguyeenx96/claudewithduy/tree/main/plugins/re-map-video",
   "repository": "https://github.com/duynguyeenx96/claudewithduy"
 }

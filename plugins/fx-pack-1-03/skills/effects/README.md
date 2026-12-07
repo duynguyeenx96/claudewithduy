@@ -1,6 +1,6 @@
 # FX Pack 1-03 · Ảnh & reels quanh đầu (10 hiệu ứng)
 
-Một trong 6 gói tách từ FX Pack 1 (59 hiệu ứng, gói đủ là `fx-pack-1`). Gói này: noise, orbit, carousel-spin, fan-build, profile-wall, place-in-grid, phone-fan, check-pills, headline-wall, gold-collage.
+Một trong 8 gói tách từ FX Pack 1 (71 hiệu ứng, gói đủ là `fx-pack-1`). Gói này: noise, orbit, carousel-spin, fan-build, profile-wall, place-in-grid, phone-fan, check-pills, headline-wall, gold-collage.
 
 Nguồn: skill `effects` ("claude-video-effects", MIT, © 2026 Vibha Ramprakash, xem `LICENSE`) + 8 hiệu ứng thêm trong `custom/fx_custom.py`.
 Model: YuNet (MIT) và MediaPipe Selfie Segmenter (Apache-2.0), xem `models/NOTICE.md`. Phông trong `fonts/` đều OFL.

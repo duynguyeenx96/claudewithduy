@@ -2272,6 +2272,28 @@ def guided(I, p, r=8, eps=2e-3):
     return np.clip(box(a) * I + box(b), 0, 1)
 
 
+RVM_FILE = 'rvm_mobilenetv3_fp32.onnx'
+
+
+def rvm_model_path():
+    """Mô hình RobustVideoMatting (GPL-3.0, tải lúc setup, không nằm trong repo). FX_MATTE=mediapipe để tắt."""
+    if os.environ.get('FX_MATTE', '').lower() == 'mediapipe': return None
+    for p in (os.environ.get('FX_RVM_MODEL'), os.path.join(os.path.expanduser('~'), '.claudewithduy', 'models', RVM_FILE),
+              os.path.join(ROOT, 'models', RVM_FILE)):
+        if p and os.path.exists(p): return p
+    return None
+
+
+def rvm_session():
+    p = rvm_model_path()
+    if not p: return None
+    try:
+        import onnxruntime as ort
+        return ort.InferenceSession(p, providers=['CPUExecutionProvider'])
+    except Exception as e:
+        print(f'(tách nền: dùng MediaPipe, RVM lỗi: {e})', file=sys.stderr); return None
+
+
 class Tracker:
     def __init__(self, aw, ah):
         import mediapipe as mp
@@ -2283,8 +2305,31 @@ class Tracker:
             running_mode=vision.RunningMode.VIDEO, output_confidence_masks=True, output_category_mask=False))
         self.fd = cv2.FaceDetectorYN.create(os.path.join(ROOT, 'models', 'yunet.onnx'), '', (aw, ah), 0.6, 0.3, 20)
         self.prev = None
+        self.rvm = rvm_session()  # None -> chỉ dùng MediaPipe như cũ
+        self.rec = None; self.mp_prev = None
 
     def __call__(self, rgb, ms):
+        if self.rvm is None: return self.mediapipe(rgb, ms)
+        # RobustVideoMatting: viền tóc mịn, nhớ frame trước nên không nhấp nháy, không ăn tựa ghế lưới sau vai.
+        # Nó chỉ giữ NGƯỜI, nên vật tiền cảnh (laptop, bàn) lấy từ MediaPipe: phần MediaPipe có mà RVM bỏ, nằm dưới vai.
+        if self.prev is None: self.rec = [np.zeros((1, 1, 1, 1), np.float32)] * 4; self.mp_prev = None  # ra khỏi cửa sổ hiệu ứng -> quên frame cũ
+        self.prev = self.mp_prev
+        mp8, face = self.mediapipe(rgb, ms); self.mp_prev = self.prev
+        src = (rgb.astype(np.float32) / 255).transpose(2, 0, 1)[None]
+        out = self.rvm.run(None, {'src': src, 'r1i': self.rec[0], 'r2i': self.rec[1], 'r3i': self.rec[2], 'r4i': self.rec[3],
+                                  'downsample_ratio': np.float32([float(os.environ.get('FX_RVM_RATIO', 0.4))])})
+        m = out[1][0, 0].astype(np.float32); self.rec = out[2:6]
+        if face is not None:
+            H = m.shape[0]; yy = np.arange(H, dtype=np.float32)[:, None]
+            line = face[1] + face[2] * 1.6  # dưới vai; tựa ghế sau vai nằm trên đường này nên bị loại
+            keep = ((mp8 > 127) & (m < 0.5)).astype(np.float32) * np.clip((yy - line) / (face[2] * 0.15), 0, 1)
+            keep = cv2.morphologyEx(keep, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+            if keep.sum() > m.size * 0.01:
+                m = np.maximum(m, cv2.GaussianBlur(keep, (0, 0), 1.2) * (mp8.astype(np.float32) / 255))
+        self.prev = m
+        return (m * 255).astype(np.uint8), face
+
+    def mediapipe(self, rgb, ms):
         img = self.mp.Image(image_format=self.mp.ImageFormat.SRGB, data=np.ascontiguousarray(rgb))
         ms_ = self.seg.segment_for_video(img, ms).confidence_masks
         m = ms_[-1].numpy_view().astype(np.float32); m = m.reshape(m.shape[0], m.shape[1])

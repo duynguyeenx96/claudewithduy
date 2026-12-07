@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tách các gói FX thành gói nhỏ ~10 hiệu ứng (gói đủ vẫn giữ):
-  fx-pack-1 (59, claude-video-effects) -> fx-pack-1-01..06 theo chủ đề
+  fx-pack-1 (71, claude-video-effects + hiệu ứng thêm) -> fx-pack-1-01..07 theo chủ đề
   fx-pack-2 (13, registry HyperFrames) -> fx-pack-2-01 (10 đầu), fx-pack-2-02 (3 còn lại)
 
 Nguồn duy nhất vẫn là plugins/fx-pack-1/skills/effects: sửa engine ở đó rồi chạy lại file này.
@@ -12,13 +12,13 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 SRC = REPO / 'plugins/fx-pack-1/skills/effects'
-SKIP = {'.venv', '__pycache__', '.DS_Store', 'sfx', 'SKILL.md', 'README.md'}
+SKIP = {'.venv', '__pycache__', '.DS_Store', 'sfx', 'SKILL.md', 'README.md', 'rvm_mobilenetv3_fp32.onnx'}
 
 PACKS = [
     ('01', 'Camera & ánh sáng', 'Máy quay bám mặt, đẩy vào, tắt đèn, chỉnh màu điện ảnh',
      ['locked-on', 'lean-in', 'slow-push', 'over-the-shoulder-zoom', 'spotlight', 'moody', 'swipe', 'rabbit-hole', 'cinema', 'cinema-v1']),
-    ('02', 'Chữ sau đầu', 'Chữ khổng lồ nằm sau lưng người nói: rơi xuống, gạch, viết sáp, đèn LED, neon, bìa tạp chí',
-     ['backdrop-word', 'huge-strike', 'crayon-write', 'red-collage', 'pastel-word', 'led-sign', 'match-cut', 'spotlight-type', 'spotlight-neon', 'cover-star']),
+    ('02', 'Chữ sau đầu', 'Chữ khổng lồ nằm sau lưng người nói: rơi xuống, gạch, viết sáp, đèn LED, neon, bìa tạp chí, chữ xanh nổi trên nền sáng',
+     ['backdrop-word', 'huge-strike', 'crayon-write', 'red-collage', 'pastel-word', 'led-sign', 'match-cut', 'spotlight-type', 'spotlight-neon', 'cover-star', 'paper-word']),
     ('03', 'Ảnh & reels quanh đầu', 'Ảnh, reels, bìa video bay quanh, xếp sau, xoè quạt, lấp tường',
      ['noise', 'orbit', 'carousel-spin', 'fan-build', 'profile-wall', 'place-in-grid', 'phone-fan', 'check-pills', 'headline-wall', 'gold-collage']),
     ('04', 'Thẻ & danh sách', 'Thẻ giao diện trên video: checklist, công tắc iPhone, hoá đơn, tier list, tin nhắn, comment, nút Follow',
@@ -27,7 +27,12 @@ PACKS = [
      ['liquid-glass-graph', 'split-graph', 'split-graph-v1', 'timeline', 'wave-trim', 'select-resize', 'editor', 'countdown-flip', 'broll-split']),
     ('06', 'Nhãn & điểm nhấn', 'Băng dính, vẽ nguệch ngoạc, mũi tên dừng hình, con dấu, glitch, mưa phím, tiêu đề, hiện từ chấm',
      ['tape-label', 'scribble', 'pause-point', 'reject-stamp', 'uninstall', 'reel-frame', 'shortcut-rain', 'headline-box', 'split-headline', 'dot-reveal']),
+    ('07', 'Raw → Final', 'Kiểu reel "Raw vs Final": thẻ vàng đầu trồi ra, chữ vàng giữa đường kẻ, viên chữ vàng, khung neon dấu hỏi, tiêu đề serif xếp tầng, chuyển cảnh ánh tím',
+     ['brand-card', 'guide-word', 'highlight-pill', 'question-frame', 'serif-stack', 'light-leak']),
+    ('08', 'Reel tự giới thiệu', 'Giấy màu cắt dán + tên phát sáng sau đầu, chữ viết tay neon, phụ đề gõ theo lời, danh sách dấu sao, tường chữ lặp sau lưng',
+     ['sticker-name', 'script-line', 'type-caption', 'star-list', 'echo-wall']),
 ]
+TOTAL = sum(len(p[3]) for p in PACKS)
 
 # Phương án B (2026-11-24): gói nhỏ nào cũng kèm 2 chuyển động máy đặt được ở mọi câu, để chế độ tự dựng luôn có
 # hook và điểm nhấn con số. Không tính vào 10 hiệu ứng của gói.
@@ -83,7 +88,7 @@ description: FX Pack 1-{num} · {title}. Add one of {n} talking-head video effec
 
 # FX Pack 1-{num} · {title} ({n} hiệu ứng)
 
-Gói này nằm trong bộ FX Pack 1 của Claude with Duy (59 hiệu ứng miễn phí, chia 6 gói; gói đủ 59 là `fx-pack-1`). Gói này chỉ có {n} hiệu ứng bên dưới{bonus_note}.
+Gói này nằm trong bộ FX Pack 1 của Claude with Duy ({total} hiệu ứng miễn phí, chia {npacks} gói; gói đủ {total} là `fx-pack-1`). Gói này chỉ có {n} hiệu ứng bên dưới{bonus_note}.
 Người dùng nhắc tới hiệu ứng không có ở đây: nói nó nằm trong gói nào (xem cuối file) và cách cài, đừng cố làm thay bằng hiệu ứng khác.
 
 The user is usually not technical. Keep replies short and friendly, do the work for them, and never ask them to run commands themselves.
@@ -130,18 +135,20 @@ Always run `custom/fx_vi.py` (Vietnamese text works), never `scripts/fx.py` dire
 
 ## Các gói FX Pack 1 khác
 {others}
-Cài thêm gói: `/plugin install fx-pack-1-0N@claudewithduy`, hoặc cả 59 hiệu ứng: `/plugin install fx-pack-1@claudewithduy` (đã thêm marketplace `duynguyeenx96/claudewithduy`).
+Cài thêm gói: `/plugin install fx-pack-1-0N@claudewithduy`, hoặc cả {total} hiệu ứng: `/plugin install fx-pack-1@claudewithduy` (đã thêm marketplace `duynguyeenx96/claudewithduy`).
 '''
 
-VI = {'01': '"zoom vào mặt", "tắt đèn chỉ còn người", "chỉnh màu điện ảnh"', '02': '"chữ sau lưng", "chữ to sau đầu", "chữ neon", "bìa tạp chí"',
+VI = {'01': '"zoom vào mặt", "tắt đèn chỉ còn người", "chỉnh màu điện ảnh"', '02': '"chữ sau lưng", "chữ to sau đầu", "chữ neon", "bìa tạp chí", "nền trắng chữ xanh"',
       '03': '"ảnh xoay quanh đầu", "reels bay quanh", "tường ảnh"', '04': '"checklist trên video", "thẻ tin nhắn", "nút follow", "tier list"',
-      '05': '"biểu đồ kính", "số liệu", "timeline dựng", "đồng hồ đếm ngược"', '06': '"băng dính chữ", "con dấu", "mũi tên", "vẽ nguệch ngoạc"'}
+      '05': '"biểu đồ kính", "số liệu", "timeline dựng", "đồng hồ đếm ngược"', '06': '"băng dính chữ", "con dấu", "mũi tên", "vẽ nguệch ngoạc"',
+      '08': '"giấy màu cắt dán", "chữ viết tay neon", "phụ đề gõ chữ", "danh sách dấu sao", "chữ lặp sau lưng"',
+      '07': '"raw vs final", "thẻ vàng", "khung neon dấu hỏi", "chữ vàng trên ngực", "tiêu đề serif", "chuyển cảnh ánh sáng"'}
 
 
 def main():
     rows, looks = source_rows(), looks_block()
     allnames = [n for p in PACKS for n in p[3]]
-    assert len(allnames) == len(set(allnames)) == 59, len(allnames)
+    assert len(allnames) == len(set(allnames)) == TOTAL, len(allnames)
     where = {n: f'fx-pack-1-{p[0]}' for p in PACKS for n in p[3]}
     lic = (SRC / 'LICENSE').read_text(encoding='utf-8')
     for num, title, blurb, names in PACKS:
@@ -160,10 +167,11 @@ def main():
         lkb = ('\n**Named looks** (same effect, a fancier look; they don\'t add to the count):\n' + '\n'.join(f'- {x}' for x in lk) + '\n') if lk else ''
         others = '\n'.join(f'- `fx-pack-1-{p[0]}` · {p[1]}: ' + ', '.join(p[3]) for p in PACKS if p[0] != num)
         (sk / 'SKILL.md').write_text(SKILL_TMPL.format(num=num, title=title, n=len(names), names=', '.join(names), vi=VI[num],
-                                                       ex=names[0], rows=tbl, looks=lkb, others=others, bonus_note=bonus_note), encoding='utf-8')
+                                                       ex=names[0], rows=tbl, looks=lkb, others=others, bonus_note=bonus_note,
+                                                       total=TOTAL, npacks=len(PACKS)), encoding='utf-8')
         readme = (SRC / 'README.md').read_text(encoding='utf-8')
         readme = re.sub(r'^# .*$', f'# FX Pack 1-{num} · {title} ({len(names)} hiệu ứng)', readme, count=1, flags=re.M)
-        readme = readme.replace('Nguồn: skill', f'Một trong 6 gói tách từ FX Pack 1 (59 hiệu ứng, gói đủ là `fx-pack-1`). Gói này: {", ".join(names)}.\n\nNguồn: skill', 1)
+        readme = readme.replace('Nguồn: skill', f'Một trong {len(PACKS)} gói tách từ FX Pack 1 ({TOTAL} hiệu ứng, gói đủ là `fx-pack-1`). Gói này: {", ".join(names)}.\n\nNguồn: skill', 1)
         (sk / 'README.md').write_text(readme, encoding='utf-8')
         (dst / '.claude-plugin').mkdir(parents=True)
         (dst / '.claude-plugin/plugin.json').write_text(json.dumps({

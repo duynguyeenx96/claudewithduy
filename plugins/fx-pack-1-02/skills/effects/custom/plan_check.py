@@ -12,13 +12,14 @@ import json, math, subprocess, sys
 FAMILY = {
     'zoom': ['lean-in', 'slow-push', 'locked-on', 'headline-box', 'over-the-shoulder-zoom'],
     'tắt đèn': ['spotlight', 'spotlight-type', 'spotlight-neon', 'led-sign'],
-    'đổi màu': ['moody', 'swipe', 'cinema', 'cinema-v1', 'red-collage', 'gold-collage', 'timeline'],
-    'chữ bật lên': ['backdrop-word', 'huge-strike', 'crayon-write', 'match-cut', 'pastel-word', 'cover-star'],
+    'đổi màu': ['moody', 'swipe', 'cinema', 'cinema-v1', 'red-collage', 'gold-collage', 'timeline', 'guide-word', 'echo-wall'],
+    'chữ bật lên': ['backdrop-word', 'huge-strike', 'crayon-write', 'match-cut', 'pastel-word', 'cover-star', 'serif-stack', 'question-frame', 'paper-word', 'sticker-name'],
     'thẻ giao diện': ['screenshot', 'todo', 'checklist', 'apple-toggles', 'the-bill', 'messages', 'comment-box', 'tap', 'glass-widgets',
                       'liquid-glass-graph', 'split-graph', 'split-graph-v1', 'tier-list', 'lineup'],
     'ảnh quanh đầu': ['noise', 'orbit', 'carousel-spin', 'fan-build', 'profile-wall', 'phone-fan', 'place-in-grid', 'headline-wall', 'check-pills'],
-    'nhãn, dấu': ['tape-label', 'scribble', 'pause-point', 'reject-stamp', 'uninstall', 'reel-frame', 'shortcut-rain', 'select-resize'],
-    'chuyển cảnh lớn': ['rabbit-hole', 'dot-reveal', 'split-headline', 'editor', 'broll-split', 'wave-trim'],
+    'nhãn, dấu': ['tape-label', 'scribble', 'pause-point', 'reject-stamp', 'uninstall', 'reel-frame', 'shortcut-rain', 'select-resize', 'highlight-pill', 'script-line'],
+    'phụ đề gõ': ['type-caption', 'star-list'],
+    'chuyển cảnh lớn': ['rabbit-hole', 'dot-reveal', 'split-headline', 'editor', 'broll-split', 'wave-trim', 'brand-card', 'light-leak'],
 }
 FAM_OF = {fx: fam for fam, lst in FAMILY.items() for fx in lst}
 ZOOM_DEFAULT = {'lean-in': 1.45, 'slow-push': 1.6, 'locked-on': 1.35, 'headline-box': 1.3}
@@ -44,7 +45,7 @@ def is_zoom(e):
 
 def check(effects, duration=None):
     """Trả (plan đã sửa, các dòng đã sửa, các dòng cảnh báo). Mức cho phép tính theo độ dài video: 2 lần mỗi phút
-    (họ "chữ bật lên" 3 lần, vì các con số bắt buộc dồn về đây sau khi zoom bị hạ)."""
+    (họ "chữ bật lên" 3 lần, "phụ đề gõ" 4 lần; vì các con số bắt buộc dồn về đây sau khi zoom bị hạ)."""
     effs = sorted((dict(e) for e in effects), key=lambda e: float(e['start']))
     fixes, warns = [], []
     dur = duration or max((float(e['end']) for e in effs), default=60)
@@ -76,7 +77,7 @@ def check(effects, duration=None):
         if i and family(keep[i - 1]) == fam and fam != 'zoom' and not (keep[i - 1]['fx'] in ('slow-push',) or e['fx'] in ('slow-push',)):
             warns.append(f"{float(e['start']):.1f}s {e['fx']}: liền sau {keep[i - 1]['fx']} cùng họ '{fam}', người xem thấy lặp")
     for fam, n in counts.items():
-        cap = max(3, round(3 * dur / 60)) if fam == 'chữ bật lên' else budget
+        cap = max(3, round(3 * dur / 60)) if fam == 'chữ bật lên' else max(3, round(4 * dur / 60)) if fam == 'phụ đề gõ' else budget
         if fam != 'zoom' and n > cap:
             warns.append(f"họ '{fam}' dùng {n} lần (tối đa {cap}): bỏ bớt câu ít quan trọng, giữ thông tin bắt buộc")
     return keep, fixes, warns

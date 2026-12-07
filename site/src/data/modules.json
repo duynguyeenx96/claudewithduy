@@ -80,9 +80,9 @@
     {
       "id": "fx-pack-1",
       "name": "FX Pack 1",
-      "desc": "Đủ 59 hiệu ứng miễn phí cho video người nói. Tự bám theo mặt, chữ và ảnh chui được ra sau đầu. Muốn gọn thì cài từng gói 10 hiệu ứng bên dưới.",
+      "desc": "Đủ 66 hiệu ứng miễn phí cho video người nói. Tự bám theo mặt, chữ và ảnh chui được ra sau đầu. Muốn gọn thì cài từng gói 10 hiệu ứng bên dưới.",
       "chips": [
-        "59 hiệu ứng",
+        "66 hiệu ứng",
         "Miễn phí",
         "Bám theo mặt"
       ],
@@ -111,6 +111,13 @@
           "by": "Google",
           "license": "Apache-2.0",
           "use": "model tách người khỏi nền"
+        },
+        {
+          "name": "RobustVideoMatting",
+          "url": "https://github.com/PeterL1n/RobustVideoMatting",
+          "by": "Shanchuan Lin",
+          "license": "GPL-3.0",
+          "use": "model tách người mịn viền (tải lúc cài, không kèm trong gói)"
         },
         {
           "name": "FFmpeg",
@@ -375,6 +382,10 @@
         {
           "fx": "dot-reveal",
           "desc": "Khung hình hiện dần từ chấm sáng rồi bật về hình thật"
+        },
+        {
+          "fx": "paper-word",
+          "desc": "Phòng chuyển nền sáng, từng từ khoá xanh nổi khối hiện từ hạt bụi sau đầu theo lời nói"
         }
       ],
       "group": "fx",
@@ -417,6 +428,13 @@
           "use": "model tách người khỏi nền"
         },
         {
+          "name": "RobustVideoMatting",
+          "url": "https://github.com/PeterL1n/RobustVideoMatting",
+          "by": "Shanchuan Lin",
+          "license": "GPL-3.0",
+          "use": "model tách người mịn viền (tải lúc cài, không kèm trong gói)"
+        },
+        {
           "name": "FFmpeg",
           "url": "https://github.com/FFmpeg/FFmpeg",
           "by": "FFmpeg",
@@ -433,7 +451,7 @@
         ],
         "cmd": "/fx-pack-1-01:effects video.mp4",
         "plugin": "fx-pack-1-01",
-        "note": "Một trong 6 gói tách từ FX Pack 1 (59 hiệu ứng). Gốc từ claude-video-effects (Vibha Ramprakash, MIT); 8 hiệu ứng lấy từ một gói hiệu ứng khác, không phải từ repo gốc."
+        "note": "Một trong 7 gói tách từ FX Pack 1 (66 hiệu ứng). Gốc từ claude-video-effects (Vibha Ramprakash, MIT); 8 hiệu ứng lấy từ một gói hiệu ứng khác, không phải từ repo gốc."
       },
       "effects": [
         {
@@ -485,9 +503,9 @@
     {
       "id": "fx-pack-1-02",
       "name": "FX Pack 1-02 · Chữ sau đầu",
-      "desc": "10 hiệu ứng miễn phí cho video người nói. Chữ khổng lồ nằm sau lưng người nói: rơi xuống, gạch, viết sáp, đèn LED, neon, bìa tạp chí.",
+      "desc": "11 hiệu ứng miễn phí cho video người nói. Chữ khổng lồ nằm sau lưng người nói: rơi xuống, gạch, viết sáp, đèn LED, neon, bìa tạp chí, chữ xanh nổi trên nền sáng.",
       "chips": [
-        "10 hiệu ứng",
+        "11 hiệu ứng",
         "Miễn phí",
         "Bám theo mặt"
       ],
@@ -518,6 +536,13 @@
           "use": "model tách người khỏi nền"
         },
         {
+          "name": "RobustVideoMatting",
+          "url": "https://github.com/PeterL1n/RobustVideoMatting",
+          "by": "Shanchuan Lin",
+          "license": "GPL-3.0",
+          "use": "model tách người mịn viền (tải lúc cài, không kèm trong gói)"
+        },
+        {
           "name": "FFmpeg",
           "url": "https://github.com/FFmpeg/FFmpeg",
           "by": "FFmpeg",
@@ -534,7 +559,7 @@
         ],
         "cmd": "/fx-pack-1-02:effects video.mp4",
         "plugin": "fx-pack-1-02",
-        "note": "Một trong 6 gói tách từ FX Pack 1 (59 hiệu ứng). Gốc từ claude-video-effects (Vibha Ramprakash, MIT); 8 hiệu ứng lấy từ một gói hiệu ứng khác, không phải từ repo gốc."
+        "note": "Một trong 7 gói tách từ FX Pack 1 (66 hiệu ứng). Gốc từ claude-video-effects (Vibha Ramprakash, MIT); 8 hiệu ứng lấy từ một gói hiệu ứng khác, không phải từ repo gốc."
       },
       "effects": [
         {
@@ -578,6 +603,10 @@
         {
           "fx": "cover-star",
           "desc": "Bạn thành bìa tạp chí, tít nằm sau đầu"
+        },
+        {
+          "fx": "paper-word",
+          "desc": "Phòng chuyển nền sáng, từng từ khoá xanh nổi khối hiện từ hạt bụi sau đầu theo lời nói"
         }
       ],
       "group": "fx",
@@ -619,6 +648,13 @@
           "use": "model tách người khỏi nền"
         },
         {
+          "name": "RobustVideoMatting",
+          "url": "https://github.com/PeterL1n/RobustVideoMatting",
+          "by": "Shanchuan Lin",
+          "license": "GPL-3.0",
+          "use": "model tách người mịn viền (tải lúc cài, không kèm trong gói)"
+        },
+        {
           "name": "FFmpeg",
           "url": "https://github.com/FFmpeg/FFmpeg",
           "by": "FFmpeg",
@@ -635,7 +671,7 @@
         ],
         "cmd": "/fx-pack-1-03:effects video.mp4",
         "plugin": "fx-pack-1-03",
-        "note": "Một trong 6 gói tách từ FX Pack 1 (59 hiệu ứng). Gốc từ claude-video-effects (Vibha Ramprakash, MIT); 8 hiệu ứng lấy từ một gói hiệu ứng khác, không phải từ repo gốc."
+        "note": "Một trong 7 gói tách từ FX Pack 1 (66 hiệu ứng). Gốc từ claude-video-effects (Vibha Ramprakash, MIT); 8 hiệu ứng lấy từ một gói hiệu ứng khác, không phải từ repo gốc."
       },
       "effects": [
         {
@@ -719,6 +755,13 @@
           "use": "model tách người khỏi nền"
         },
         {
+          "name": "RobustVideoMatting",
+          "url": "https://github.com/PeterL1n/RobustVideoMatting",
+          "by": "Shanchuan Lin",
+          "license": "GPL-3.0",
+          "use": "model tách người mịn viền (tải lúc cài, không kèm trong gói)"
+        },
+        {
           "name": "FFmpeg",
           "url": "https://github.com/FFmpeg/FFmpeg",
           "by": "FFmpeg",
@@ -735,7 +778,7 @@
         ],
         "cmd": "/fx-pack-1-04:effects video.mp4",
         "plugin": "fx-pack-1-04",
-        "note": "Một trong 6 gói tách từ FX Pack 1 (59 hiệu ứng). Gốc từ claude-video-effects (Vibha Ramprakash, MIT); 8 hiệu ứng lấy từ một gói hiệu ứng khác, không phải từ repo gốc."
+        "note": "Một trong 7 gói tách từ FX Pack 1 (66 hiệu ứng). Gốc từ claude-video-effects (Vibha Ramprakash, MIT); 8 hiệu ứng lấy từ một gói hiệu ứng khác, không phải từ repo gốc."
       },
       "effects": [
         {
@@ -818,6 +861,13 @@
           "use": "model tách người khỏi nền"
         },
         {
+          "name": "RobustVideoMatting",
+          "url": "https://github.com/PeterL1n/RobustVideoMatting",
+          "by": "Shanchuan Lin",
+          "license": "GPL-3.0",
+          "use": "model tách người mịn viền (tải lúc cài, không kèm trong gói)"
+        },
+        {
           "name": "FFmpeg",
           "url": "https://github.com/FFmpeg/FFmpeg",
           "by": "FFmpeg",
@@ -834,7 +884,7 @@
         ],
         "cmd": "/fx-pack-1-05:effects video.mp4",
         "plugin": "fx-pack-1-05",
-        "note": "Một trong 6 gói tách từ FX Pack 1 (59 hiệu ứng). Gốc từ claude-video-effects (Vibha Ramprakash, MIT); 8 hiệu ứng lấy từ một gói hiệu ứng khác, không phải từ repo gốc."
+        "note": "Một trong 7 gói tách từ FX Pack 1 (66 hiệu ứng). Gốc từ claude-video-effects (Vibha Ramprakash, MIT); 8 hiệu ứng lấy từ một gói hiệu ứng khác, không phải từ repo gốc."
       },
       "effects": [
         {
@@ -916,6 +966,13 @@
           "use": "model tách người khỏi nền"
         },
         {
+          "name": "RobustVideoMatting",
+          "url": "https://github.com/PeterL1n/RobustVideoMatting",
+          "by": "Shanchuan Lin",
+          "license": "GPL-3.0",
+          "use": "model tách người mịn viền (tải lúc cài, không kèm trong gói)"
+        },
+        {
           "name": "FFmpeg",
           "url": "https://github.com/FFmpeg/FFmpeg",
           "by": "FFmpeg",
@@ -932,7 +989,7 @@
         ],
         "cmd": "/fx-pack-1-06:effects video.mp4",
         "plugin": "fx-pack-1-06",
-        "note": "Một trong 6 gói tách từ FX Pack 1 (59 hiệu ứng). Gốc từ claude-video-effects (Vibha Ramprakash, MIT); 8 hiệu ứng lấy từ một gói hiệu ứng khác, không phải từ repo gốc."
+        "note": "Một trong 7 gói tách từ FX Pack 1 (66 hiệu ứng). Gốc từ claude-video-effects (Vibha Ramprakash, MIT); 8 hiệu ứng lấy từ một gói hiệu ứng khác, không phải từ repo gốc."
       },
       "effects": [
         {
@@ -1383,11 +1440,11 @@
     {
       "id": "bat-dong-san",
       "name": "Bất động sản",
-      "desc": "Video BĐS 9:16 dạng bản đồ 3D, chỉ cần tên dự án hoặc link Google Maps. Hai kiểu: vị trí và kết nối tiện ích, hoặc quy mô dự án (viền khu đất, diện tích, phân khu). Chọn nhạc nền, giọng đọc AI, hoặc clip sale nói thu nhỏ ở góc.",
+      "desc": "Bộ video BĐS dọc 9:16, mỗi tập khoảng 1 phút, chia theo đúng những gì người mua cần biết: vị trí, hiện trạng, pháp lý, giá và vay, so sánh giá, rủi ro, môi trường sống, hạ tầng. Lập hồ sơ BĐS một lần, mọi con số trên video đều ghi nguồn.",
       "chips": [
-        "9:16",
-        "Vị trí và quy mô",
-        "Link Google Maps"
+        "9:16 · ~1 phút/tập",
+        "9 tuyến nội dung",
+        "Số liệu có nguồn"
       ],
       "video": {
         "main": "videos/modules/bat-dong-san.mp4",
@@ -1476,8 +1533,64 @@
         ],
         "cmd": "/re-map-video:re-map-video https://maps.app.goo.gl/…",
         "plugin": "re-map-video",
-        "note": "Không kèm mặt bằng căn hộ. Ảnh phối cảnh dự án do bạn đưa vào. Thời gian di chuyển là ước tính. Giọng đọc AI cần ZeroTTS (tuỳ chọn). Muốn lấy nhạc nền trong thư viện HyperFrames thì cần tài khoản HyperFrames (miễn phí)."
-      }
+        "note": "Không kèm mặt bằng căn hộ. Ảnh phối cảnh và ảnh thực tế do bạn đưa vào. Thời gian di chuyển là ước tính, số đếm tiện ích theo OpenStreetMap là tối thiểu. Giọng đọc AI cần ZeroTTS (tuỳ chọn)."
+      },
+      "series": [
+        {
+          "cmd": "ho-so",
+          "name": "Hồ sơ BĐS",
+          "taps": "không ra video, ra bảng tuyến làm được",
+          "desc": "15 câu hỏi người mua cần được trả lời, mỗi số ghi nguồn: trên sổ, chủ đầu tư, sale, báo."
+        },
+        {
+          "cmd": "re-map-video",
+          "name": "Vị trí và kết nối",
+          "taps": "vị trí · quy mô dự án",
+          "desc": "Bản đồ 3D bay tới từng tiện ích, tuyến đường, km và phút di chuyển; hoặc viền khu đất, diện tích."
+        },
+        {
+          "cmd": "hien-trang",
+          "name": "Hiện trạng",
+          "taps": "tổng quan · chi tiết",
+          "desc": "Ảnh chụp thật, mặt bằng lô theo ngang × dài, hướng, đường trước nhà, điện nước, ngập."
+        },
+        {
+          "cmd": "phap-ly",
+          "name": "Pháp lý",
+          "taps": "giấy tờ · hạn chế",
+          "desc": "Loại sổ, loại đất, thời hạn, diện tích trên sổ, quy hoạch, tranh chấp, thế chấp, sang tên."
+        },
+        {
+          "cmd": "tai-chinh",
+          "name": "Giá và chi phí",
+          "taps": "giá · vay · thanh toán",
+          "desc": "Giá tổng, thuế phí, vốn tự có, tiền trả hằng tháng tự tính theo dư nợ giảm dần, tiến độ thanh toán."
+        },
+        {
+          "cmd": "so-sanh",
+          "name": "So sánh giá và đầu tư",
+          "taps": "giá khu vực · đầu tư",
+          "desc": "Giá/m² so với các căn tương tự, tỷ suất cho thuê, thu chi một năm, lịch sử giá, thanh khoản."
+        },
+        {
+          "cmd": "rui-ro",
+          "name": "Rủi ro và hạn chế",
+          "taps": "tổng hợp",
+          "desc": "Hạn chế sale khai báo cộng hạn chế tự rút từ hồ sơ, xếp mức thấp, vừa, cao."
+        },
+        {
+          "cmd": "song",
+          "name": "Môi trường sống",
+          "taps": "tiện ích · môi trường",
+          "desc": "Đếm trường, chợ, y tế, công viên trong 1 và 3 km; khoảng cách tới KCN, bãi rác, nghĩa trang."
+        },
+        {
+          "cmd": "ha-tang",
+          "name": "Hạ tầng",
+          "taps": "tổng quan (5 công trình/tập)",
+          "desc": "Vẽ từng tuyến đường, metro, cầu; tô màu theo đã xong, đang thi công, đã phê duyệt, mới đề xuất."
+        }
+      ]
     }
   ],
   "topics": [
@@ -1501,6 +1614,62 @@
       "name": "Quy mô dự án",
       "desc": "Vẽ viền khu đất trên ảnh vệ tinh, đếm diện tích, đo chiều dài, quy ra số sân bóng, lần lượt hiện các phân khu. Làm bằng module Bất động sản.",
       "video": "videos/style/re-map-quy-mo.mp4",
+      "href": "",
+      "audio": true
+    },
+    {
+      "topic": "Bất động sản",
+      "name": "Hiện trạng thực tế",
+      "desc": "Điện nước, ngập, tầng, số phòng: từng dòng có dấu đúng / chưa rõ và chip nguồn. Tuyến hiện trạng. Số liệu minh hoạ.",
+      "video": "videos/style/bds-hien-trang.mp4",
+      "href": "",
+      "audio": true
+    },
+    {
+      "topic": "Bất động sản",
+      "name": "Pháp lý trên sổ",
+      "desc": "Nền sáng, tiêu đề hai màu, dải phối cảnh dự án, băng chữ chạy. Loại sổ, loại đất, thời hạn, diện tích trên sổ. Tuyến pháp lý. Số liệu minh hoạ.",
+      "video": "videos/style/bds-phap-ly.mp4",
+      "href": "",
+      "audio": true
+    },
+    {
+      "topic": "Bất động sản",
+      "name": "Vay và trả góp",
+      "desc": "Vốn tự có, tiền trả tháng đầu tách gốc và lãi, tháng thứ 13 khi hết ưu đãi, tự tính theo dư nợ giảm dần. Tuyến tài chính. Số liệu minh hoạ.",
+      "video": "videos/style/bds-tai-chinh.mp4",
+      "href": "",
+      "audio": true
+    },
+    {
+      "topic": "Bất động sản",
+      "name": "Giá so với khu vực",
+      "desc": "Giá/m² đặt cạnh các căn tương tự có nguồn, chênh lệch so với trung bình. Tuyến so sánh. Số liệu minh hoạ.",
+      "video": "videos/style/bds-so-sanh.mp4",
+      "href": "",
+      "audio": true
+    },
+    {
+      "topic": "Bất động sản",
+      "name": "Điểm trừ cần biết",
+      "desc": "Hạn chế sale khai báo cộng hạn chế tự rút từ hồ sơ, gắn mức thấp, vừa, cao. Tuyến rủi ro. Số liệu minh hoạ.",
+      "video": "videos/style/bds-rui-ro.mp4",
+      "href": "",
+      "audio": true
+    },
+    {
+      "topic": "Bất động sản",
+      "name": "Quanh nhà có gì",
+      "desc": "Pin rơi đúng lúc giọng đọc nhắc tên từng địa điểm, kèm ảnh thật và khoảng cách. Tuyến môi trường sống. Số liệu minh hoạ.",
+      "video": "videos/style/bds-song.mp4",
+      "href": "",
+      "audio": true
+    },
+    {
+      "topic": "Bất động sản",
+      "name": "Hạ tầng theo tiến độ",
+      "desc": "Vẽ từng tuyến metro, vành đai, cầu, tô màu theo đã xong, đang thi công, đã phê duyệt. Tuyến hạ tầng. Số liệu minh hoạ.",
+      "video": "videos/style/bds-ha-tang.mp4",
       "href": "",
       "audio": true
     },
