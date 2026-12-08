@@ -1502,6 +1502,12 @@
           "desc": "14 câu hỏi người mua cần được trả lời, mỗi số ghi nguồn: trên sổ, chủ đầu tư, sale, báo."
         },
         {
+          "cmd": "tron-bo",
+          "name": "Trọn bộ một phát",
+          "taps": "mọi tuyến đủ dữ liệu + thư mục giao",
+          "desc": "Sau khi lập hồ sơ: tự chạy mọi tuyến làm được, viết lời, sinh giọng, render, rồi gom thư mục giao đánh số theo thứ tự xem, có ảnh bìa và file lời thoại kèm nguồn."
+        },
+        {
           "cmd": "tong-quan",
           "name": "Giới thiệu dự án",
           "taps": "dự án trong 1 phút · chủ đầu tư",

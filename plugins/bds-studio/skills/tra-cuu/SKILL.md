@@ -52,3 +52,5 @@ Kết quả: `bds/<slug>/tra-cuu.json` (mỗi dữ kiện kèm tên tệp + tran
 7. **Báo cáo**: `python3 -I "$LIB/tracuu.py" bao-cao bds/<slug>/ho-so.json bds/<slug>/tra-cuu.json` → in cho người dùng: lấy được bao nhiêu trường cấp dự án, nguồn lệch cần chốt, phần còn phải hỏi sale (`python3 -I "$LIB/hoso.py" ask ho-so.json <tuyen>`). Kèm danh sách tệp và link đã dùng; có thư mục tài liệu thì nói rõ phần nào từ tài liệu, phần nào web bổ sung.
 
 Video dùng số chưa xác nhận vẫn hiện chip nguồn "báo" / "CĐT" và dòng "Nguồn: …" như thường. Sale xác nhận thì xoá `"xac_nhan"`.
+
+Bước tiếp theo: `/bds-studio:tron-bo bds/<slug>/ho-so.json` làm trọn bộ video và thư mục giao một phát.
