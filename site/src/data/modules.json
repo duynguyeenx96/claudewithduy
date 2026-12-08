@@ -1490,8 +1490,8 @@
           "FFmpeg",
           "Internet"
         ],
-        "cmd": "/re-map-video:re-map-video https://maps.app.goo.gl/…",
-        "plugin": "re-map-video",
+        "cmd": "/bds-studio:vi-tri https://maps.app.goo.gl/…",
+        "plugin": "bds-studio",
         "note": "Không kèm mặt bằng căn hộ. Ảnh phối cảnh và ảnh thực tế do bạn đưa vào. Thời gian di chuyển là ước tính, số đếm tiện ích theo OpenStreetMap là tối thiểu. Giọng đọc AI cần ZeroTTS (tuỳ chọn)."
       },
       "series": [
@@ -1508,7 +1508,7 @@
           "desc": "Tập mở màn gom chủ đầu tư, vị trí, quy mô, loại căn, kết nối, pháp lý, chính sách bán hàng; tập chủ đầu tư kể số dự án, dự án đã có sổ, pháp nhân dự án."
         },
         {
-          "cmd": "re-map-video",
+          "cmd": "vi-tri",
           "name": "Vị trí và kết nối",
           "taps": "vị trí · quy mô dự án",
           "desc": "Bản đồ 3D bay tới từng tiện ích, tuyến đường, km và phút di chuyển; hoặc viền khu đất, diện tích."

@@ -52,7 +52,7 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
     {m.series && m.series.length > 0 && (
       <section class="steps-sec fx-sec" id="tuyen">
         <div class="label">{m.series.length} tuyến video</div>
-        <p class="fx-hint">Mỗi tuyến chia thành nhiều tập khoảng 1 phút, dọc 9:16. Lập hồ sơ một lần bằng <code class="inl">/re-map-video:ho-so</code>, các tuyến dùng chung. Thiếu số liệu thì skill hỏi lại hoặc bỏ cảnh, không tự điền.</p>
+        <p class="fx-hint">Mỗi tuyến chia thành nhiều tập khoảng 1 phút, dọc 9:16. Lập hồ sơ một lần bằng <code class="inl">/bds-studio:ho-so</code>, các tuyến dùng chung. Thiếu số liệu thì skill hỏi lại hoặc bỏ cảnh, không tự điền.</p>
         <ol class="fx-list">
           {m.series.map((e, k) => (
             <li><span>{String(k + 1).padStart(2, '0')}</span><div class="fx-body"><p class="fx-name"><code class="inl">{e.cmd}</code> {e.name}</p><p class="fx-desc">{e.desc}<br /><b>Tập:</b> {e.taps}</p></div></li>

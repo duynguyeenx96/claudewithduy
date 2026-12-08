@@ -16,7 +16,7 @@ Các skill và tool dựng video tách ra từ flow riêng, đóng gói để ai
 | `fx-pack-1` | Đủ 71 hiệu ứng cho video người nói, bám theo mặt. Gói nhỏ `fx-pack-1-01` … `08` (~10 mỗi gói): Camera & ánh sáng, Chữ sau đầu, Ảnh & reels quanh đầu, Thẻ & danh sách, Số liệu & dựng, Nhãn & điểm nhấn, Raw → Final | mọi HĐH |
 | `fx-pack-2` | Đủ 13 hiệu ứng từ registry HyperFrames (caption, số liệu, thanh tên, CTA). Gói nhỏ `fx-pack-2-01` (10), `fx-pack-2-02` (3) | mọi HĐH (cần Node.js) |
 | `capcut-edit` | Auto-edit project CapCut: text theo lời thoại, SFX | chỉ macOS |
-| `re-map-video` | Video vị trí dự án BĐS 9:16 dạng bản đồ 3D từ tên dự án hoặc link Google Maps | mọi HĐH (cần Node.js, Python 3, FFmpeg) |
+| `bds-studio` | Bộ video BĐS 9:16, mỗi tập ~1 phút: giới thiệu dự án, chủ đầu tư, vị trí (bản đồ 3D), hiện trạng, pháp lý, giá và vay, so sánh, môi trường sống, hạ tầng | mọi HĐH (cần Node.js, Python 3, FFmpeg) |
 
 Cập nhật: `/plugin update`.
 
