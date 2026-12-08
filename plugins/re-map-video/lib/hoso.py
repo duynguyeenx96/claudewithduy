@@ -144,7 +144,9 @@ def has(d, path):
 # Căn hộ dự án: pháp lý là lộ trình dự án (đã xây chưa, 1/500, HĐMB hay booking, bàn giao, ra sổ).
 NEED_DU_AN = {"phap-ly": (["ten", "du_an.tinh_trang"],
                           ["du_an.qh_1500", "du_an.gpxd", "du_an.giai_doan_ban", "du_an.ky_hdmb", "du_an.ban_giao", "du_an.ra_so",
-                           "du_an.ngan_hang", "phap_ly.so", "phap_ly.thoi_han", "phoi_canh"])}
+                           "du_an.ngan_hang", "phap_ly.so", "phap_ly.thoi_han", "phoi_canh"]),
+              # căn hộ dự án chưa có giá từng căn: tài chính kể theo các phương thức thanh toán của chủ đầu tư
+              "tai-chinh": (["ten", "gia.pttt"], ["gia.vay.ty_le_pct", "gia.vay.ngan_hang", "gia.vay.ho_tro", "phoi_canh"])}
 
 
 def need(d, tuyen):

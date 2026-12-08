@@ -269,7 +269,78 @@ def tap_phap_ly(d):
     }
 
 
+def _ma(x):  # "PTTT 01" -> "Phương thức 1": khách không quen chữ viết tắt
+    m = re.match(r"PTTT\s*0*(\d+)", str(x.get("ma", "")))
+    return f"Phương thức {m.group(1)}" if m else x.get("ma", "")
+
+
+def _mas(xs):
+    ms = [_ma(x) for x in xs]
+    return "Phương thức " + ", ".join(m.split()[-1] for m in ms) if all(m.startswith("Phương thức") for m in ms) else ", ".join(ms)
+
+
+def _ck(v):
+    return pct(v, 2) if v else ""
+
+
+def tap_tai_chinh_du_an(d):
+    """Căn hộ dự án: chưa có giá từng căn, kể theo phương thức thanh toán (PTTT) chủ đầu tư ban hành.
+    Lãi suất sau thời gian hỗ trợ và số năm vay để sale tư vấn riêng, video không tính trả góp."""
+    pt = val(d, "gia.pttt")[0]
+    src = src_line(d, ["gia.pttt"])
+    std = next((x for x in pt if not x.get("chiet_khau_pct")), pt[0])
+    vays = [x for x in pt if x.get("vay_pct")]
+    ck = max(pt, key=lambda x: x.get("chiet_khau_pct") or 0)
+    ck_khac = sorted({x["chiet_khau_pct"] for x in pt if x.get("chiet_khau_pct") and x is not ck})
+    rows = [{"label": _ma(x), "value": x.get("tom_tat") or x.get("ten", ""), "st": "ok", "src": "cdt"} for x in pt]
+
+    def tl_items(x):
+        acc, out = 0, []
+        for o in x["dot"]:
+            acc += o["pct"]
+            t, _, m = o["dot"].partition(", ")
+            out.append({"p": pct(o["pct"], 0), "t": t, "m": (m + " · " if m else "") + f"luỹ tiến {pct(acc, 0)}"})
+        return out
+
+    taps = {}
+    sc = [intro(d, "PHƯƠNG THỨC THANH TOÁN", [f"{len(pt)} CÁCH ĐÓNG", f"CHIẾT KHẤU {_ck(ck['chiet_khau_pct']).upper()}"])]
+    if ck.get("chiet_khau_pct"):
+        sc.append({"type": "big", "k": "CHIẾT KHẤU CAO NHẤT", "title": ["TRẢ THEO", "TIẾN ĐỘ"], "value": ck["chiet_khau_pct"], "dec": 1, "unit": "%",
+                   "label": f"{ck.get('ten', '')} ({_ma(ck)})", "src": src,
+                   "pills": [{"v": f"{len(ck['dot'])} đợt", "l": _ma(ck)}] +
+                            [{"v": _ck(c), "l": _mas([x for x in pt if x.get("chiet_khau_pct") == c])} for c in ck_khac]})
+    sc.append(checklist(d, f"{len(pt)} PHƯƠNG THỨC", ["CHỌN CÁCH", "HỢP VỚI MÌNH"], rows, ["gia.pttt"]))
+    sc.append({"type": "timeline", "k": f"{_ma(std).upper()} · {len(std['dot'])} ĐỢT", "title": ["LỊCH ĐÓNG", "BẢN CHUẨN"], "items": tl_items(std), "src": src})
+    sc.append(outro(d, ["NHẬN LỊCH", "THEO CĂN"], "Số tiền từng đợt tính theo giá căn anh chị chọn"))
+    taps["thanh-toan"] = sc
+    if vays:
+        tl = val(d, "gia.vay.ty_le_pct")[0] or max(x["vay_pct"] for x in vays)
+        nh = val(d, "gia.vay.ngan_hang")[0]
+        def von_ky(x):  # đóng trước đợt giải ngân đầu tiên
+            acc = 0
+            for o in x["dot"]:
+                if o.get("vay"):
+                    break
+                acc += o["pct"]
+            return acc
+        vk = sorted({von_ky(x) for x in vays})
+        sv = [intro(d, "VAY NGÂN HÀNG", [f"VAY {pct(tl, 0)}", "HỖ TRỢ LÃI"]),
+              {"type": "big", "k": "KHOẢN VAY", "title": ["NGÂN HÀNG", "GIẢI NGÂN"], "value": tl, "dec": 0, "unit": "%",
+               "label": "Giá trị căn, thế chấp bằng chính căn hộ", "src": src_line(d, ["gia.vay.ty_le_pct", "gia.vay.ngan_hang"]),
+               "pills": ([{"v": nh, "l": "Ngân hàng"}] if nh else []) + [{"v": f"{len(vays)} cách", "l": "Phương thức có vay"}]},
+              checklist(d, "CHÍNH SÁCH LÃI", ["CHỦ ĐẦU TƯ", "HỖ TRỢ LÃI"],
+                        [{"label": _ma(x), "value": x.get("tom_tat") or x.get("ten", ""), "st": "ok", "src": "cdt"} for x in vays], ["gia.pttt", "gia.vay.ho_tro"]),
+              {"type": "big", "k": "ĐÓNG TRƯỚC KHI VAY", "title": ["VỐN", "BAN ĐẦU"], "value": vk[0], "dec": 0, "unit": "%",
+               "label": "Đóng trước khi ngân hàng giải ngân đợt đầu", "src": src,
+               "pills": [{"v": pct(v, 0), "l": _mas([x for x in vays if von_ky(x) == v])} for v in vk]},
+              outro(d, ["LÃI SAU ƯU ĐÃI", "TƯ VẤN RIÊNG"], "Lãi suất sau thời gian hỗ trợ tuỳ ngân hàng và hồ sơ từng người")]
+        taps["vay"] = sv
+    return taps
+
+
 def tap_tai_chinh(d):
+    if val(d, "loai")[0] in ("can-ho", "du-an") and not val(d, "gia.tong_vnd")[0] and val(d, "gia.pttt")[0]:
+        return tap_tai_chinh_du_an(d)
     g = val(d, "gia.tong_vnd")[0]
     pm = price_m2(d)
     gom = val(d, "gia.gom_thue_phi")[0]
@@ -371,7 +442,8 @@ TAP_NAMES = {"hien-trang": {"tong-quan": "Tổng quan: ảnh, mặt bằng, di�
                          "so-hong": "Căn hộ đã bàn giao: sổ hồng dự án, sổ của căn, sang tên",
                          "giay-to": "Nhà đất: loại sổ, loại đất, thời hạn, diện tích trên sổ",
                          "sang-ten": "Nhà đất: được xây, quy hoạch, thế chấp, sang tên"},
-             "tai-chinh": {"gia": "Giá bán và tổng chi phí", "vay": "Vốn tự có và tiền trả hằng tháng", "thanh-toan": "Tiến độ thanh toán"},
+             "tai-chinh": {"gia": "Giá bán và tổng chi phí", "vay": "Vốn tự có và tiền trả hằng tháng (căn hộ dự án: % vay, chính sách hỗ trợ lãi, vốn ban đầu)",
+                           "thanh-toan": "Tiến độ thanh toán (căn hộ dự án: so các phương thức thanh toán của chủ đầu tư)"},
              "so-sanh": {"gia-khu-vuc": "So với giá khu vực", "dau-tu": "Cho thuê, lịch sử giá, thanh khoản"}}
 
 # ---------------- thời lượng ----------------
