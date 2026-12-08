@@ -62,6 +62,11 @@
       "say": "Gô",
       "verified": true,
       "note": "chuỗi siêu thị GO!"
+    },
+    "Bee": {
+      "say": "Bi",
+      "verified": false,
+      "note": "dự án Bcons Bee; để nguyên Whisper nghe thành Dee"
     }
   },
   "units": {

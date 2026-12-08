@@ -23,6 +23,7 @@ TUYEN = {
     "phap-ly": "Pháp lý",
     "tai-chinh": "Giá và chi phí sở hữu",
     "so-sanh": "So sánh giá và đầu tư",
+    "tong-quan": "Giới thiệu dự án",
 }
 
 # đường dẫn -> (câu hỏi cho sale, gợi ý cách điền)
@@ -112,6 +113,8 @@ NEED = {
                  "phap_ly.quy_hoach", "phap_ly.tranh_chap", "phap_ly.the_chap", "phap_ly.chuyen_nhuong", "phap_ly.thu_tuc", "phoi_canh"]),
     "tai-chinh": (["ten", "gia.tong_vnd", "hien_trang.dien_tich_m2"],
                   ["gia.gom_thue_phi", "gia.phi", "gia.thanh_toan", "gia.vay.ty_le_pct", "gia.vay.lai_suat_pct", "gia.vay.nam", "phoi_canh"]),
+    "tong-quan": (["ten"], ["du_an.chu_dau_tu", "vi_tri.dia_chi", "du_an.quy_mo", "du_an.loai_can", "vi_tri.ket_noi",
+                            "du_an.qh_1500", "du_an.gpxd", "du_an.ban_giao", "gia.pttt", "khai_thac.cho_thue", "phoi_canh"]),
     "so-sanh": (["ten", "gia.tong_vnd", "hien_trang.dien_tich_m2", "dau_tu.so_sanh"],
                 ["dau_tu.mat_bang_m2_vnd", "khai_thac.cho_thue", "dau_tu.lich_su_gia", "dau_tu.chi_phi_nam_giu_nam_vnd", "dau_tu.thanh_khoan"]),
 }

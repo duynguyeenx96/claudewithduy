@@ -74,6 +74,7 @@ Sale xưng "em", gọi khách "anh chị". Lời đọc cảnh outro kết bằn
 
 | Skill | Tập | Nguồn dữ liệu |
 |---|---|---|
+| `tong-quan` | `du-an` (giới thiệu dự án trong 1 phút, xếp đầu bộ) · `chu-dau-tu` (tập đoàn, dự án đã có sổ, pháp nhân dự án) | hồ sơ (tài liệu CĐT) |
 | `re-map-video` | vị trí và kết nối; quy mô dự án | OSM, OSRM, Commons |
 | `hien-trang` | `tong-quan` (ảnh thật, mặt bằng lô, diện tích) · `chi-tiet` (hiện trạng, đường, điện nước, ngập) · căn hộ dự án đang bán: `quy-mo` (số căn, tầng, loại căn, tiện ích nội khu) | hồ sơ + ảnh sale chụp |
 | `phap-ly` | căn hộ dự án: `lo-trinh` (chưa bàn giao) hoặc `so-hong` (đã ở) · nhà đất: `giay-to` · `sang-ten` | hồ sơ (dự án: tài liệu CĐT; nhà đất: sổ) |

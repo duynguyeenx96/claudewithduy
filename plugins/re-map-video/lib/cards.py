@@ -258,6 +258,83 @@ def tap_dau_tu_du_an(d):
     return {"dau-tu": sc}
 
 
+def tap_tong_quan(d):
+    """Tập mở màn "dự án trong 1 phút": gom thông tin chính, kết nối, pháp lý và chính sách từ hồ sơ. Chỉ dùng số đã có nguồn."""
+    sc = []
+    qm = str(val(d, "du_an.quy_mo")[0] or "")
+    can = re.search(r"([\d.]+)\s*căn", qm)
+    bg = val(d, "du_an.ban_giao")[0]
+    nam = re.search(r"20\d\d", str(bg or ""))
+    sc.append(intro(d, "GIỚI THIỆU DỰ ÁN", [f"{can.group(1)} CĂN HỘ" if can else val(d, "ten")[0].upper(), f"BÀN GIAO {nam.group(0)}" if nam else "TỔNG QUAN"]))
+    cdt = str(val(d, "du_an.chu_dau_tu")[0] or "")
+    m1, m2_ = re.search(r"\(thuộc ([^)]+)\)", cdt), re.search(r"hợp tác ([^;,(]+(?:Co\.)?)", cdt)
+    cdt_txt = (m1.group(1) if m1 else cdt.split(";")[0]) + (f", hợp tác {re.sub(r'\s*(Co\.?|Ltd\.?|,)+\s*$', '', m2_.group(1)).strip()}" if m2_ else "")
+    lc = val(d, "du_an.loai_can")[0] or []
+    nums = [float(x.replace(",", ".")) for c in lc for x in re.findall(r"\d+(?:,\d+)?", str(c.get("dien_tich_m2", "")).split("(")[0].split("sân vườn")[0])]
+    pn = sorted({m for c in lc for m in re.findall(r"(\d)PN", c.get("loai", ""))})
+    rows = [r for r in [
+        {"label": "Chủ đầu tư", "value": cdt_txt, "st": "ok", "src": "cdt"} if cdt else None,
+        {"label": "Vị trí", "value": val(d, "vi_tri.dia_chi")[0], "st": "ok", "src": "cdt"} if val(d, "vi_tri.dia_chi")[0] else None,
+        {"label": "Quy mô", "value": " · ".join(x.strip() for x in qm.split("·") if "tầng" in x or "căn" in x), "st": "ok", "src": "cdt"} if qm else None,
+        {"label": "Loại căn", "value": (f"{', '.join(pn)} phòng ngủ · " if pn else "") + (f"{_num(min(nums), 0)}–{_num(max(nums), 0)} m²" if nums else ""), "st": "ok", "src": "cdt"} if lc else None,
+    ] if r]
+    if rows:
+        sc.append(checklist(d, "THÔNG TIN DỰ ÁN", ["DỰ ÁN", "TRONG 1 PHÚT"], rows, ["du_an.chu_dau_tu", "vi_tri.dia_chi", "du_an.quy_mo"]))
+    kn = val(d, "vi_tri.ket_noi")[0] or []
+    if kn:
+        sc.append(checklist(d, "KẾT NỐI", ["ĐI ĐÂU", "CŨNG GẦN"],
+                            [{"label": x["ten"], "value": f"{_num(x['km'], 1)} km", "st": "ok", "src": x.get("nguon", "ban-do")} for x in kn[:4]],
+                            ["vi_tri.ket_noi"], "khoảng cách đường chim bay"))
+    pt, thue = val(d, "gia.pttt")[0] or [], val(d, "khai_thac.cho_thue")[0] or []
+    pl = [x for x in [("quy hoạch 1/500" if val(d, "du_an.qh_1500")[0] and not str(val(d, "du_an.qh_1500")[0]).lower().startswith("chưa") else ""),
+                      ("miễn giấy phép xây dựng" if "miễn" in str(val(d, "du_an.gpxd")[0] or "").lower() else "đã có giấy phép xây dựng" if val(d, "du_an.gpxd")[0] and not str(val(d, "du_an.gpxd")[0]).lower().startswith("chưa") else "")] if x]
+    ck = max((x.get("chiet_khau_pct") or 0 for x in pt), default=0)
+    vay = max((x.get("vay_pct") or 0 for x in pt), default=0)
+    m = re.search(r"(\d+)\s*tháng", " ".join(x.get("loai", "") for x in thue))
+    rows2 = [r for r in [
+        {"label": "Pháp lý", "value": "Đã có " + ", ".join(pl), "st": "ok", "src": "cdt"} if pl else None,
+        {"label": "Bàn giao", "value": f"Dự kiến {_moc(bg)}", "st": "plan", "src": "cdt"} if bg else None,
+        {"label": "Thanh toán", "value": f"{len(pt)} phương thức" + (f", chiết khấu tới {pct(ck, 1)}" if ck else ""), "st": "ok", "src": "cdt"} if pt else None,
+        {"label": "Vay ngân hàng", "value": f"Tới {pct(vay, 0)}, chủ đầu tư hỗ trợ lãi", "st": "ok", "src": "cdt"} if vay else None,
+        {"label": "Thuê lại", "value": f"Tới {vnd(max(x['vnd_thang'] for x in thue))}/tháng" + (f" trong {m.group(1)} tháng" if m else ""), "st": "ok", "src": "cdt"} if thue else None,
+    ] if r]
+    if rows2:
+        sc.append(checklist(d, "PHÁP LÝ VÀ CHÍNH SÁCH", ["PHÁP LÝ VÀ", "CHÍNH SÁCH"], rows2,
+                            ["du_an.qh_1500", "du_an.gpxd", "du_an.ban_giao", "gia.pttt", "khai_thac.cho_thue"]))
+    sc.append(outro(d, ["XEM TỪNG PHẦN", "CHI TIẾT"], "Mỗi phần có video riêng: vị trí, tiện ích, pháp lý, tài chính"))
+    taps = {"du-an": sc}
+    td = val(d, "du_an.tap_doan")[0]
+    if td:  # tập chủ đầu tư: tập đoàn là ai, đã làm gì, pháp nhân dự án
+        src = src_line(d, ["du_an.tap_doan"])
+        s2 = [intro(d, "CHỦ ĐẦU TƯ", [f"{td['so_du_an']} DỰ ÁN" if td.get("so_du_an") else td.get("ten", "").upper(),
+                                     f"{td['co_so_n']} DỰ ÁN CÓ SỔ" if td.get("co_so_n") else "CHỦ ĐẦU TƯ"])]
+        if td.get("san_pham"):
+            s2.append({"type": "big", "k": td.get("ten", "TẬP ĐOÀN").upper(), "title": ["ĐÃ GIAO", "TỚI KHÁCH HÀNG"], "value": td["san_pham"], "dec": 0,
+                       "unit": "sản phẩm", "label": f"Hơn {_num(td['san_pham'], 0)} sản phẩm bất động sản" + (f", qua {td['so_du_an']} dự án" if td.get("so_du_an") else ""),
+                       "pills": [p for p in [{"v": str(td["so_du_an"]), "l": "Dự án"} if td.get("so_du_an") else None,
+                                             {"v": str(td["co_so_n"]), "l": "Dự án đã có sổ"} if td.get("co_so_n") else None] if p], "src": src})
+        cs = td.get("co_so") or []
+        if cs:
+            brand = td.get("ten", "").split()[-1] if td.get("ten") else ""
+            short = [c[len(brand) + 1:] if brand and c.startswith(brand + " ") else c for c in cs]  # bỏ tên thương hiệu lặp: dòng ngắn, không tràn
+            pairs = [short[i:i + 2] for i in range(0, min(len(short), 10), 2)]
+            s2.append(checklist(d, f"{len(cs)} DỰ ÁN ĐÃ CÓ SỔ", ["ĐÃ BÀN GIAO,", "ĐÃ CÓ SỔ"],
+                                [{"label": "Đã có sổ hồng", "value": " · ".join(p), "st": "ok", "src": "cdt"} for p in pairs], ["du_an.tap_doan"]))
+        rows = [r for r in [
+            {"label": "Chủ đầu tư", "value": td["phap_nhan"] + (f" (thuộc {td['ten']})" if td.get("ten") else ""), "st": "ok", "src": "cdt"} if td.get("phap_nhan") else None,
+            {"label": "Đơn vị hợp tác", "value": td["hop_tac"], "st": "ok", "src": "cdt"} if td.get("hop_tac") else None,
+            {"label": "Vốn đầu tư dự án", "value": f"Hơn {_num(td['von_vnd'] // 1e9, 0)} tỷ đồng", "st": "ok", "src": "cdt"} if td.get("von_vnd") else None,
+            {"label": "Tên pháp lý", "value": td["ten_phap_ly"], "st": "ok", "src": "cdt"} if td.get("ten_phap_ly") else None,
+        ] if r]
+        if rows:
+            s2.append(checklist(d, "PHÁP NHÂN DỰ ÁN", ["AI LÀM", val(d, "ten")[0].upper()], rows, ["du_an.tap_doan"]))
+        slg = (td.get("slogan") or "").split()
+        s2.append(outro(d, [" ".join(slg[:-2]).upper(), " ".join(slg[-2:]).upper()] if len(slg) > 3 else ["TÌM HIỂU", "CHỦ ĐẦU TƯ"],
+                        "Thông tin theo bộ giới thiệu của chủ đầu tư"))
+        taps["chu-dau-tu"] = s2
+    return taps
+
+
 def tap_hien_trang(d):
     if _du_an_mode(d) and val(d, "du_an.quy_mo")[0]:
         return tap_quy_mo_du_an(d)
@@ -547,9 +624,10 @@ def tap_so_sanh(d):
     return taps
 
 
-BUILDERS = {"hien-trang": tap_hien_trang, "phap-ly": tap_phap_ly, "tai-chinh": tap_tai_chinh, "so-sanh": tap_so_sanh}
-TAP_KICKER = {("hien-trang", "quy-mo"): "Quy mô dự án", ("so-sanh", "dau-tu"): "Đầu tư"}
-TAP_NAMES = {"hien-trang": {"quy-mo": "Căn hộ dự án đang bán: số căn, số tầng, loại căn, tiện ích nội khu", "tong-quan": "Tổng quan: ảnh, mặt bằng, diện tích", "chi-tiet": "Chi tiết: hiện trạng, đường, điện nước, ngập"},
+BUILDERS = {"tong-quan": tap_tong_quan, "hien-trang": tap_hien_trang, "phap-ly": tap_phap_ly, "tai-chinh": tap_tai_chinh, "so-sanh": tap_so_sanh}
+TAP_KICKER = {("tong-quan", "du-an"): "Giới thiệu dự án", ("tong-quan", "chu-dau-tu"): "Chủ đầu tư", ("hien-trang", "quy-mo"): "Quy mô dự án", ("so-sanh", "dau-tu"): "Đầu tư"}
+TAP_NAMES = {"tong-quan": {"du-an": "Dự án trong 1 phút: chủ đầu tư, vị trí, quy mô, loại căn, kết nối, pháp lý, chính sách",
+                           "chu-dau-tu": "Chủ đầu tư: tập đoàn, số dự án, dự án đã có sổ, pháp nhân dự án (cần du_an.tap_doan)"}, "hien-trang": {"quy-mo": "Căn hộ dự án đang bán: số căn, số tầng, loại căn, tiện ích nội khu", "tong-quan": "Tổng quan: ảnh, mặt bằng, diện tích", "chi-tiet": "Chi tiết: hiện trạng, đường, điện nước, ngập"},
              "phap-ly": {"lo-trinh": "Căn hộ dự án chưa bàn giao: 1/500, giấy phép, HĐMB hay booking, bàn giao, ra sổ",
                          "so-hong": "Căn hộ đã bàn giao: sổ hồng dự án, sổ của căn, sang tên",
                          "giay-to": "Nhà đất: loại sổ, loại đất, thời hạn, diện tích trên sổ",
