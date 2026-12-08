@@ -53,6 +53,15 @@
       "say": "Vinschool",
       "verified": false,
       "note": "Whisper nghe thành 'viên school' — cần thử 'Vin-school', 'Vin school'"
+    },
+    "OCB": {
+      "say": "Ô Xê Bê",
+      "verified": true
+    },
+    "GO!": {
+      "say": "Gô",
+      "verified": true,
+      "note": "chuỗi siêu thị GO!"
     }
   },
   "units": {

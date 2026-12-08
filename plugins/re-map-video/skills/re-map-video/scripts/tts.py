@@ -89,6 +89,7 @@ def normalize(text, d):
     text = re.sub(r"[~≈]\s*", "khoảng ", text)
     text = re.sub(r"(\d[\d.]*(?:,\d+)?)\+", r"hơn \1", text)  # 70+ -> hơn 70
     text = text.replace("·", ",")
+    text = re.sub(r"(\d+)\s*/\s*(\d+)(?![\d/])", r"\1 phần \2", text)  # 1/500 -> 1 phần 500 (tỷ lệ quy hoạch)
     units = sorted(d.get("units", {}).items(), key=lambda kv: -len(kv[0]))
     unit_re = "|".join(re.escape(u) for u, _ in units)
     umap = dict(units)
