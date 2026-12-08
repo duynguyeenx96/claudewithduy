@@ -29,6 +29,10 @@
 6. **Render (một lần, ra thẳng bản giao)**: `npx --yes hyperframes@0.9.92 render <tap> --crf 23 --max-bitrate 6M --buffer-size 12M -o <tap>/renders/<tên>_fhd.mp4`.
    Không render bản gốc rồi nén lại: tốn gấp đôi dung lượng lúc chạy, máy người dùng có thể thiếu chỗ hoặc không có quyền xoá. Âm lượng đã chuẩn từ lúc sinh giọng (`make` đưa giọng về -18 LUFS, bản render ra khoảng -14 LUFS), không cần loudnorm sau. Báo người dùng đường dẫn file, không tự mở.
 
+## Không hứa mốc chưa có
+
+Không nói hay vẽ "sau bàn giao là ra sổ" khi tài liệu không có ngày cụ thể: người xem hiểu thành nhận nhà là có sổ ngay, thực tế ra sổ có khi kéo dài vài năm sau bàn giao. Chỉ nêu mốc ra sổ khi chủ đầu tư công bố thời điểm.
+
 ## Hook 3 giây đầu
 
 Người xem quyết định lướt hay ở lại trong 3 giây đầu, nên câu mở đầu (lời đọc và tiêu đề intro) phải nói ngay **cái quan trọng nhất của tập**: con số hoặc lợi thế mạnh nhất, cụ thể, có nguồn.

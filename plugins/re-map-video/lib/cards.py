@@ -333,14 +333,17 @@ def tap_phap_ly_du_an(d):
         items.append({"p": _moc(val(d, "du_an.ky_hdmb")[0]), "t": "Ký hợp đồng mua bán", "m": "dự kiến"})
     for path, lab in (("du_an.ban_giao", "Bàn giao nhà"), ("du_an.ra_so", "Ra sổ hồng")):
         v = val(d, path)[0]
+        # ra sổ không có mốc cụ thể ("sau bàn giao") thì bỏ: dễ hiểu thành nhận nhà là có sổ ngay, thực tế có khi vài năm
+        if path == "du_an.ra_so" and v and _moc(v) == str(v):
+            continue
         if v:
             mo = _moc(v)
             items.append({"p": mo if mo != str(v) else ("Sau bàn giao" if "sau bàn giao" in str(v).lower() else "Dự kiến"), "t": lab,
                           "m": str(v) if mo == str(v) and "sau bàn giao" not in str(v).lower() else ("dự kiến" if "dự kiến" in str(v).lower() else "")})
-    tl = {"type": "timeline", "k": "LỘ TRÌNH", "title": ["KÝ HỢP ĐỒNG,", "NHẬN NHÀ, RA SỔ"], "items": items,
+    tl = {"type": "timeline", "k": "LỘ TRÌNH", "title": ["KÝ HỢP ĐỒNG,", "NHẬN NHÀ, RA SỔ" if any(i["t"] == "Ra sổ hồng" for i in items) else "NHẬN NHÀ"], "items": items,
           "src": src_line(d, ["du_an.ky_hdmb", "du_an.ban_giao", "du_an.ra_so"])} if items else None
     return {"lo-trinh": [intro(d, "PHÁP LÝ DỰ ÁN", ["PHÁP LÝ", "TỚI ĐÂU RỒI?"]),
-                         checklist(d, "GIẤY TỜ DỰ ÁN", ["ĐÃ CÓ", "NHỮNG GÌ?"], rows,
+                         checklist(d, "GIẤY TỜ DỰ ÁN", ["GIẤY TỜ", "ĐÃ CÓ"], rows,
                                    ["du_an.tinh_trang", "du_an.qh_1500", "du_an.gpxd", "du_an.giai_doan_ban", "du_an.ngan_hang"]),
                          tl, outro(d, ["MUA TỪ ĐẦU", "GIÁ ĐẦU"], note)]}
 
@@ -642,6 +645,10 @@ def plan(hoso_path, tuyen, root, tap="all"):
                 o = olds.get(sc_["id"])
                 if o and o.get("type") == sc_["type"] and o.get("vo") and not o.get("vo_nhap"):
                     sc_["vo"] = o["vo"]; sc_.pop("vo_nhap", None)
+                    if sc_["type"] in ("intro", "outro"):  # tiêu đề hook / kết đã viết tay theo CHUNG.md: giữ
+                        for k in ("title", "k", "sub"):
+                            if k in o:
+                                sc_[k] = o[k]
             for k in ("voice", "music", "voice_name", "vo_lines", "hero", "ticker", "theme"):
                 if k in old:
                     out[k] = old[k]
