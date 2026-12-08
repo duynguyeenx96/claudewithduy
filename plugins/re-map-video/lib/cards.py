@@ -25,8 +25,10 @@ MUSIC = os.path.join(PLUGIN, "skills", "re-map-video", "assets", "music")
 
 # ---------------- định dạng ----------------
 def _num(x, dec):
-    s = f"{x:.{dec}f}".rstrip("0").rstrip(".") if dec else f"{round(x):,}".replace(",", ".")
-    return s.replace(".", ",") if dec else s
+    if not dec:
+        return f"{round(x):,}".replace(",", ".")
+    s = f"{x:,.{dec}f}".rstrip("0").rstrip(".")  # 7,877.8 -> 7.877,8
+    return s.replace(",", "_").replace(".", ",").replace("_", ".")
 
 
 def vnd(v):
@@ -154,7 +156,111 @@ def price_m2(d):
 
 
 # ---------------- tập của từng tuyến ----------------
+def _du_an_mode(d):
+    return val(d, "loai")[0] in ("can-ho", "du-an") and not val(d, "gia.tong_vnd")[0]
+
+
+def _list_src(xs):  # danh sách trần, mỗi mục tự ghi nguồn
+    names = {"cdt": "chủ đầu tư công bố", "sale": "sale cung cấp", "bao": "báo / nguồn công khai"}
+    seen = []
+    for x in xs:
+        n = names.get(x.get("nguon"), x.get("nguon"))
+        if n and n not in seen:
+            seen.append(n)
+    return " · ".join(seen) + " · " if seen else ""
+
+
+def tap_quy_mo_du_an(d):
+    """Căn hộ dự án đang bán: số liệu quy mô theo văn bản (1/500, tài liệu CĐT). Không vẽ ranh giới, không dùng mặt bằng tầng/căn."""
+    qm = str(val(d, "du_an.quy_mo")[0])
+    can = re.search(r"([\d.]+)\s*căn", qm)
+    tang = re.search(r"(\d+)\s*tầng", qm)
+    dt, md = val(d, "du_an.dien_tich_dat_m2")[0], val(d, "du_an.mat_do_pct")[0]
+    t1 = (f"{can.group(1)} CĂN" if can else "QUY MÔ")
+    t2 = (f"{tang.group(1)} TẦNG" if tang else "DỰ ÁN")
+    sc = [intro(d, "QUY MÔ DỰ ÁN", [t1, t2])]
+    pills = [p for p in [{"v": m2(dt), "l": "Diện tích đất"} if dt else None, {"v": pct(md, 2), "l": "Mật độ xây dựng"} if md else None] if p]
+    if can:
+        rest = " · ".join(x.strip() for x in qm.split("·") if "căn" not in x)
+        sc.append({"type": "big", "k": "QUY MÔ", "title": ["SỐ CĂN", "TOÀN DỰ ÁN"], "value": int(can.group(1).replace(".", "")), "dec": 0, "unit": "căn",
+                   "label": rest, "pills": pills, "src": src_line(d, ["du_an.quy_mo", "du_an.dien_tich_dat_m2", "du_an.mat_do_pct"])})
+    lc = val(d, "du_an.loai_can")[0] or []
+    if lc:
+        def dt_txt(v):  # "52–53 (thông thuỷ 46–47)" -> "52–53 m² · thông thuỷ 46–47 m²"
+            v = str(v)
+            m = re.match(r"\s*([^()]+?)\s*\(thông thu[ỷỹ]\s*([^)]+)\)", v)
+            if m:
+                return f"{m.group(1)} m² · thông thuỷ {m.group(2)} m²", m.group(2)
+            return ", ".join(x + " m²" if x and x[-1] in "0123456789" else x for x in v.split(", ")), None
+        all2 = all("2PN" in x.get("loai", "") or "sân vườn" in x.get("loai", "") for x in lc)
+        groups = []  # gộp các mẫu liền nhau cùng diện tích thông thuỷ: ít dòng, không tràn khung
+        for x in lc:
+            txt, tt = dt_txt(x.get("dien_tich_m2", ""))
+            name = re.sub(r"\s*\d+PN\s*\d+WC", "", x.get("loai", "")).strip() if all2 else x.get("loai", "")
+            a = re.match(r"\s*([\d,]+)", str(x.get("dien_tich_m2", "")))
+            if groups and tt and groups[-1]["tt"] == tt and name.startswith("Mẫu") and groups[-1]["names"][0].startswith("Mẫu"):
+                groups[-1]["names"].append(name); groups[-1]["a"].append(a.group(1) if a else "")
+            else:
+                groups.append({"names": [name], "a": [a.group(1) if a else ""], "txt": txt, "tt": tt})
+        rows = []
+        for g in groups[:5]:
+            if len(g["names"]) > 1:
+                lab = "Mẫu " + ", ".join(n.replace("Mẫu ", "") for n in g["names"])
+                val_ = f"{g['a'][0]}–{g['a'][-1]} m² · thông thuỷ {g['tt']} m²"
+            else:
+                lab, val_ = g["names"][0], g["txt"].replace(", sân vườn", " · sân vườn")
+                if len(lab) > 24:  # "Căn sân vườn tầng 4 (A1–A3, D1, E1)" -> bỏ phần mã căn
+                    lab = re.sub(r"\s*\([^)]*\)", "", lab)
+            rows.append({"label": lab, "value": val_, "st": "ok", "src": "cdt"})
+        sc.append(checklist(d, f"{len(lc)} LOẠI CĂN", ["CĂN 2 PHÒNG NGỦ", "NHIỀU DIỆN TÍCH"] if all2 else ["CÁC LOẠI", "CĂN HỘ"],
+                            rows, [], _list_src(lc) + "diện tích tim tường và thông thuỷ"))
+    ti = val(d, "du_an.tien_ich")[0] or []
+    if ti:
+        k = "TIỆN ÍCH NỘI KHU"
+        rows = []
+        for x in ti:
+            t = x.get("ten", "")
+            if re.match(r"^\d+ hạng mục", t):
+                k = t.upper()
+                continue
+            m = re.match(r"^(.*?)[,\s]+([\d.,]+\s*m²)", t)
+            rows.append({"label": m.group(1).strip(" ,") if m else "Nội khu", "value": m.group(2) if m else t, "st": "ok", "src": x.get("nguon", "cdt")})
+        rows.sort(key=lambda r: r["label"] == "Nội khu")  # dòng có diện tích lên trước
+        sc.append(checklist(d, k, ["SỐNG TRONG", "DỰ ÁN"], rows[:5], [], _list_src(ti).rstrip(" ·")))
+    sc.append(outro(d, ["HẸN XEM", "DỰ ÁN"], "Thông số theo quy hoạch 1/500 và tài liệu chủ đầu tư"))
+    return {"quy-mo": sc}
+
+
+def tap_dau_tu_du_an(d):
+    """Căn hộ dự án chưa có giá từng căn: đầu tư kể theo chính sách thuê lại của chủ đầu tư, không tính tỷ suất."""
+    thue = val(d, "khai_thac.cho_thue")[0]
+    note = val(d, "khai_thac.cho_thue")[2]
+    m = re.search(r"(\d+)\s*tháng", " ".join(x.get("loai", "") for x in thue))
+    thang = int(m.group(1)) if m else None
+    hi = max(thue, key=lambda x: x["vnd_thang"])
+    def ngan(x):  # "Chủ đầu tư cam kết thuê lại 24 tháng: căn dưới 54 m² tim tường" -> "Căn dưới 54 m² tim tường"
+        t = x.get("loai", "").split(":")[-1].strip()
+        return t[:1].upper() + t[1:]
+    sc = [intro(d, "CHÍNH SÁCH THUÊ LẠI", ["THUÊ LẠI", f"{_num(hi['vnd_thang'] / 1e6, 1)} TRIỆU/THÁNG"])]
+    sc.append({"type": "big", "k": "CHỦ ĐẦU TƯ THUÊ LẠI", "title": ["MỖI THÁNG", "NHẬN VỀ"], "value": round(hi["vnd_thang"] / 1e6, 1), "dec": 0, "unit": "triệu",
+               "label": ngan(hi) + (f", trong {thang} tháng" if thang else ""), "src": src_line(d, ["khai_thac.cho_thue"]),
+               "pills": [{"v": vnd(x["vnd_thang"]), "l": ngan(x)} for x in thue if x is not hi] + ([{"v": f"{thang} tháng", "l": "Thời gian cam kết"}] if thang else [])})
+    if thang:
+        sc.append({"type": "breakdown", "k": f"TỔNG {thang} THÁNG", "title": ["CỘNG DỒN", "TIỀN THUÊ"],
+                   "items": [{"ten": ngan(x), "vnd": x["vnd_thang"] * thang, "txt": vnd(x["vnd_thang"] * thang)} for x in sorted(thue, key=lambda x: x["vnd_thang"])],
+                   "total_label": "Thời gian cam kết", "total_txt": f"{thang} tháng", "src": src_line(d, ["khai_thac.cho_thue"], "tổng tự cộng")})
+    ck = re.search(r"chiết khấu thêm ([\d,]+)%", note or "")
+    rows = [{"label": ngan(x), "value": f"{vnd(x['vnd_thang'])}/tháng" + (f" × {thang} tháng" if thang else ""), "st": "ok", "src": "cdt"} for x in thue]
+    if ck:
+        rows.append({"label": "Không nhận thuê lại", "value": f"Chiết khấu thêm {ck.group(1)}%", "st": "ok", "src": "cdt"})
+    sc.append(checklist(d, "HAI LỰA CHỌN", ["NHẬN THUÊ LẠI", "HAY CHIẾT KHẤU"], rows, ["khai_thac.cho_thue"]))
+    sc.append(outro(d, ["CHỌN CÁCH", "HỢP MỤC TIÊU"], "Điều kiện chi tiết theo thông báo của chủ đầu tư"))
+    return {"dau-tu": sc}
+
+
 def tap_hien_trang(d):
+    if _du_an_mode(d) and val(d, "du_an.quy_mo")[0]:
+        return tap_quy_mo_du_an(d)
     loai = val(d, "loai")[0]
     ph = [{"src": p if isinstance(p, str) else p["src"], "cap": "" if isinstance(p, str) else p.get("cap", "")}
           for p in (val(d, "hien_trang.anh")[0] or [])]
@@ -387,6 +493,8 @@ def tap_tai_chinh(d):
 
 
 def tap_so_sanh(d):
+    if _du_an_mode(d) and val(d, "khai_thac.cho_thue")[0] and not val(d, "dau_tu.so_sanh")[0]:
+        return tap_dau_tu_du_an(d)
     pm = price_m2(d)
     comps = val(d, "dau_tu.so_sanh")[0]
     mb = val(d, "dau_tu.mat_bang_m2_vnd")[0]
@@ -437,7 +545,8 @@ def tap_so_sanh(d):
 
 
 BUILDERS = {"hien-trang": tap_hien_trang, "phap-ly": tap_phap_ly, "tai-chinh": tap_tai_chinh, "so-sanh": tap_so_sanh}
-TAP_NAMES = {"hien-trang": {"tong-quan": "Tổng quan: ảnh, mặt bằng, diện tích", "chi-tiet": "Chi tiết: hiện trạng, đường, điện nước, ngập"},
+TAP_KICKER = {("hien-trang", "quy-mo"): "Quy mô dự án", ("so-sanh", "dau-tu"): "Đầu tư"}
+TAP_NAMES = {"hien-trang": {"quy-mo": "Căn hộ dự án đang bán: số căn, số tầng, loại căn, tiện ích nội khu", "tong-quan": "Tổng quan: ảnh, mặt bằng, diện tích", "chi-tiet": "Chi tiết: hiện trạng, đường, điện nước, ngập"},
              "phap-ly": {"lo-trinh": "Căn hộ dự án chưa bàn giao: 1/500, giấy phép, HĐMB hay booking, bàn giao, ra sổ",
                          "so-hong": "Căn hộ đã bàn giao: sổ hồng dự án, sổ của căn, sang tên",
                          "giay-to": "Nhà đất: loại sổ, loại đất, thời hạn, diện tích trên sổ",
@@ -520,9 +629,9 @@ def plan(hoso_path, tuyen, root, tap="all"):
         avfx.add_drafts(scenes, val(d, "ten")[0])
         pdir = os.path.join(root, f"{tuyen}-{tid}")
         os.makedirs(pdir, exist_ok=True)
-        out = {"tuyen": tuyen, "tap": tid, "name": val(d, "ten")[0], "kicker": f"{TUYEN[tuyen]}",
+        out = {"tuyen": tuyen, "tap": tid, "name": val(d, "ten")[0], "kicker": TAP_KICKER.get((tuyen, tid), TUYEN[tuyen]),
                "center": val(d, "vi_tri.center")[0], "demo": demo, "loai": val(d, "loai")[0],
-               **({"theme": "giay", "hero": _hero(hoso_path, val(d, "phoi_canh")[0]), "ticker": ticker(d)} if tuyen in GIAY else {}), "scenes": scenes, "music": {"source": "inspiration", "volume": 0.5}}
+               **({"theme": "giay", "hero": _hero(hoso_path, val(d, "phoi_canh")[0]), "ticker": ticker(d)} if tuyen in GIAY or (tuyen, tid) in TAP_KICKER else {}), "scenes": scenes, "music": {"source": "inspiration", "volume": 0.5}}
         if d.get("quy_dinh"):  # quy định truyền thông của chủ đầu tư, make kiểm trước khi đọc giọng
             out["quy_dinh"] = d["quy_dinh"]
         p = os.path.join(pdir, "scenes.json")

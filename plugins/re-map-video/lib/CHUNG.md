@@ -71,9 +71,9 @@ Sale xưng "em", gọi khách "anh chị". Lời đọc cảnh outro kết bằn
 | Skill | Tập | Nguồn dữ liệu |
 |---|---|---|
 | `re-map-video` | vị trí và kết nối; quy mô dự án | OSM, OSRM, Commons |
-| `hien-trang` | `tong-quan` (ảnh thật, mặt bằng lô, diện tích) · `chi-tiet` (hiện trạng, đường, điện nước, ngập) | hồ sơ + ảnh sale chụp |
+| `hien-trang` | `tong-quan` (ảnh thật, mặt bằng lô, diện tích) · `chi-tiet` (hiện trạng, đường, điện nước, ngập) · căn hộ dự án đang bán: `quy-mo` (số căn, tầng, loại căn, tiện ích nội khu) | hồ sơ + ảnh sale chụp |
 | `phap-ly` | căn hộ dự án: `lo-trinh` (chưa bàn giao) hoặc `so-hong` (đã ở) · nhà đất: `giay-to` · `sang-ten` | hồ sơ (dự án: tài liệu CĐT; nhà đất: sổ) |
 | `tai-chinh` | `gia` · `vay` · `thanh-toan` (căn hộ dự án: theo các phương thức thanh toán của chủ đầu tư, `gia.pttt`) | hồ sơ, tự tính trả góp |
-| `so-sanh` | `gia-khu-vuc` · `dau-tu` | hồ sơ (căn so sánh có nguồn) |
+| `so-sanh` | `gia-khu-vuc` · `dau-tu` (căn hộ dự án chưa có giá: theo chính sách thuê lại của chủ đầu tư) | hồ sơ (căn so sánh có nguồn) |
 | `song` | `tien-ich` (đếm theo 1 / 3 km) · `xanh` (công viên, sân chơi + ghi nhận của sale) | OSM |
 | `ha-tang` | `tong-quan` (≤ 5 công trình/tập, nhiều hơn thì `phan-2`…) | nguồn báo / nhà nước + hình tuyến OSM |

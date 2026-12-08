@@ -146,7 +146,11 @@ NEED_DU_AN = {"phap-ly": (["ten", "du_an.tinh_trang"],
                           ["du_an.qh_1500", "du_an.gpxd", "du_an.giai_doan_ban", "du_an.ky_hdmb", "du_an.ban_giao", "du_an.ra_so",
                            "du_an.ngan_hang", "phap_ly.so", "phap_ly.thoi_han", "phoi_canh"]),
               # căn hộ dự án chưa có giá từng căn: tài chính kể theo các phương thức thanh toán của chủ đầu tư
-              "tai-chinh": (["ten", "gia.pttt"], ["gia.vay.ty_le_pct", "gia.vay.ngan_hang", "gia.vay.ho_tro", "phoi_canh"])}
+              "tai-chinh": (["ten", "gia.pttt"], ["gia.vay.ty_le_pct", "gia.vay.ngan_hang", "gia.vay.ho_tro", "phoi_canh"]),
+              # căn hộ dự án đang bán: "hiện trạng" là quy mô dự án (chưa có căn thật để chụp)
+              "hien-trang": (["ten", "du_an.quy_mo"], ["du_an.dien_tich_dat_m2", "du_an.mat_do_pct", "du_an.loai_can", "du_an.tien_ich", "phoi_canh"]),
+              # chưa có giá từng căn: đầu tư kể theo chính sách thuê lại / khai thác của chủ đầu tư
+              "so-sanh": (["ten", "khai_thac.cho_thue"], ["phoi_canh"])}
 
 
 def need(d, tuyen):
