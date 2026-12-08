@@ -1397,47 +1397,6 @@
       }
     },
     {
-      "id": "capcut-auto-edit",
-      "name": "CapCut Auto-Edit",
-      "desc": "Mở project CapCut, nghe lời thoại, thêm chữ theo lời nói và vài SFX. Chỉ dùng hiệu ứng miễn phí.",
-      "chips": [
-        "Project CapCut",
-        "Text và SFX",
-        "Hiệu ứng miễn phí"
-      ],
-      "video": {
-        "before": "",
-        "after": ""
-      },
-      "credits": [
-        {
-          "name": "whisper.cpp",
-          "url": "https://github.com/ggml-org/whisper.cpp",
-          "by": "ggml-org",
-          "license": "MIT",
-          "use": "chép lời trên máy"
-        },
-        {
-          "name": "FFmpeg",
-          "url": "https://github.com/FFmpeg/FFmpeg",
-          "by": "FFmpeg",
-          "license": "LGPL/GPL",
-          "use": "xử lý video, âm thanh"
-        }
-      ],
-      "status": "ready",
-      "skill": {
-        "req": [
-          "Claude Code",
-          "CapCut",
-          "macOS"
-        ],
-        "cmd": "/capcut-edit:capcut-edit <tên project>",
-        "plugin": "capcut-edit",
-        "only": "macos"
-      }
-    },
-    {
       "id": "bat-dong-san",
       "name": "Bất động sản",
       "desc": "Bộ video BĐS dọc 9:16, mỗi tập khoảng 1 phút, chia theo đúng những gì người mua cần biết: vị trí, hiện trạng, pháp lý, giá và vay, so sánh giá, môi trường sống, hạ tầng. Lập hồ sơ BĐS một lần, mọi con số trên video đều ghi nguồn.",
@@ -1585,6 +1544,47 @@
           "desc": "Vẽ từng tuyến đường, metro, cầu; tô màu theo đã xong, đang thi công, đã phê duyệt, mới đề xuất."
         }
       ]
+    },
+    {
+      "id": "capcut-auto-edit",
+      "name": "CapCut Auto-Edit",
+      "desc": "Mở project CapCut, nghe lời thoại, thêm chữ theo lời nói và vài SFX. Chỉ dùng hiệu ứng miễn phí.",
+      "chips": [
+        "Project CapCut",
+        "Text và SFX",
+        "Hiệu ứng miễn phí"
+      ],
+      "video": {
+        "before": "",
+        "after": ""
+      },
+      "credits": [
+        {
+          "name": "whisper.cpp",
+          "url": "https://github.com/ggml-org/whisper.cpp",
+          "by": "ggml-org",
+          "license": "MIT",
+          "use": "chép lời trên máy"
+        },
+        {
+          "name": "FFmpeg",
+          "url": "https://github.com/FFmpeg/FFmpeg",
+          "by": "FFmpeg",
+          "license": "LGPL/GPL",
+          "use": "xử lý video, âm thanh"
+        }
+      ],
+      "status": "ready",
+      "skill": {
+        "req": [
+          "Claude Code",
+          "CapCut",
+          "macOS"
+        ],
+        "cmd": "/capcut-edit:capcut-edit <tên project>",
+        "plugin": "capcut-edit",
+        "only": "macos"
+      }
     }
   ],
   "topics": [
