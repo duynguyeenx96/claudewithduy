@@ -1399,10 +1399,10 @@
     {
       "id": "bat-dong-san",
       "name": "Bất động sản",
-      "desc": "Bộ video BĐS dọc 9:16, mỗi tập khoảng 1 phút, chia theo đúng những gì người mua cần biết: vị trí, hiện trạng, pháp lý, giá và vay, so sánh giá, môi trường sống, hạ tầng. Lập hồ sơ BĐS một lần, mọi con số trên video đều ghi nguồn.",
+      "desc": "Bộ video BĐS dọc 9:16, mỗi tập khoảng 1 phút, chia theo đúng những gì người mua cần biết: giới thiệu dự án và chủ đầu tư, vị trí, hiện trạng, pháp lý, giá và vay, so sánh giá, môi trường sống, hạ tầng. Lập hồ sơ BĐS một lần, mọi con số trên video đều ghi nguồn.",
       "chips": [
         "9:16 · ~1 phút/tập",
-        "7 tuyến nội dung",
+        "8 tuyến nội dung",
         "Số liệu có nguồn"
       ],
       "video": {
@@ -1502,6 +1502,12 @@
           "desc": "14 câu hỏi người mua cần được trả lời, mỗi số ghi nguồn: trên sổ, chủ đầu tư, sale, báo."
         },
         {
+          "cmd": "tong-quan",
+          "name": "Giới thiệu dự án",
+          "taps": "dự án trong 1 phút · chủ đầu tư",
+          "desc": "Tập mở màn gom chủ đầu tư, vị trí, quy mô, loại căn, kết nối, pháp lý, chính sách bán hàng; tập chủ đầu tư kể số dự án, dự án đã có sổ, pháp nhân dự án."
+        },
+        {
           "cmd": "re-map-video",
           "name": "Vị trí và kết nối",
           "taps": "vị trí · quy mô dự án",
@@ -1510,26 +1516,26 @@
         {
           "cmd": "hien-trang",
           "name": "Hiện trạng",
-          "taps": "tổng quan · chi tiết",
-          "desc": "Ảnh chụp thật, mặt bằng lô theo ngang × dài, hướng, đường trước nhà, điện nước, ngập."
+          "taps": "tổng quan · chi tiết · quy mô dự án",
+          "desc": "Ảnh chụp thật, mặt bằng lô theo ngang × dài, hướng, đường trước nhà, điện nước, ngập. Căn hộ dự án: số căn, tầng, loại căn, tiện ích nội khu."
         },
         {
           "cmd": "phap-ly",
           "name": "Pháp lý",
-          "taps": "giấy tờ · hạn chế",
-          "desc": "Loại sổ, loại đất, thời hạn, diện tích trên sổ, quy hoạch, tranh chấp, thế chấp, sang tên."
+          "taps": "giấy tờ · hạn chế · lộ trình dự án",
+          "desc": "Loại sổ, loại đất, thời hạn, diện tích trên sổ, quy hoạch, tranh chấp, thế chấp, sang tên. Căn hộ dự án: quy hoạch 1/500, giấy phép xây dựng, bảo lãnh ngân hàng, mốc bàn giao."
         },
         {
           "cmd": "tai-chinh",
           "name": "Giá và chi phí",
           "taps": "giá · vay · thanh toán",
-          "desc": "Giá tổng, thuế phí, vốn tự có, tiền trả hằng tháng tự tính theo dư nợ giảm dần, tiến độ thanh toán."
+          "desc": "Giá tổng, thuế phí, vốn tự có, tiền trả hằng tháng tự tính theo dư nợ giảm dần, tiến độ thanh toán. Căn hộ dự án: theo từng phương thức thanh toán của chủ đầu tư."
         },
         {
           "cmd": "so-sanh",
           "name": "So sánh giá và đầu tư",
           "taps": "giá khu vực · đầu tư",
-          "desc": "Giá/m² so với các căn tương tự, tỷ suất cho thuê, thu chi một năm, lịch sử giá, thanh khoản."
+          "desc": "Giá/m² so với các căn tương tự, tỷ suất cho thuê, thu chi một năm, lịch sử giá, thanh khoản. Căn hộ dự án: chính sách thuê lại của chủ đầu tư."
         },
         {
           "cmd": "song",
