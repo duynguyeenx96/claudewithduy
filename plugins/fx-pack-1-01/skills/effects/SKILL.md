@@ -53,7 +53,7 @@ Always run `custom/fx_vi.py` (Vietnamese text works), never `scripts/fx.py` dire
 | 7 | `swipe` | A before and after slider sweeps across you | `grade` (the "after" look) |
 | 8 | `rabbit-hole` | The frame tunnels into itself, spinning | `ratio`, `speed`, `spin` |
 | 9 | `cinema` | Documentary cover: B&W you, a glowing circle behind, a big headline bouncing in letter by letter over a drifting watermark, film grain | `text` (lines with `\|`), `palette` (`red`, `lemon`), `bg` (`beige`, `room`), `kicker`, `watermark` |
-| 10 | `cinema-v1` | Older look of cinema: B&W you, a glowing circle, a big headline punching in, film grain | `text`, `palette` |
+| 10 | `cinema-v1` | Older look of cinema: B&W you, a glowing circle, a big headline punching in, film grain | `text`, `palette`, `top` (0-1, headline height; 0.03 for tight close-ups) |
 | + | `screenshot` | (kèm theo) Your own screenshot (only when the user gives one) pops up as a card: it scrolls to the right spot, a highlighter marks a line, a cursor clicks a button | `image` (required), `highlight` and `click` (boxes from `scripts/find_text.py`), `hl_at`, `click_at`, `click_text`, `y` |
 
 **Named looks** (same effect, a fancier look; they don't add to the count):

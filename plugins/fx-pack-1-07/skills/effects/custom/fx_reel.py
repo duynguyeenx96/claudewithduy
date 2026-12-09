@@ -151,6 +151,8 @@ def fx_guide_word(c, e):
             cy = clamp(c.fy + c.fw * f, H * 0.2, H * 0.72)
             vis = 1 - float(c.m[int(cy - th):int(cy + th), x0:x1].mean())
             if best is None or vis > best[0] + 0.08: best = (vis, cy)
+        if e.o.get('y') is not None:  # khung ngồi sát, vai che hết hai bên: cho đặt tay độ cao (0-1), chữ giữa khung
+            return W * 0.5, float(e.o['y']) * H
         return cx, best[1]
     cx, cy = cached(e, 'geo', geo)
     q = ease_out((c.lt - 0.1) / 0.35)

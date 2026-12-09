@@ -45,7 +45,7 @@ Always run `custom/fx_vi.py` (Vietnamese text works), never `scripts/fx.py` dire
 | # | `fx` name | What it does | Options (all optional) |
 |---|---|---|---|
 | 1 | `brand-card` | Your shot shrinks into a rounded card on a sunny yellow page, your head pops out over the top edge, a giant ghost word behind the card and a second one in front, yellow tags pop at two corners | `text` (two words with `\|`: behind, in front), `tags` (two tags with `\|`), `scale` |
-| 2 | `guide-word` | The room drains to black and white while you keep your colour, a slanted yellow word slides in behind your neck, framed by dashed guide lines | `text` (1 word), `color` |
+| 2 | `guide-word` | The room drains to black and white while you keep your colour, a slanted yellow word slides in behind your neck, framed by dashed guide lines | `text` (1 word), `color`, `y` (0-1: pin the word at this height, centred; for tight framings where shoulders fill the sides) |
 | 3 | `highlight-pill` | A glossy yellow pill with your key word in bold slanted type lands on your chest, a small line types in under it, white light bars streak behind your head | `text` (1 to 2 words), `sub` (short line) |
 | 4 | `question-frame` | A red neon frame draws itself behind your head, two red "?" bubbles pop at its corners, a big glowing yellow word lands on your chest with a white caption pill | `text` (the question word), `sub`, `color` (frame) |
 | 5 | `serif-stack` | An elegant stacked title above your head: a small word, one huge slanted serif word that wipes in from the left, a small tail word under it | `text` (`small\|BIG\|tail`), `color` (the big word) |

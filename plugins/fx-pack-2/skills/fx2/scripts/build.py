@@ -112,7 +112,7 @@ def patch(src, recipe, fx, inst_id, base_id):
         cw, ch = recipe["canvas"]
         s = s.replace('data-width="1920"', f'data-width="{cw}"').replace('data-height="1080"', f'data-height="{ch}"')
         s = s.replace("width: 1920px", f"width: {cw}px").replace("height: 1080px", f"height: {ch}px")
-    css = fill(recipe.get("css", ""), fx)
+    css = fill(recipe.get("css", ""), fx) + fx.get("css_extra", "")  # plan được thêm CSS riêng (dời chỗ, cỡ chữ)
     if css:
         tag = f"<style data-fx2>{css}</style>"
         if "</template>" in s:
@@ -165,6 +165,12 @@ def main():
     if missing:
         print("hyperframes add", " ".join(missing))
         sh(["npx", "--yes", HF, "add", *missing, "--no-clipboard", "--json"], cwd=pdir, stdout=subprocess.DEVNULL)
+
+    # mẫu kèm file (vd font Recursive của weight-wave) được cài vào compositions/assets/, còn bản sao mỗi hiệu ứng
+    # nằm ở compositions/fx/ và trỏ "assets/..." tương đối: chép sang compositions/fx/assets/ để font không bị rơi
+    reg_assets = os.path.join(pdir, "compositions", "assets")
+    if os.path.isdir(reg_assets):
+        shutil.copytree(reg_assets, os.path.join(pdir, "compositions", "fx", "assets"), dirs_exist_ok=True)
 
     accent = plan.get("accent", "#ffd23f")
     font = plan.get("font", "Be Vietnam Pro")

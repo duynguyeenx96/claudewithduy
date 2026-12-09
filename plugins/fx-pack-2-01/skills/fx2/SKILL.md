@@ -37,6 +37,7 @@ npx --yes hyperframes@0.9.69 render -o renders/out.mp4
  ]}
 ```
 4. Hiệu ứng có khung cố định (`dem-so`, `vong-tien-do`, `thong-bao`, `terminal`, `cta-cuoi`) đè lên đầu thì thêm `"box": [x, y, w, h]` (toạ độ trên khung 1080x1920) vào hiệu ứng đó để dời chỗ.
+   Cần dời/chỉnh cỡ hiệu ứng khác (vd `song-do-dam` che mặt): thêm `"css_extra": "#ww-stage{top:150px !important}"`, CSS này nối vào sau CSS của mẫu.
 5. Soát contact-sheet: chữ không đè mặt, không ra ngoài vùng an toàn (y 170–1580), đủ tương phản trên áo sáng.
 6. Render. Muốn kết hợp với FX Pack: chạy FX Pack trước (nó encode A-roll), đưa file ra của nó vào fx2.
 
