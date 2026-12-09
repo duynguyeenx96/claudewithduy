@@ -1973,6 +1973,25 @@
       "count": "9 hiệu ứng",
       "desc": "Chữ tự nhiên kiểu editor (từ sáng dần theo lời nói), icon nét, sóng biểu đồ, nút sáng, đồng xu số, thu vào điện thoại.",
       "video": "videos/modules/fx-pro-04.mp4"
+    },
+    {
+      "id": "fx-pack-1-07",
+      "name": "FX Pack 1-07 · Raw → Final",
+      "count": "6 hiệu ứng",
+      "desc": "Kiểu reel \"Raw vs Final\": thẻ vàng trồi ra sau đầu, chữ vàng giữa đường kẻ, viên chữ vàng, khung neon dấu hỏi, tiêu đề serif xếp tầng, chuyển cảnh ánh tím.",
+      "video": "videos/modules/fx-pack-1-07.mp4"
+    },
+    {
+      "id": "fx-pro-05",
+      "name": "FX Pro 05 · So sánh Gốc / Đã dựng",
+      "count": "4 bố cục",
+      "desc": "Ghép bản gốc và bản đã dựng thành video khoe trước và sau: nền tối vệt sáng, nền kẻ ô, hai khung tách rời, nhãn đỏ xanh kèm avatar. Xuất 9:16 và 1:1."
+    },
+    {
+      "id": "fx-pro-06",
+      "name": "FX Pro 06 · Cảnh trám đồ hoạ",
+      "count": "6 cảnh",
+      "desc": "Đồ hoạ full khung đè lên lời nói và nhịp chèn không lời: REC thu thành file, timeline rối báo lỗi, terminal tick từng bước, vòng xuất 0-100%, clip bị gạch đỏ, 3 thẻ quay dựng đăng."
     }
   ],
   "repos": [
