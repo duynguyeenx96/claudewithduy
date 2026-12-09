@@ -25,13 +25,6 @@
     "peak_t": 0.09
    },
    {
-    "file": "whoosh-05.m4a",
-    "id": "transition/fs-702773-swipe-wav.ogg",
-    "title": "fs-702773-swipe-wav",
-    "dur": 0.44,
-    "peak_t": 0.11
-   },
-   {
     "file": "whoosh-06.m4a",
     "id": "transition/fs-683096-woosh.ogg",
     "title": "fs-683096-woosh",
@@ -174,13 +167,6 @@
   "anchor": "peak",
   "files": [
    {
-    "file": "impact-01.m4a",
-    "id": "impact/fs524817.ogg",
-    "title": "fs524817",
-    "dur": 0.63,
-    "peak_t": 0.03
-   },
-   {
     "file": "impact-02.m4a",
     "id": "impact/fs745291.ogg",
     "title": "fs745291",
@@ -220,13 +206,6 @@
     "title": "fs-685256-riser-sound-effect-short-wav",
     "dur": 2.24,
     "peak_t": 2.09
-   },
-   {
-    "file": "riser-03.m4a",
-    "id": "riser/kenney-digital-phaserup1.ogg",
-    "title": "kenney-digital-phaserup1",
-    "dur": 0.39,
-    "peak_t": 0.28
    },
    {
     "file": "riser-04.m4a",
@@ -430,33 +409,6 @@
     "title": "chips-collide-1",
     "dur": 0.09,
     "peak_t": 0.0
-   }
-  ]
- },
- "magic": {
-  "vol": 0.251,
-  "anchor": "start",
-  "files": [
-   {
-    "file": "magic-01.m4a",
-    "id": "kenney/sci-fi-sounds/Audio/forceField_000.ogg",
-    "title": "forceField_000",
-    "dur": 0.68,
-    "peak_t": 0.15
-   },
-   {
-    "file": "magic-02.m4a",
-    "id": "kenney/digital-audio/Audio/phaseJump1.ogg",
-    "title": "phaseJump1",
-    "dur": 0.35,
-    "peak_t": 0.01
-   },
-   {
-    "file": "magic-03.m4a",
-    "id": "kenney/digital-audio/Audio/powerUp2.ogg",
-    "title": "powerUp2",
-    "dur": 0.18,
-    "peak_t": 0.08
    }
   ]
  },

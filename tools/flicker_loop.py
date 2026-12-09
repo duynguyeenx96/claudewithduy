@@ -101,11 +101,13 @@ def main():
     ap.add_argument('--sfx', action='store_true', help='thêm tiếng glitch nhỏ lúc flicker hiện ra (đầu video)')
     ap.add_argument('--sfx-out', action='store_true', help='thêm cả tiếng glitch lúc flicker biến mất (cuối video), mặc định tắt')
     ap.add_argument('--sfx-file', default=None, help='file tiếng riêng cho flicker (vd Display Digits 3.wav): cắt --sfx-cut giây đầu rồi tăng tốc cho vừa đúng đoạn nháy, đặt ở cả lúc hiện ra và lúc biến mất')
+    ap.add_argument('--typing', action='store_true', help='dùng typing-01 của fx-pack-1 làm tiếng nháy (user duyệt 2026-12-09), tự kéo vừa đoạn nháy')
     ap.add_argument('--sfx-cut', type=float, default=1.0, help='số giây đầu của --sfx-file được dùng (mặc định 1.0)')
     ap.add_argument('--sfx-vol', type=float, default=0.35)
     ap.add_argument('--blink', choices=['nhanh', 'gap'], default='nhanh', help='nhịp nháy: nhanh ~0.7s, gap 0.5s (1 khung mỗi lần)')
     ap.add_argument('--crf', default='18')
     a = ap.parse_args()
+    if a.typing: a.sfx_file, a.sfx_cut = os.path.join(SFX, 'typing-01.m4a'), 0.3
 
     W, Hh, fps, dur = probe(a.src)
     fast = a.mode == 'nhanh'
@@ -164,6 +166,7 @@ def main():
         fl = n / fps; tempo = a.sfx_cut / fl
         chain = []
         while tempo > 2.0: chain.append('atempo=2.0'); tempo /= 2.0
+        while tempo < 0.5: chain.append('atempo=0.5'); tempo /= 0.5   # tiếng ngắn (typing-01 0.3s) kéo chậm cho vừa
         chain.append(f'atempo={tempo:.4f}')
         t1 = hold / fps; t2 = (hold / fps + dur - n / fps) if fast else (d_in + dur + settle / fps)
         inputs += ['-i', a.sfx_file]
