@@ -1,4 +1,4 @@
-# QUAY-09: Raw → Final (video cho gói FX Pack 1-07)
+# QUAY-09: Raw → Final (video cho gói FX Pack 1-07, gói này đã chuyển sang repo riêng claudewithduy-pro)
 
 Mẫu: 2 reel "Raw vs Final" trên Facebook (Tahsin Tonmoy 12s, reel serif xếp tầng 14s), đã tải về `work/fx-ref-1CV2/ref.mp4`, `ref2.mp4`.
 Một người đứng nói chuyện marketing, mỗi câu khái niệm có một hiệu ứng, khoe bằng bố cục Gốc nhỏ bên trái, Đã dựng lớn bên phải.

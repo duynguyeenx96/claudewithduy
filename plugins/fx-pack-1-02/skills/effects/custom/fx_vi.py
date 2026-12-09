@@ -75,10 +75,6 @@ try:
 except Exception as e:  # thiếu file vẫn chạy được 51 hiệu ứng gốc
     print(f'(bỏ qua fx_custom: {e})', file=sys.stderr)
 try:
-    import fx_reel  # noqa: E402,F401  (brand-card, guide-word, light-leak, highlight-pill, question-frame, serif-stack)
-except Exception as e:
-    print(f'(bỏ qua fx_reel: {e})', file=sys.stderr)
-try:
     import fx_paper  # noqa: E402,F401  (paper-word)
 except Exception as e:
     print(f'(bỏ qua fx_paper: {e})', file=sys.stderr)

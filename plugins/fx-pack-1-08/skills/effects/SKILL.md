@@ -7,7 +7,7 @@ description: FX Pack 1-08 · Reel tự giới thiệu. Add one of 5 talking-head
 
 # FX Pack 1-08 · Reel tự giới thiệu (5 hiệu ứng)
 
-Gói này nằm trong bộ FX Pack 1 của Claude with Duy (71 hiệu ứng miễn phí, chia 8 gói; gói đủ 71 là `fx-pack-1`). Gói này chỉ có 5 hiệu ứng bên dưới, cộng 3 hiệu ứng kèm theo (lean-in, slow-push, screenshot) (dùng chung mọi gói: điểm nhấn đặt được ở mọi câu, và thẻ ảnh khi người dùng đưa ảnh).
+Gói này nằm trong bộ FX Pack 1 của Claude with Duy (65 hiệu ứng miễn phí, chia 7 gói; gói đủ 65 là `fx-pack-1`). Gói này chỉ có 5 hiệu ứng bên dưới, cộng 3 hiệu ứng kèm theo (lean-in, slow-push, screenshot) (dùng chung mọi gói: điểm nhấn đặt được ở mọi câu, và thẻ ảnh khi người dùng đưa ảnh).
 Người dùng nhắc tới hiệu ứng không có ở đây: nói nó nằm trong gói nào (xem cuối file) và cách cài, đừng cố làm thay bằng hiệu ứng khác.
 
 The user is usually not technical. Keep replies short and friendly, do the work for them, and never ask them to run commands themselves.
@@ -66,5 +66,4 @@ Always run `custom/fx_vi.py` (Vietnamese text works), never `scripts/fx.py` dire
 - `fx-pack-1-04` · Thẻ & danh sách: todo, checklist, apple-toggles, the-bill, lineup, tier-list, glass-widgets, messages, comment-box, tap
 - `fx-pack-1-05` · Số liệu & dựng: liquid-glass-graph, split-graph, split-graph-v1, timeline, wave-trim, select-resize, editor, countdown-flip, broll-split
 - `fx-pack-1-06` · Nhãn & điểm nhấn: tape-label, scribble, pause-point, reject-stamp, uninstall, reel-frame, shortcut-rain, headline-box, split-headline, dot-reveal
-- `fx-pack-1-07` · Raw → Final: brand-card, guide-word, highlight-pill, question-frame, serif-stack, light-leak
-Cài thêm gói: `/plugin install fx-pack-1-0N@claudewithduy`, hoặc cả 71 hiệu ứng: `/plugin install fx-pack-1@claudewithduy` (đã thêm marketplace `duynguyeenx96/claudewithduy`).
+Cài thêm gói: `/plugin install fx-pack-1-0N@claudewithduy`, hoặc cả 65 hiệu ứng: `/plugin install fx-pack-1@claudewithduy` (đã thêm marketplace `duynguyeenx96/claudewithduy`).

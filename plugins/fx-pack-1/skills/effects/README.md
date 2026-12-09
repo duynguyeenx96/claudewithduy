@@ -1,4 +1,4 @@
-# effects (FX Pack): 71 hiệu ứng gắn lên A-roll người nói
+# effects (FX Pack): 65 hiệu ứng gắn lên A-roll người nói
 
 Nguồn: skill `effects` ("claude-video-effects", MIT, © 2026 Vibha Ramprakash, xem `LICENSE`) + 8 hiệu ứng thêm trong `custom/fx_custom.py`.
 Model: YuNet (MIT) và MediaPipe Selfie Segmenter (Apache-2.0), xem `models/NOTICE.md`. Phông trong `fonts/` đều OFL.

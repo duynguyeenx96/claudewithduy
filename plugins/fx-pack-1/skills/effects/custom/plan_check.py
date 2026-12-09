@@ -12,14 +12,14 @@ import json, math, subprocess, sys
 FAMILY = {
     'zoom': ['lean-in', 'slow-push', 'locked-on', 'headline-box', 'over-the-shoulder-zoom'],
     'tắt đèn': ['spotlight', 'spotlight-type', 'spotlight-neon', 'led-sign'],
-    'đổi màu': ['moody', 'swipe', 'cinema', 'cinema-v1', 'red-collage', 'gold-collage', 'timeline', 'guide-word', 'echo-wall'],
-    'chữ bật lên': ['backdrop-word', 'huge-strike', 'crayon-write', 'match-cut', 'pastel-word', 'cover-star', 'serif-stack', 'question-frame', 'paper-word', 'sticker-name'],
+    'đổi màu': ['moody', 'swipe', 'cinema', 'cinema-v1', 'red-collage', 'gold-collage', 'timeline', 'echo-wall'],
+    'chữ bật lên': ['backdrop-word', 'huge-strike', 'crayon-write', 'match-cut', 'pastel-word', 'cover-star', 'paper-word', 'sticker-name'],
     'thẻ giao diện': ['screenshot', 'todo', 'checklist', 'apple-toggles', 'the-bill', 'messages', 'comment-box', 'tap', 'glass-widgets',
                       'liquid-glass-graph', 'split-graph', 'split-graph-v1', 'tier-list', 'lineup'],
     'ảnh quanh đầu': ['noise', 'orbit', 'carousel-spin', 'fan-build', 'profile-wall', 'phone-fan', 'place-in-grid', 'headline-wall', 'check-pills'],
-    'nhãn, dấu': ['tape-label', 'scribble', 'pause-point', 'reject-stamp', 'uninstall', 'reel-frame', 'shortcut-rain', 'select-resize', 'highlight-pill', 'script-line'],
+    'nhãn, dấu': ['tape-label', 'scribble', 'pause-point', 'reject-stamp', 'uninstall', 'reel-frame', 'shortcut-rain', 'select-resize', 'script-line'],
     'phụ đề gõ': ['type-caption', 'star-list'],
-    'chuyển cảnh lớn': ['rabbit-hole', 'dot-reveal', 'split-headline', 'editor', 'broll-split', 'wave-trim', 'brand-card', 'light-leak'],
+    'chuyển cảnh lớn': ['rabbit-hole', 'dot-reveal', 'split-headline', 'editor', 'broll-split', 'wave-trim'],
 }
 FAM_OF = {fx: fam for fam, lst in FAMILY.items() for fx in lst}
 ZOOM_DEFAULT = {'lean-in': 1.45, 'slow-push': 1.6, 'locked-on': 1.35, 'headline-box': 1.3}

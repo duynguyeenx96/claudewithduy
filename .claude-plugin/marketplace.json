@@ -35,7 +35,7 @@
     {
       "name": "fx-pack-1",
       "source": "./plugins/fx-pack-1",
-      "description": "FX Pack 1: đủ 71 hiệu ứng cho video người nói, bám theo mặt, chữ và ảnh chui ra sau đầu. Muốn từng nhóm thì cài fx-pack-1-01 … 08.",
+      "description": "FX Pack 1: đủ 65 hiệu ứng cho video người nói, bám theo mặt, chữ và ảnh chui ra sau đầu. Muốn từng nhóm thì cài fx-pack-1-01 … 06, 08.",
       "category": "video",
       "license": "MIT",
       "keywords": [
@@ -108,18 +108,6 @@
       "name": "fx-pack-1-06",
       "source": "./plugins/fx-pack-1-06",
       "description": "FX Pack 1-06 · Nhãn & điểm nhấn: 10 hiệu ứng cho video người nói. Băng dính, vẽ nguệch ngoạc, mũi tên dừng hình, con dấu, glitch, mưa phím, tiêu đề, hiện từ chấm.",
-      "category": "video",
-      "license": "MIT",
-      "keywords": [
-        "video",
-        "effects",
-        "talking-head"
-      ]
-    },
-    {
-      "name": "fx-pack-1-07",
-      "source": "./plugins/fx-pack-1-07",
-      "description": "FX Pack 1-07 · Raw → Final: 6 hiệu ứng cho video người nói. Kiểu reel \"Raw vs Final\": thẻ vàng đầu trồi ra, chữ vàng giữa đường kẻ, viên chữ vàng, khung neon dấu hỏi, tiêu đề serif xếp tầng, chuyển cảnh ánh tím.",
       "category": "video",
       "license": "MIT",
       "keywords": [

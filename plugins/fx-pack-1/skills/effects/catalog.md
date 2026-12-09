@@ -33,7 +33,7 @@ Một hiệu ứng sai nghĩa còn tệ hơn không có hiệu ứng.
 
 | Loại ý trong câu | Hiệu ứng hợp | Ghi chú |
 |---|---|---|
-| **Mở đầu mạnh** (câu hook: lời hứa, con số, câu hỏi gây tò mò, "dừng lại!", vào thẳng việc) | `lean-in` + `text`, `echo-wall` (hook là một từ khoá), `backdrop-word`, `split-headline`, `cover-star`, `cinema`, `led-sign`, `spotlight-neon`, `dot-reveal`, `serif-stack`, `paper-word` (hook giới thiệu bản thân, chuỗi từ khoá), `question-frame` (hook là câu hỏi) | Chỉ khi người nói mở đầu mạnh thật. Chữ = ý hook rút gọn |
+| **Mở đầu mạnh** (câu hook: lời hứa, con số, câu hỏi gây tò mò, "dừng lại!", vào thẳng việc) | `lean-in` + `text`, `echo-wall` (hook là một từ khoá), `backdrop-word`, `split-headline`, `cover-star`, `cinema`, `led-sign`, `spotlight-neon`, `dot-reveal`, `paper-word` (hook giới thiệu bản thân, chuỗi từ khoá) | Chỉ khi người nói mở đầu mạnh thật. Chữ = ý hook rút gọn |
 | **Mở đầu nhẹ** (chào hỏi, tâm sự, kể chậm, "hôm nay mình muốn kể…") | để trống, hoặc `slow-push` rất nhẹ (`zoom=1.15`) không chữ | Không dập hiệu ứng mạnh vào lời chào. Để người xem làm quen với người nói |
 | **Mở đầu bằng hành động** (đang mở hộp, giơ sản phẩm, làm ngay) | để hình tự nói; cùng lắm `slow-push` | Hành động đã là hook |
 | **Con số phục vụ mục đích video**: giá, giá trị quà, ưu đãi %, số giải/suất (**bắt buộc nhấn**) | `lean-in` với `text` = con số viết đầy đủ ("1.990.000đ", "5 SUẤT", "GIẢM 30%"), `liquid-glass-graph`, `select-resize`, `glass-widgets` | Chữ phải hiện đúng con số. Biểu đồ chỉ khi câu nói về tăng trưởng |
@@ -41,7 +41,7 @@ Một hiệu ứng sai nghĩa còn tệ hơn không có hiệu ứng.
 | **Thời gian, hạn chót, ngày giờ** (**bắt buộc nhấn**) | `spotlight` (chữ = ngày giờ), `lean-in` với `text`, `countdown-flip` | `countdown-flip` chỉ khi đúng là đếm ngược / sắp bắt đầu |
 | **Câu nhắc tới thứ có trong ảnh tư liệu** (bài đăng, luật chơi, trang FB, bảng giá) | `screenshot`: `highlight` dòng chứa thông tin đang nói, `click` nút Theo dõi / Follow khi câu kêu gọi follow | Chỉ khi người dùng đưa ảnh. Vị trí dòng/nút lấy bằng `scripts/find_text.py` |
 | **Phủ định, bác bỏ**: "không phải", "đừng", "sai" | `huge-strike`, `reject-stamp`, `uninstall` | Chữ = điều bị bác bỏ |
-| **Từ khoá then chốt, bước ngoặt**: "nhưng", "bí mật là" | `echo-wall` (đáp án là 1 từ), `type-caption` (câu dẫn tới đáp án), `lean-in`, `backdrop-word`, `crayon-write`, `spotlight-type`, `red-collage`, `gold-collage`, `highlight-pill`, `guide-word` | Chữ là cụm khoá (1–3 từ), không chép cả câu |
+| **Từ khoá then chốt, bước ngoặt**: "nhưng", "bí mật là" | `echo-wall` (đáp án là 1 từ), `type-caption` (câu dẫn tới đáp án), `lean-in`, `backdrop-word`, `crayon-write`, `spotlight-type`, `red-collage`, `gold-collage` | Chữ là cụm khoá (1–3 từ), không chép cả câu |
 | **Cảm xúc, thân mật, lời cảm ơn** | thường để trống; nếu cần thì `slow-push` (zoom nhẹ, không chữ) | Không chữ, không khung ngắm, không con dấu |
 | **Lời nói thêm bên lề, chuyện cá nhân** (làm fan mấy năm, kể lể, đùa) | **để trống** | Không phục vụ mục đích video thì không nhấn, kể cả khi có con số |
 | **Chúc mừng, thành tích, mở quà** | `spotlight` với `look=sparkle`, `gold-collage`, `cover-star` | |
@@ -51,9 +51,6 @@ Một hiệu ứng sai nghĩa còn tệ hơn không có hiệu ứng.
 | **Câu chốt ý chính của video** (kết luận, lời kêu gọi cuối) | `headline-box`, `cinema`, `slow-push` | Câu chốt phải là ý chính, không phải câu nói thêm ở cuối |
 | **Kêu gọi follow / comment / nhắn tin** | `tap`, `comment-box`, `pastel-word`, `messages` | Chữ = đúng từ khoá họ bảo comment |
 | **Khoan đã, chỉ vào chi tiết** | `pause-point` | |
-| **Câu hỏi tu từ, nỗi băn khoăn**: "tại sao…?", "bạn còn chờ gì?" | `question-frame` | Chữ = từ hỏi (TẠI SAO, LÀM SAO), `sub` = phần còn lại rút gọn |
-| **Hai khái niệm đi cặp** (thương hiệu / kinh doanh, nội dung / bán hàng) | `brand-card` | `text` = 2 từ, `tags` = 2 nhãn ngắn |
-| **Đổi ý, sang phần mới** | `light-leak` (0.4–0.8s, đặt đúng chỗ chuyển ý) | Không chữ. Tối đa 2 lần mỗi video |
 | **Nội dung, kênh, portfolio của người nói** | `orbit`, `carousel-spin`, `fan-build`, `profile-wall`, `place-in-grid`, `phone-fan`, `headline-wall`, `noise` | Chỉ khi người dùng đưa ảnh/clip (`images`); không có thì bỏ |
 | **Dựng video, công cụ, AI, phím tắt** | `editor`, `timeline`, `wave-trim`, `shortcut-rain`, `glass-widgets`, `tier-list` | |
 | **Tin nóng, "ai cũng nói về X"** | `match-cut`, `headline-wall` | |
@@ -117,12 +114,6 @@ Một hiệu ứng sai nghĩa còn tệ hơn không có hiệu ứng.
 | `headline-box` | tiêu đề 2 dòng | câu chốt, tiêu đề phần | | 2 dòng |
 | `split-headline` | thẻ tiêu đề đẩy người xuống | hook kiểu tiêu đề báo | | 1–2 dòng + từ tô |
 | `dot-reveal` | hình hiện từ chấm sáng | mở đầu, reveal | giữa video | không |
-| `brand-card` | "Hai thứ này đi cùng nhau" (thẻ vàng, đầu trồi ra) | 2 khái niệm đi cặp, giới thiệu chủ đề | chỉ có 1 ý | 2 từ + 2 nhãn |
-| `guide-word` | "Từ khoá đây" (nền đen trắng, chữ vàng, đường kẻ đứt) | từ khoá chủ đề, thuật ngữ | chữ dài > 12 ký tự | 1 từ |
-| `light-leak` | chuyển ý mềm | sang phần mới, đổi chủ đề | giữa một câu đang nói | không |
-| `highlight-pill` | tô vàng từ khoá + dòng giải thích | từ khoá có một câu giải thích ngắn đi kèm | tay/vật che ngực | 1–2 từ + `sub` |
-| `question-frame` | "Câu hỏi lớn" (khung neon, dấu ?) | câu hỏi tu từ, hook câu hỏi | câu khẳng định | từ hỏi + `sub` |
-| `serif-stack` | tiêu đề sang, kiểu tạp chí | hook, câu đinh ngắn, tiêu đề phần | câu dài | `nhỏ\|TO\|đuôi`, từ TO ≤ 8 ký tự |
 | `paper-word` | từng từ khoá hiện to sau đầu theo lời, nền sáng | hook giới thiệu ("mình là… mình làm…"), câu có 2–4 từ khoá nối nhau | câu chỉ có 1 ý (dùng `backdrop-word`), giữa video nói chậm | 2–4 cụm `nhỏ\|TO` cách bằng `;` + `at` lấy từ `words.py`, từ TO ≤ 8 ký tự |
 | `sticker-name` | "Đây là tôi / đây là ý chốt" (giấy màu cắt dán bay vào, chữ to phát sáng sau đầu, dòng viết tay neon) | người nói tự giới thiệu tên; câu chốt ngắn kiểu khẩu hiệu | câu nghiêm túc, buồn; chữ TO dài | `chữ viết tay\|CHỮ TO`, chữ TO ≤ 10 ký tự; `script=below` khi dòng viết tay là vế sau |
 | `script-line` | nhấn một cụm thân thiện bằng chữ viết tay neon tự viết ra ở ngực | nghề, vai trò, cụm cảm xúc ngắn (thường ngay sau `sticker-name`) | tay/vật che ngực; câu nghiêm túc | 2–5 từ |
@@ -141,18 +132,18 @@ Một hiệu ứng sai nghĩa còn tệ hơn không có hiệu ứng.
 - *Vừa, nói chuyện bình thường:* 1 hiệu ứng mỗi 8–12s, chủ yếu nhấn thông tin, ít hiệu ứng lớn.
 - *Nhẹ nhàng, tâm sự, chậm:* 1 hiệu ứng mỗi 12–20s, hiệu ứng mềm (`slow-push` nhẹ, `crayon-write`, `moody` ấm, `spotlight-type`), tránh con dấu, glitch, giật zoom mạnh (`lean-in` thì hạ `zoom` còn 1.2 hoặc dùng `zoom=1`).
 - Video đổi giọng giữa chừng (mở nhẹ, giữa hào hứng) thì theo từng đoạn.
-- Hiệu ứng lớn (`brand-card`, `spotlight`, `cinema`, `cover-star`, `red-collage`, `gold-collage`, `split-headline`, `swipe`, `rabbit-hole`, `editor`, `place-in-grid`, `paper-word`, `sticker-name`, `echo-wall`) chiếm tối đa 1/3, mỗi cái tối đa 1 lần.
+- Hiệu ứng lớn (`spotlight`, `cinema`, `cover-star`, `red-collage`, `gold-collage`, `split-headline`, `swipe`, `rabbit-hole`, `editor`, `place-in-grid`, `paper-word`, `sticker-name`, `echo-wall`) chiếm tối đa 1/3, mỗi cái tối đa 1 lần.
 - Một hiệu ứng tối đa 2 lần mỗi video, không đặt liền nhau. Giữa hai hiệu ứng cách ít nhất 3 giây.
 - **Đếm theo họ hình ảnh, không theo tên.** Người xem không biết tên hiệu ứng, họ chỉ thấy động tác lặp lại. Mỗi họ tối đa 2 lần trong video 60s, hai hiệu ứng liền nhau phải khác họ:
   - *Zoom vào mặt:* `lean-in` (zoom > 1), `slow-push`, `locked-on`, `headline-box`, `over-the-shoulder-zoom`, cả `push` của `spotlight` (đặt `push=1.0` nếu họ này đã đủ lượt).
   - *Tắt đèn:* `spotlight`, `spotlight-type`, `spotlight-neon`, `led-sign`.
-  - *Đổi màu cả khung:* `moody`, `swipe`, `cinema`, `cinema-v1`, `red-collage`, `gold-collage`, `timeline`, `guide-word`, `echo-wall`.
-  - *Chữ bật lên:* `lean-in` với `zoom=1` (chỉ có chữ, máy quay đứng yên), `backdrop-word`, `huge-strike`, `crayon-write`, `match-cut`, `pastel-word`, `cover-star`, `serif-stack`, `question-frame`, `paper-word`, `sticker-name`.
+  - *Đổi màu cả khung:* `moody`, `swipe`, `cinema`, `cinema-v1`, `red-collage`, `gold-collage`, `timeline`, `echo-wall`.
+  - *Chữ bật lên:* `lean-in` với `zoom=1` (chỉ có chữ, máy quay đứng yên), `backdrop-word`, `huge-strike`, `crayon-write`, `match-cut`, `pastel-word`, `cover-star`, `paper-word`, `sticker-name`.
   - *Thẻ giao diện:* `screenshot`, `todo`, `checklist`, `apple-toggles`, `the-bill`, `messages`, `comment-box`, `tap`, `glass-widgets`, `liquid-glass-graph`, `split-graph`, `tier-list`, `lineup`.
   - *Ảnh quanh đầu:* `noise`, `orbit`, `carousel-spin`, `fan-build`, `profile-wall`, `phone-fan`, `place-in-grid`, `headline-wall`, `check-pills`.
-  - *Nhãn, dấu:* `tape-label`, `scribble`, `pause-point`, `reject-stamp`, `uninstall`, `reel-frame`, `shortcut-rain`, `select-resize`, `highlight-pill`, `script-line`.
+  - *Nhãn, dấu:* `tape-label`, `scribble`, `pause-point`, `reject-stamp`, `uninstall`, `reel-frame`, `shortcut-rain`, `select-resize`, `script-line`.
   - *Phụ đề gõ:* `type-caption`, `star-list` (tối đa 4 lần mỗi phút; đây là phụ đề nhấn, không phải phụ đề cả video).
-  - *Chuyển cảnh lớn:* `rabbit-hole`, `dot-reveal`, `split-headline`, `editor`, `broll-split`, `wave-trim`, `brand-card`, `light-leak`.
+  - *Chuyển cảnh lớn:* `rabbit-hole`, `dot-reveal`, `split-headline`, `editor`, `broll-split`, `wave-trim`.
 - Họ zoom đã đủ 2 lần mà còn con số phải nhấn: dùng `lean-in` với `zoom=1` và `text` (chữ bật lên, không zoom), hoặc `spotlight` với `push=1.0`.
 - Mỗi hiệu ứng 1.5–4s. Bắt đầu sớm hơn từ khoá 0.1–0.2s, kết thúc ở cuối câu (không cắt giữa câu).
 
@@ -179,7 +170,7 @@ Một hiệu ứng sai nghĩa còn tệ hơn không có hiệu ứng.
   đỏ đậm = cấm (trên cùng ~5.5%: thanh trạng thái, Dynamic Island; sát đáy màn hình); đỏ nhạt = nên tránh (tab/tìm kiếm tới 13%, caption từ 78%, cột nút bên phải).
 - Chữ lấn vào đỏ nhạt một chút là được, nhất là khi quay cận mặt: thà chữ chạm dải trên còn hơn tụt xuống che mặt hay nhỏ tới mức không đọc được. Không để chữ vào đỏ đậm.
 - Chữ sau đầu tự đặt sát trên đỉnh đầu (tóc chỉ che chân chữ); chật thì lấn lên đỏ nhạt rồi mới thu nhỏ; quay cận sát tới mức trên đầu hết chỗ thì engine tự đưa chữ ra trước, dưới cằm. Khung kiểm vẫn thấy chữ khó đọc thì rút ngắn chữ.
-- Tay hoặc đồ vật che ngực → tránh hiệu ứng đặt ở ngực/dưới cằm (`tape-label`, `highlight-pill`, `question-frame`, `checklist`, `liquid-glass-graph`, `apple-toggles` kiểu `pos=below`).
+- Tay hoặc đồ vật che ngực → tránh hiệu ứng đặt ở ngực/dưới cằm (`tape-label`, `checklist`, `liquid-glass-graph`, `apple-toggles` kiểu `pos=below`).
 - Đầu cao sát mép trên → tránh hiệu ứng có chữ trên đầu (README → "Vùng an toàn").
 - Người quay đi, mặt khuất → đừng dùng hiệu ứng bám mặt ở đoạn đó.
 - Luôn xuất khung kiểm và tự xem trước khi render.

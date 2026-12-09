@@ -1,6 +1,6 @@
 # FX Pack 1-01 · Camera & ánh sáng (10 hiệu ứng)
 
-Một trong 8 gói tách từ FX Pack 1 (71 hiệu ứng, gói đủ là `fx-pack-1`). Gói này: locked-on, lean-in, slow-push, over-the-shoulder-zoom, spotlight, moody, swipe, rabbit-hole, cinema, cinema-v1.
+Một trong 7 gói tách từ FX Pack 1 (65 hiệu ứng, gói đủ là `fx-pack-1`). Gói này: locked-on, lean-in, slow-push, over-the-shoulder-zoom, spotlight, moody, swipe, rabbit-hole, cinema, cinema-v1.
 
 Nguồn: skill `effects` ("claude-video-effects", MIT, © 2026 Vibha Ramprakash, xem `LICENSE`) + 8 hiệu ứng thêm trong `custom/fx_custom.py`.
 Model: YuNet (MIT) và MediaPipe Selfie Segmenter (Apache-2.0), xem `models/NOTICE.md`. Phông trong `fonts/` đều OFL.
