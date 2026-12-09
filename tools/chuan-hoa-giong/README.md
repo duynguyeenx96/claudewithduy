@@ -1,6 +1,6 @@
 # Chuẩn hoá giọng
 
-Kéo thả video vào trình duyệt, nhận file đã chuẩn hoá về -16 LUFS (ffmpeg `loudnorm` đo 2 lượt). Chạy hoàn toàn trên máy bạn, chỉ nghe ở 127.0.0.1.
+Kéo thả video vào trình duyệt, nhận file đã chuẩn hoá về -16 LUFS (ffmpeg `loudnorm` đo 2 lượt). Tuỳ chọn **làm ấm giọng** (nhẹ / dày) cho giọng thu bằng mic cài áo nghe mỏng: thêm thân 150–260 Hz, bớt chói 3–3.5 kHz, nén nhẹ. Chạy hoàn toàn trên máy bạn, chỉ nghe ở 127.0.0.1.
 
 Cần: Python 3, FFmpeg.
 

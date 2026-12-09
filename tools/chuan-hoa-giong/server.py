@@ -1,4 +1,4 @@
-"""Chuẩn hoá giọng (http://localhost:8769): kéo-thả clip nói bị bé, nâng về -16 LUFS mà không vỡ tiếng.
+"""Chuẩn hoá giọng (http://localhost:8769): kéo-thả clip nói bị bé, nâng về -16 LUFS mà không vỡ tiếng; tuỳ chọn làm ấm giọng mỏng.
 
 Kéo thanh âm lượng chỉ nhân cả đoạn lên: đỉnh nhọn chạm trần và vỡ trong khi giọng vẫn bé. Ở đây ffmpeg loudnorm đo 2 lượt,
 ghìm đỉnh (true peak -1.5 dB) rồi mới nâng. Hình giữ nguyên (-c:v copy), chỉ tiếng được mã hoá lại (AAC 256k).
@@ -39,6 +39,15 @@ AUD = {".wav", ".m4a", ".mp3", ".aac"}
 TARGETS = {-14.0, -16.0}
 # khử ồn nền trước khi nâng: cắt ù dưới 80 Hz + afftdn tự bám mức ồn (tn=1). Không EQ / nén: giữ nguyên chất giọng.
 CLEAN = "highpass=f=80,afftdn=nr=10:nf=-30:tn=1,"
+# làm ấm giọng (mic cài áo / DJI Mic thu mỏng): thêm thân ở 150-260 Hz, bớt chói 3-3.5 kHz, nén cho giọng dày, rồi mới loudnorm.
+# "day" = bản C đã chốt trên video whiteboard/vox 2026-12-09 (đo dải 80-200 Hz +2.5 dB so với gốc, 2-5 kHz -1.8 dB).
+WARM = {
+    "": "",
+    "nhe": "highpass=f=70,lowshelf=f=160:g=3:t=q:w=0.7,equalizer=f=260:t=q:w=1.2:g=1.5,equalizer=f=3200:t=q:w=1.5:g=-1.5,"
+           "acompressor=threshold=-20dB:ratio=3:attack=10:release=200:knee=4,",
+    "day": "highpass=f=65,lowshelf=f=150:g=5:t=q:w=0.7,equalizer=f=230:t=q:w=1:g=2.5,equalizer=f=3500:t=q:w=1.4:g=-2.5,"
+           "highshelf=f=9000:g=-2,acompressor=threshold=-22dB:ratio=4:attack=8:release=180:knee=6,asoftclip=type=tanh:threshold=0.9:output=1,",
+}
 MAX = 8 * 1024 ** 3
 
 
@@ -64,7 +73,7 @@ def meter(path: Path) -> dict:
     return {"lufs": float(i[-1]) if i else None, "peak": float(tp[-1]) if tp else None, "flat": float(flat[-1]) if flat else 0.0}
 
 
-def normalize(name: str, src: Path, target: float, clean: bool = False) -> dict:
+def normalize(name: str, src: Path, target: float, clean: bool = False, warm: str = "") -> dict:
     ext = src.suffix
     stem = Path(name).stem
     out_ext = ext if ext in VID else ".m4a"
@@ -78,7 +87,7 @@ def normalize(name: str, src: Path, target: float, clean: bool = False) -> dict:
     before = meter(src)
     if before["lufs"] is None or before["lufs"] < -65:
         raise ValueError("file không có tiếng (hoặc gần như im lặng), không có gì để chuẩn hoá")
-    base = (CLEAN if clean else "") + f"loudnorm=I={target}:TP=-1.5:LRA=11"
+    base = (CLEAN if clean else "") + WARM[warm] + f"loudnorm=I={target}:TP=-1.5:LRA={8 if warm else 11}"
     err = ff("-i", str(src), "-vn", "-af", base + ":print_format=json", "-f", "null", "-")
     m = json.loads(err[err.rindex("{"):err.rindex("}") + 1])
     flt = (f"{base}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
@@ -98,11 +107,13 @@ def normalize(name: str, src: Path, target: float, clean: bool = False) -> dict:
         notes.append(f"Gốc rất bé ({before['lufs']:.1f} LUFS), nâng {gain:.0f} dB nên tiếng nền (quạt, phòng) cũng to lên theo. Lần sau để mic gần miệng hơn.")
     if clean:
         notes.append("Đã khử ồn nền. Nghe thử bản sau: giọng bị đục hoặc méo thì chạy lại, bỏ chọn khử ồn.")
-    if before["lufs"] >= -35 and abs(gain) < 1:
+    if warm:
+        notes.append("Đã làm ấm giọng (" + ("nhẹ" if warm == "nhe" else "dày") + "). Nghe thử: ù hoặc đục quá thì chọn mức nhẹ hơn; vẫn mỏng thì lần sau tắt khử ồn trên mic và kẹp mic gần miệng hơn.")
+    if before["lufs"] >= -35 and abs(gain) < 1 and not warm:
         notes.append("Gốc đã gần đúng mức, gần như không đổi.")
     if after["lufs"] is not None and abs(after["lufs"] - target) > 1.5:
         notes.append(f"Chưa tới đích: ra {after['lufs']:.1f} LUFS thay vì {target:.0f}. Thường do đoạn nói quá ngắn hoặc nhiều khoảng lặng.")
-    return {"name": name, "out": dst.name, "goc": pa.name, "sau": pb.name, "target": target, "clean": clean, "gain": round(gain, 1),
+    return {"name": name, "out": dst.name, "goc": pa.name, "sau": pb.name, "target": target, "clean": clean, "warm": warm, "gain": round(gain, 1),
             "before": before, "after": after, "clipped": after["flat"] > 0, "notes": notes}
 
 
@@ -177,7 +188,10 @@ class H(BaseHTTPRequestHandler):
                             raise ValueError("tải lên bị ngắt giữa chừng")
                         f.write(chunk)
                         left -= len(chunk)
-                return self.send(200, normalize(name, src, target, q.get("clean", ["0"])[0] == "1"))
+                warm = q.get("warm", [""])[0]
+                if warm not in WARM:
+                    raise ValueError("mức làm ấm chỉ nhận: tắt, nhe, day")
+                return self.send(200, normalize(name, src, target, q.get("clean", ["0"])[0] == "1", warm))
             if u.path == "/api/reveal":
                 OUT.mkdir(exist_ok=True)
                 reveal(OUT)

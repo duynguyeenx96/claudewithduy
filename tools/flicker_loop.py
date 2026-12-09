@@ -3,7 +3,7 @@
 
 Khung cuối = khung đầu (ghế trống) nên reel lặp lại liền mạch.
 
-  PY tools/flicker_loop.py in.mp4 out.mp4 [--mode nhanh|cham] [--plate khong-nguoi.mp4] [--sfx]
+  PY tools/flicker_loop.py in.mp4 out.mp4 [--mode nhanh|cham] [--plate khong-nguoi.mp4] [--sfx | --sfx-file tieng.wav]
 
 --mode nhanh (mặc định): flicker ~0.7s chạy đè lên mấy khung đầu/cuối của video, tiếng chỉ lùi 0.3s.
 --mode cham: cho clip nói ngay từ giây đầu (vd QUAY-07). Nháy vẫn nhanh như chế độ nhanh, nhưng chèn TRƯỚC video
@@ -100,6 +100,9 @@ def main():
     ap.add_argument('--settle', type=float, default=0.3, help='(cham) giây giữ đóng băng sau khi nháy xong, trước khi nói')
     ap.add_argument('--sfx', action='store_true', help='thêm tiếng glitch nhỏ lúc flicker hiện ra (đầu video)')
     ap.add_argument('--sfx-out', action='store_true', help='thêm cả tiếng glitch lúc flicker biến mất (cuối video), mặc định tắt')
+    ap.add_argument('--sfx-file', default=None, help='file tiếng riêng cho flicker (vd Display Digits 3.wav): cắt --sfx-cut giây đầu rồi tăng tốc cho vừa đúng đoạn nháy, đặt ở cả lúc hiện ra và lúc biến mất')
+    ap.add_argument('--sfx-cut', type=float, default=1.0, help='số giây đầu của --sfx-file được dùng (mặc định 1.0)')
+    ap.add_argument('--sfx-vol', type=float, default=0.35)
     ap.add_argument('--blink', choices=['nhanh', 'gap'], default='nhanh', help='nhịp nháy: nhanh ~0.7s, gap 0.5s (1 khung mỗi lần)')
     ap.add_argument('--crf', default='18')
     a = ap.parse_args()
@@ -157,7 +160,18 @@ def main():
           f'[1:a]adelay={int(a_in * 1000)}:all=1,apad=pad_dur={a_out}[a0]')
     inputs = ['-i', tmp + '_in.mp4', '-i', a.src, '-i', tmp + '_out.mp4']
     amap = '[a0]'
-    if a.sfx or a.sfx_out:
+    if a.sfx_file:   # tiếng nháy vừa khít đoạn nháy: n khung, bắt đầu sau 'hold' (mở) / sau 'settle' (kết)
+        fl = n / fps; tempo = a.sfx_cut / fl
+        chain = []
+        while tempo > 2.0: chain.append('atempo=2.0'); tempo /= 2.0
+        chain.append(f'atempo={tempo:.4f}')
+        t1 = hold / fps; t2 = (hold / fps + dur - n / fps) if fast else (d_in + dur + settle / fps)
+        inputs += ['-i', a.sfx_file]
+        fc += (f';[3:a]atrim=0:{a.sfx_cut},asetpts=PTS-STARTPTS,{",".join(chain)},afade=t=in:d=0.02,afade=t=out:st={fl - 0.06:.3f}:d=0.06,'
+               f'volume={a.sfx_vol},asplit=2[f1][f2];[f1]adelay={int(t1 * 1000)}:all=1[s0];[f2]adelay={int(t2 * 1000)}:all=1[s1];'
+               f'[a0][s0][s1]amix=inputs=3:duration=first:normalize=0[am]')
+        amap = '[am]'
+    elif a.sfx or a.sfx_out:
         t1 = hold / fps; t2 = (hold / fps + dur - n / fps) if fast else (d_in + dur + settle / fps)
         cues = ([('glitch-01', t1)] if a.sfx else []) + ([('glitch-02', t2)] if a.sfx_out else [])
         labels = ''

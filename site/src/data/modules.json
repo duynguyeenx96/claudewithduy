@@ -1331,10 +1331,10 @@
     {
       "id": "chuan-hoa-giong",
       "name": "Chuẩn hoá giọng",
-      "desc": "Clip nói bé quá thì kéo vào, ra đúng -16 LUFS, không vỡ tiếng.",
+      "desc": "Clip nói bé quá thì kéo vào, ra đúng -16 LUFS, không vỡ tiếng. Giọng thu mic cài áo nghe mỏng thì chọn làm ấm.",
       "chips": [
         "-16 LUFS",
-        "Đo 2 lượt",
+        "Làm ấm giọng",
         "Giữ nguyên hình"
       ],
       "video": {

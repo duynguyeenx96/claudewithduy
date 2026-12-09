@@ -53,6 +53,11 @@
     <option value="-16">-16 LUFS (giọng nói, sẽ dựng tiếp)</option>
     <option value="-14">-14 LUFS (đăng thẳng)</option>
   </select>
+  <select id="warm" title="Làm ấm giọng: giọng thu bằng mic cài áo nghe mỏng, thiếu thân">
+    <option value="">Giọng: giữ nguyên</option>
+    <option value="nhe">Giọng: ấm nhẹ</option>
+    <option value="day">Giọng: ấm dày</option>
+  </select>
   <label title="Cắt ù dưới 80 Hz và giảm tiếng nền (quạt, phòng) trước khi nâng. Nên bật khi clip gốc rất bé."><input type="checkbox" id="clean"> Khử ồn nền</label>
   <button class="btn" id="reveal">Mở thư mục kết quả</button>
 </header>
@@ -78,7 +83,7 @@ function add(file) {
   card.className = "card";
   card.innerHTML = `<div class="top"><span class="name">${esc(file.name)}</span><span class="st">Đang chờ</span></div>`;
   list.prepend(card);
-  const target = $("#target").value, clean = $("#clean").checked ? 1 : 0;
+  const target = $("#target").value, clean = $("#clean").checked ? 1 : 0, warm = $("#warm").value;
   queue = queue.then(() => run(file, card, target, clean));
 }
 
@@ -86,7 +91,7 @@ async function run(file, card, target, clean) {
   const st = card.querySelector(".st");
   st.textContent = "Đang đo và chuẩn hoá…";
   try {
-    const r = await fetch(`/api/normalize?name=${encodeURIComponent(file.name)}&target=${target}&clean=${clean}`, { method: "POST", body: file });
+    const r = await fetch(`/api/normalize?name=${encodeURIComponent(file.name)}&target=${target}&clean=${clean}&warm=${warm}`, { method: "POST", body: file });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || r.status);
     const warn = j.clipped || j.notes.length;
