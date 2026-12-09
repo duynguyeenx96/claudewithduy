@@ -22,12 +22,13 @@ def clamp(x, a=0.0, b=1.0): return max(a, min(b, x))
 def eio(x): x = clamp(x); return x * x * (3 - 2 * x)
 
 
-def grade(f, sat):
+def grade(f, sat, gsat=0.05, hue=18, width=24):
+    # 2026-12-09: bản cũ (bão hoà chung +10, cam -12 canh 30°, tương phản 1.03) làm da ngả vàng so với bản gốc,
+    # vì da thật nằm ở sắc ~16-20° nên chỉ được giảm ~4%. Giờ canh đúng sắc da, bão hoà chung +5, không tăng tương phản.
     hls = cv2.cvtColor(f, cv2.COLOR_BGR2HLS).astype(np.float32)
-    w = np.clip(1 - np.abs(hls[..., 0] * 2 - 30) / 22, 0, 1)   # dải cam ~8-52°, mạnh nhất 30°
-    hls[..., 2] *= 1 + sat * w
-    o = cv2.cvtColor(hls.clip(0, 255).astype(np.uint8), cv2.COLOR_HLS2BGR).astype(np.float32)
-    return ((o - 128) * 1.03 + 128).clip(0, 255).astype(np.uint8)
+    w = np.clip(1 - np.abs(hls[..., 0] * 2 - hue) / width, 0, 1)
+    hls[..., 2] *= (1 + gsat) * (1 + sat * w)
+    return cv2.cvtColor(hls.clip(0, 255).astype(np.uint8), cv2.COLOR_HLS2BGR)
 
 
 def main():
@@ -36,7 +37,7 @@ def main():
     ap.add_argument('--flash', type=float, required=True)
     ap.add_argument('--release', required=True, help='a,b: bắt đầu nhả zoom, nhả xong')
     ap.add_argument('--zoom', type=float, default=1.18)
-    ap.add_argument('--sat', type=float, default=-0.12)
+    ap.add_argument('--sat', type=float, default=-0.15)
     ap.add_argument('--speed', type=float, default=1.0)
     a = ap.parse_args()
     rb, rc = map(float, a.release.split(','))
@@ -45,12 +46,14 @@ def main():
     W, H = j['width'], j['height']; n, d = map(int, j['r_frame_rate'].split('/')); fps = n / d
     det = cv2.FaceDetectorYN.create(YUNET, '', (W // 2, H // 2), 0.6)
     rd = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', a.src, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
-    vf = f'setpts=PTS/{a.speed}' if a.speed != 1 else 'null'
+    # ghi BT.709 có gắn thẻ: để trống thẻ thì trình duyệt (HyperFrames) đọc khác lớp person.webm (bt709) -> lệch màu
+    vf = (f'setpts=PTS/{a.speed},' if a.speed != 1 else '') + 'scale=out_color_matrix=bt709:out_range=tv'
     af = f'atempo={a.speed}' if a.speed != 1 else 'anull'
     wr = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(fps), '-i', '-',
                            '-i', a.src, '-map', '0:v', '-map', '1:a?', '-vf', vf, '-af', af, '-r', str(round(fps)),
-                           '-c:v', 'libx264', '-crf', '14', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k',
-                           '-ar', '48000', '-shortest', a.out], stdin=subprocess.PIPE)
+                           '-c:v', 'libx264', '-crf', '14', '-preset', 'medium', '-pix_fmt', 'yuv420p',
+                           '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+                           '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', a.out], stdin=subprocess.PIPE)
     size = W * H * 3; i = 0; c = None
     while True:
         b = rd.stdout.read(size)
