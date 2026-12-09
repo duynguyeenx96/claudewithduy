@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Hook mở video + màu da, chạy trên video NỀN (trước khi chồng hiệu ứng/chữ):
-  - màu: giảm độ bão hoà (HSL) dải cam 12% cho da sáng trắng hơn, không làm ấm (cả video)
+  - màu (công thức chốt 2026-12-09, dùng cho mọi video): bão hoà chung +5%, giảm bão hoà dải sắc da (canh 18°) 15%,
+    không tăng tương phản, không làm ấm (cả video)
   - flash chụp ảnh ở --flash giây (trắng loá tắt dần 0.3s)
   - ngay sau đó zoom nhẹ ~1.18x bám theo mặt ("locked on" không có khung), nhả mềm ở --release a,b
 
-  PY tools/hook_open.py in.mp4 out.mp4 --flash 1.04 --release 1.55,1.85 [--zoom 1.18] [--sat -0.12] [--speed 1.1]
+  PY tools/hook_open.py in.mp4 out.mp4 --flash 1.04 --release 1.55,1.85 [--zoom 1.18] [--sat -0.15] [--speed 1.1]
 
 Tiếng giữ nguyên. Tiếng flash máy ảnh thêm ở khâu trộn (tools/mix_sfx.py, cue [file, giây, âm lượng, 0.12, 0.62, 1.2]:
 cắt lấy đoạn nghe rõ, tăng tốc 1.2x, đặt sao cho tiếng to nhất trùng khung loá). --speed: tăng tốc cả hình + tiếng (giữ cao độ) sau khi xử lý,
