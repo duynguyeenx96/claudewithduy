@@ -2,11 +2,12 @@
 """Bản khoe Gốc / Đã dựng 9:16: nền tối có vệt sáng, Gốc nhỏ bên trái, Đã dựng lớn bên phải, chân trang.
 
   PY tools/so_sanh.py goc.mp4 da-dung.mp4 out.mp4 [--pad-in 2.37 --pad-out 2.37] [--accent FFC928]
-     [--goc GỐC --dung "ĐÃ DỰNG"] [--wide out169.mp4]
+     [--goc GỐC --dung "ĐÃ DỰNG"] [--wide out169.mp4] [--square out1x1.mp4]
 
 --pad-in/--pad-out: bản Đã dựng có đoạn flicker mở/kết (tools/flicker_loop.py) thì bản Gốc
 giữ khung đầu/cuối đúng chừng đó giây cho khớp thời gian. Tiếng lấy từ bản Đã dựng.
 --wide: xuất thêm bản 16:9 (hai khung đặt cạnh nhau) cho trang site.
+--square: xuất thêm bản 1:1 cho Facebook: nguyên bố cục 9:16 (theo reel mẫu RAW/FINAL) thu lại đặt giữa khung vuông.
 """
 import argparse, os, subprocess, tempfile
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -57,10 +58,10 @@ def _cards_labels(bg, W, H, cards, labels, accent, footer):
     for (s, x, y, size, col, glow) in labels:
         glow_text(bg, (x, y), s, size, col, glow)
     if footer:
-        t1, t2, fy = footer
-        glow_text(bg, (W / 2, fy), t1, int(W * 0.04), accent + (255,), accent)
-        f = ImageFont.truetype(os.path.join(FONTS, 'Inter.ttf'), int(W * 0.022))
-        ImageDraw.Draw(bg).text((W / 2, fy + W * 0.045), t2, font=f, fill=(230, 230, 230, 255), anchor='ms')
+        t1, t2, fy = footer[:3]; k = footer[3] if len(footer) > 3 else 1.0
+        glow_text(bg, (W / 2, fy), t1, int(1080 * 0.04 * k), accent + (255,), accent)
+        f = ImageFont.truetype(os.path.join(FONTS, 'Inter.ttf'), int(1080 * 0.022 * k))
+        ImageDraw.Draw(bg).text((W / 2, fy + 1080 * 0.045 * k), t2, font=f, fill=(230, 230, 230, 255), anchor='ms')
     return bg
 
 
@@ -91,7 +92,7 @@ def main():
     ap.add_argument('--pad-in', type=float, default=0); ap.add_argument('--pad-out', type=float, default=0)
     ap.add_argument('--accent', default='FFC928'); ap.add_argument('--goc-label', default='GỐC'); ap.add_argument('--dung-label', default='ĐÃ DỰNG')
     ap.add_argument('--footer', default='Claude with Duy|claudewithduy.io.vn')
-    ap.add_argument('--wide'); ap.add_argument('--crf', default='18'); ap.add_argument('--bg', choices=['dark', 'grid'], default='dark')
+    ap.add_argument('--wide'); ap.add_argument('--square'); ap.add_argument('--crf', default='18'); ap.add_argument('--bg', choices=['dark', 'grid'], default='dark')
     a = ap.parse_args()
     acc = hexrgb(a.accent); t1, t2 = a.footer.split('|')
     W, H = 1080, 1920
@@ -99,6 +100,15 @@ def main():
     labels = [(a.goc_label, g[0] + g[2] / 2, g[1] - 26, 50, (255, 255, 255, 255), None),
               (a.dung_label, d[0] + d[2] / 2, d[1] - 30, 72, acc + (255,), acc)]
     build(a.goc, a.dung, a.out, W, H, [g, d], labels, acc, (t1, t2, 1560), a.pad_in, a.pad_out, a.crf, a.bg)
+    if a.square:
+        # khối nội dung 9:16 chạy từ đỉnh chữ ĐÃ DỰNG (~455) tới hết chân trang (~1615), tâm y 1035
+        k, cy = 0.86, 1035
+        T = lambda x, y: (round(540 + (x - 540) * k), round(540 + (y - cy) * k))
+        sq = lambda c: T(c[0], c[1]) + (round(c[2] * k), round(c[3] * k))
+        gs, ds = sq(g), sq(d)
+        labels = [(a.goc_label, gs[0] + gs[2] / 2, gs[1] - round(26 * k), round(50 * k), (255, 255, 255, 255), None),
+                  (a.dung_label, ds[0] + ds[2] / 2, ds[1] - round(30 * k), round(72 * k), acc + (255,), acc)]
+        build(a.goc, a.dung, a.square, 1080, 1080, [gs, ds], labels, acc, (t1, t2, T(0, 1560)[1], k), a.pad_in, a.pad_out, a.crf, a.bg)
     if a.wide:
         W, H = 1920, 1080
         g = (420, 236, 405, 720); d = (900, 130, 500, 889)
