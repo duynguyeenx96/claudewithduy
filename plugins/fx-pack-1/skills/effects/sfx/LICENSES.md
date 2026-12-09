@@ -10,7 +10,6 @@ Tất cả là **CC0 1.0** (https://creativecommons.org/publicdomain/zero/1.0/):
 | File | Vai | Nguồn | Tác giả |
 |---|---|---|---|
 | whoosh-01.m4a | whoosh | [fs830856.ogg](https://freesound.org/people/MeanRaccoon/sounds/830856/) | MeanRaccoon via Freesound (CC0; credit given voluntarily) |
-| whoosh-02.m4a | whoosh | [fs810485.ogg](https://freesound.org/people/CVLTIV8R/sounds/810485/) | CVLTIV8R via Freesound (CC0; credit given voluntarily) |
 | whoosh-03.m4a | whoosh | [fs393811.ogg](https://freesound.org/people/deleted_user_6479820/sounds/393811/) | deleted_user_6479820 via Freesound (CC0; credit given voluntarily) |
 | whoosh-04.m4a | whoosh | [fs-127197-fast-simple-chop-5-aif.ogg](https://freesound.org/people/dave.des/sounds/127197/) | dave.des via Freesound (CC0; credit optional) |
 | whoosh-05.m4a | whoosh | [fs-702773-swipe-wav.ogg](https://freesound.org/people/LilMati/sounds/702773/) | LilMati via Freesound (CC0; credit optional) |
