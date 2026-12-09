@@ -31,3 +31,6 @@ quay-site/
 
 # sheet theo dõi công việc (riêng, không đưa lên GitHub)
 tools/tracker_sheet.py
+
+# kịch bản quay: chỉ để trên Drive (sheet công việc) hoặc claudewithduy-pro/refs, không đưa lên repo công khai
+QUAY-*.md
