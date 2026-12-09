@@ -17,6 +17,13 @@
       "bank": "TPBank",
       "account": "06516324401",
       "name": "NGUYEN NGOC DUY"
+    },
+    "owner": {
+      "name": "Nguyễn Ngọc Duy",
+      "mst": "",
+      "address": "",
+      "phone": "",
+      "email": "duynguyen960416@gmail.com"
     }
   },
   "flow": [

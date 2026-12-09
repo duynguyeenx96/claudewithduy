@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { u, site } from '../../lib';
+import { policies } from '../../data/policies';
+const o = (site as any).owner;
+---
+<Base title="Chính sách: Claude with Duy" description="Bảo mật, thanh toán, giá, giao hàng và hoàn tiền, khiếu nại, hỗ trợ.">
+  <article class="wrap policy">
+    <h1 class="h1">Chính sách</h1>
+    <ul class="plist">
+      {policies.map(p => <li><a href={u(`chinh-sach/${p.slug}/`)}><b>{p.title}</b><span>{p.desc}</span></a></li>)}
+    </ul>
+    <h2 class="sub2">Thông tin chủ sở hữu website</h2>
+    <dl class="owner">
+      <div><dt>Chủ sở hữu</dt><dd>{o.name}</dd></div>
+      {o.mst && <div><dt>Mã số thuế cá nhân</dt><dd>{o.mst}</dd></div>}
+      {o.address && <div><dt>Địa chỉ</dt><dd>{o.address}</dd></div>}
+      {o.phone && <div><dt>Điện thoại</dt><dd>{o.phone}</dd></div>}
+      {o.email && <div><dt>Email</dt><dd><a href={`mailto:${o.email}`}>{o.email}</a></dd></div>}
+    </dl>
+  </article>
+</Base>

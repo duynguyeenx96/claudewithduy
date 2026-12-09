@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
-import { u } from '../lib';
+import { u, site } from '../lib';
+import { policies } from '../data/policies';
+const owner = (site as any).owner as Record<string, string>;
 import SocialFab from '../components/SocialFab.astro';
 import DonateQR from '../components/DonateQR.astro';
 interface Props { title: string; description: string; current?: 'module' | 'template' | 'fx' | 'install'; image?: string; noindex?: boolean; bare?: boolean }
@@ -61,7 +63,21 @@ const ogImage = image && Astro.site ? new URL(u(image), Astro.site).href : undef
   <main><slot /></main>
   {!bare && <SocialFab />}
   {!bare && <DonateQR />}
-  <footer class="foot"><div class="wrap"><span>Claude with Duy</span><slot name="foot" /></div></footer>
+  <footer class="foot"><div class="wrap fgrid">
+    <div class="fbrand">
+      <b>Claude with Duy</b>
+      <span>Chủ sở hữu: {owner.name}</span>
+      {owner.mst && <span>MST cá nhân: {owner.mst}</span>}
+      {owner.address && <span>Địa chỉ: {owner.address}</span>}
+      {owner.phone && <span>Điện thoại: {owner.phone}</span>}
+      {owner.email && <span>Email: <a href={`mailto:${owner.email}`}>{owner.email}</a></span>}
+      <slot name="foot" />
+    </div>
+    <nav class="fl" aria-label="Chính sách">
+      <b>Chính sách</b>
+      <ul>{policies.map(p => <li><a href={u(`chinh-sach/${p.slug}/`)}>{p.title}</a></li>)}</ul>
+    </nav>
+  </div></footer>
   <script>
     // Hiện dần khi cuộn tới
     const els = document.querySelectorAll('[data-r]');

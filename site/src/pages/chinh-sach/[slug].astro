@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import { u } from '../../lib';
+import { policies, updated, type Policy } from '../../data/policies';
+export function getStaticPaths() {
+  return policies.map(p => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Policy };
+---
+<Base title={`${p.title}: Claude with Duy`} description={p.desc}>
+  <article class="wrap policy">
+    <a class="back" href={u('chinh-sach/')}>← Chính sách</a>
+    <h1 class="h1">{p.title}</h1>
+    <p class="label">Cập nhật {updated}</p>
+    <div class="prose" set:html={p.body} />
+  </article>
+</Base>

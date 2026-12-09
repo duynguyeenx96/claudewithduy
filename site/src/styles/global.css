@@ -74,3 +74,25 @@ section.pad{padding-top:96px;padding-bottom:96px}
 
 footer.foot{border-top:1px solid var(--line2);background:var(--bg2)}
 footer.foot .wrap{padding-top:20px;padding-bottom:20px;font-family:var(--mono);font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* Trang chính sách */
+.policy{max-width:760px;padding-top:72px;padding-bottom:120px}
+.policy .h1{font-size:clamp(34px,5vw,56px);margin-bottom:12px}
+.policy .back{display:inline-block;margin-bottom:24px;font-family:var(--mono);font-size:13px;color:var(--mute)}
+.prose{margin-top:32px;font-size:17px;line-height:1.7;color:var(--ink2)}
+.prose h2{font-family:var(--serif);font-size:24px;color:var(--ink);margin:40px 0 12px}
+.prose a,.owner a{text-decoration:underline;text-underline-offset:3px}
+.prose li{margin:6px 0}
+.plist{list-style:none;padding:0;margin:32px 0 0;border-top:1px solid var(--line)}
+.plist a{display:flex;flex-direction:column;gap:4px;padding:18px 0;border-bottom:1px solid var(--line)}
+.plist span{color:var(--mute);font-size:15px}
+.sub2{font-family:var(--serif);font-size:24px;margin:56px 0 16px}
+.owner{margin:0;display:grid;gap:10px;font-size:16px}
+.owner div{display:grid;grid-template-columns:180px 1fr;gap:12px}
+.owner dt{color:var(--mute)}.owner dd{margin:0}
+footer.foot .fgrid{padding-top:40px;padding-bottom:40px;display:grid;grid-template-columns:1fr auto;gap:32px 64px;align-items:start;line-height:1.8}
+footer.foot .fbrand,footer.foot .fl{display:flex;flex-direction:column}
+footer.foot b{color:var(--ink);font-weight:500;margin-bottom:8px;letter-spacing:.04em;text-transform:uppercase}
+footer.foot .fl ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,auto);gap:2px 32px}
+footer.foot a{color:var(--ink2)}footer.foot a:hover{color:var(--accent)}
+@media (max-width:760px){footer.foot .fgrid{grid-template-columns:1fr}footer.foot .fl ul{grid-template-columns:1fr}}
