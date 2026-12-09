@@ -155,9 +155,18 @@ def write_on(im, p):
 
 
 def chest_y(c, h):
-    """Tam y cho khoi chu o nguc: duoi cam, khong xuong dai phu de/nut cua dien thoai."""
-    y = c.fy + c.fw * 1.55 + h / 2
+    """Tam y cho khoi chu o nguc: duoi cam, khong xuong dai phu de/nut cua dien thoai.
+    Quay can (mat rong > 28% khung): 1.55 mat la tut xuong mic/dai phu de, nen sat cam hon."""
+    y = c.fy + c.fw * (1.55 if c.fw < c.W * 0.28 else 1.1) + h / 2
     return clamp(y, c.H * 0.5, c.H * SAFE['bottom'] - h / 2)
+
+
+def chest_place(c, im, cx, cy, scale=1.0, rot=0.0, alpha=1.0):
+    """Chu o nguc: chi ne mat khi khoi chu cham len tren cam. Vung ne mat cua fx.comp cao toi 1.6 mat,
+    quay can thi no an ca nguc va cuc mic, chu bi khoet lo o giua."""
+    bb = im.getchannel("A").point(lambda v: 255 if v > 90 else 0).getbbox() or (0, 0, 0, im.height)
+    top = cy + (bb[1] - im.height / 2) * scale  # mep tren cua net chu, bo quang sang
+    place(c, im, cx, cy, scale, rot, alpha, guard=top < c.fy + c.fw * 0.6)  # cam that o khoang fy + 0.55 mat (hop mat YuNet)
 
 
 # ---------- hieu ung ----------
@@ -170,13 +179,20 @@ def fx_sticker_name(c, e):
     bw = cached(e, 'big', lambda: glow_word(big, S, 'cond', glow=(255, 236, 250), gblur=max(5, S // 11)))
     k = ease_back(clamp((c.lt - 0.12) / 0.35))
     y, sc, bh = word_spot(c, bw.height, e, tuck=0.32)
-    place(c, bw, c.W / 2, y, sc * (0.7 + 0.3 * k), 0, al * clamp(k * 2), behind=bh, guard=not bh)
+    if bh and y > c.fy: bh = False  # 'sau dau' ma rot xuong duoi mat = sau ao, khong doc duoc
+    if not bh: y = chest_y(c, bw.height * sc)  # quay can: tren dau het cho, dat len nguc tren mic
+    (place(c, bw, c.W / 2, y, sc * (0.7 + 0.3 * k), 0, al * clamp(k * 2), behind=True) if bh else
+     chest_place(c, bw, c.W / 2, y, sc * (0.7 + 0.3 * k), 0, al * clamp(k * 2)))
     if small:
         ss = fit_size(small, 'script', c.W * 0.6, S * 0.42)
         sw = cached(e, 'small', lambda: glow_word(small, ss, 'script', fill=NEON, glow=NEON, gblur=max(3, ss // 7)))
         p = ease_inout(clamp((c.lt - 0.3) / 0.55))
         if e.o.get('script') == 'below':
-            sy = chest_y(c, sw.height); place(c, write_on(sw, p), c.W / 2, sy, 1, 4, al, guard=True)
+            sy = chest_y(c, sw.height); chest_place(c, write_on(sw, p), c.W / 2, sy, 1, 4, al)
+        elif not bh:  # chu to dang o nguc: dong viet tay sat tren net chu to
+            bb = bw.getchannel('A').point(lambda v: 255 if v > 90 else 0).getbbox()
+            sy = y + (bb[1] - bw.height / 2) * sc - ss * 0.35
+            chest_place(c, write_on(sw, p), c.W / 2, sy, sc, 4, al)
         else:
             sy = y - bw.height * sc * 0.36
             place(c, write_on(sw, p), c.W / 2 - bw.width * sc * 0.08, sy, sc, 6, al, behind=False, guard=True)
@@ -189,7 +205,7 @@ def fx_script_line(c, e):
     ss = fit_size(s, 'script', c.W * 0.84, c.W * 0.13)
     im = cached(e, 'line', lambda: glow_word(s, ss, 'script', fill=NEON, glow=NEON, gblur=max(3, ss // 7)))
     p = ease_inout(clamp((c.lt - 0.08) / max(0.5, min(1.1, e.d * 0.45))))
-    place(c, write_on(im, p), c.W / 2, chest_y(c, im.height), 1, 5, al, guard=True)
+    chest_place(c, write_on(im, p), c.W / 2, chest_y(c, im.height), 1, 5, al)
 
 
 def _type_layout(c, lines, kind, size):
@@ -232,7 +248,7 @@ def fx_type_caption(c, e):
             im = cached(e, ('t', li, k), lambda line=line, k=k: glow_word(line[:k], size, 'cond', gblur=max(3, size // 10)))
             full_w = cached(e, ('w', li), lambda line=line: font('cond', size).getlength(line))
             x = c.W / 2 - full_w / 2 + im.width / 2 - (im.width - font('cond', size).getlength(line[:k])) / 2
-            place(c, im, x, y0 + li * lh, 1, 0, al, guard=True)
+            chest_place(c, im, x, y0 + li * lh, 1, 0, al)
         pos += len(line) + 1
 
 
@@ -249,7 +265,7 @@ def fx_star_list(c, e):
         if k <= 0: continue
         im = cached(e, ('s', j, k), lambda line=line, k=k: glow_word(line[:k], size, 'cond', gblur=max(3, size // 10)))
         tw = font('cond', size).getlength(line[:k]); pad = (im.width - tw) / 2
-        place(c, im, x0 + tw / 2 + 0 * pad, y0 + j * lh, 1, 0, al, guard=True)
+        chest_place(c, im, x0 + tw / 2 + 0 * pad, y0 + j * lh, 1, 0, al)
 
 
 @effect('echo-wall', 'the wall behind you turns into one word repeated row after row, rows sliding opposite ways, with a punch-in')

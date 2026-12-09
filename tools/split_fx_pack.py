@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tách các gói FX thành gói nhỏ ~10 hiệu ứng (gói đủ vẫn giữ):
-  fx-pack-1 (71, claude-video-effects + hiệu ứng thêm) -> fx-pack-1-01..07 theo chủ đề
+  fx-pack-1 (65, claude-video-effects + hiệu ứng thêm) -> fx-pack-1-01..06 + 08 theo chủ đề
+  (gói 07 "Raw → Final" đã chuyển sang repo riêng claudewithduy-pro ngày 2026-12-09: không thêm lại ở đây, giữ trống số 07)
   fx-pack-2 (13, registry HyperFrames) -> fx-pack-2-01 (10 đầu), fx-pack-2-02 (3 còn lại)
 
 Nguồn duy nhất vẫn là plugins/fx-pack-1/skills/effects: sửa engine ở đó rồi chạy lại file này.
@@ -27,8 +28,6 @@ PACKS = [
      ['liquid-glass-graph', 'split-graph', 'split-graph-v1', 'timeline', 'wave-trim', 'select-resize', 'editor', 'countdown-flip', 'broll-split']),
     ('06', 'Nhãn & điểm nhấn', 'Băng dính, vẽ nguệch ngoạc, mũi tên dừng hình, con dấu, glitch, mưa phím, tiêu đề, hiện từ chấm',
      ['tape-label', 'scribble', 'pause-point', 'reject-stamp', 'uninstall', 'reel-frame', 'shortcut-rain', 'headline-box', 'split-headline', 'dot-reveal']),
-    ('07', 'Raw → Final', 'Kiểu reel "Raw vs Final": thẻ vàng đầu trồi ra, chữ vàng giữa đường kẻ, viên chữ vàng, khung neon dấu hỏi, tiêu đề serif xếp tầng, chuyển cảnh ánh tím',
-     ['brand-card', 'guide-word', 'highlight-pill', 'question-frame', 'serif-stack', 'light-leak']),
     ('08', 'Reel tự giới thiệu', 'Giấy màu cắt dán + tên phát sáng sau đầu, chữ viết tay neon, phụ đề gõ theo lời, danh sách dấu sao, tường chữ lặp sau lưng',
      ['sticker-name', 'script-line', 'type-caption', 'star-list', 'echo-wall']),
 ]
@@ -42,7 +41,7 @@ BONUS = ['lean-in', 'slow-push', 'screenshot']  # screenshot chỉ dùng khi ng�
 EXTRA_ROWS = {
     'cinema': ('Documentary cover: B&W you, a glowing circle behind, a big headline bouncing in letter by letter over a drifting watermark, film grain',
                '`text` (lines with `\\|`), `palette` (`red`, `lemon`), `bg` (`beige`, `room`), `kicker`, `watermark`'),
-    'cinema-v1': ('Older look of cinema: B&W you, a glowing circle, a big headline punching in, film grain', '`text`, `palette`'),
+    'cinema-v1': ('Older look of cinema: B&W you, a glowing circle, a big headline punching in, film grain', '`text`, `palette`, `top` (0-1, headline height; 0.03 for tight close-ups)'),
     'split-graph': ('A top card pops in with a 7-bar chart that springs up, numbers count, the No.1 bar glows with a crown; you move to the bottom half',
                     '`text` (title), `values` (7 numbers with `,`), `unit`, `palette` (`neon`, `lemon`)'),
     'split-graph-v1': ('Older look of split-graph: bars grow one by one with counting numbers', '`text`, `values`, `unit`'),
@@ -141,8 +140,7 @@ Cài thêm gói: `/plugin install fx-pack-1-0N@claudewithduy`, hoặc cả {tota
 VI = {'01': '"zoom vào mặt", "tắt đèn chỉ còn người", "chỉnh màu điện ảnh"', '02': '"chữ sau lưng", "chữ to sau đầu", "chữ neon", "bìa tạp chí", "nền trắng chữ xanh"',
       '03': '"ảnh xoay quanh đầu", "reels bay quanh", "tường ảnh"', '04': '"checklist trên video", "thẻ tin nhắn", "nút follow", "tier list"',
       '05': '"biểu đồ kính", "số liệu", "timeline dựng", "đồng hồ đếm ngược"', '06': '"băng dính chữ", "con dấu", "mũi tên", "vẽ nguệch ngoạc"',
-      '08': '"giấy màu cắt dán", "chữ viết tay neon", "phụ đề gõ chữ", "danh sách dấu sao", "chữ lặp sau lưng"',
-      '07': '"raw vs final", "thẻ vàng", "khung neon dấu hỏi", "chữ vàng trên ngực", "tiêu đề serif", "chuyển cảnh ánh sáng"'}
+      '08': '"giấy màu cắt dán", "chữ viết tay neon", "phụ đề gõ chữ", "danh sách dấu sao", "chữ lặp sau lưng"'}
 
 
 def main():
@@ -151,6 +149,8 @@ def main():
     assert len(allnames) == len(set(allnames)) == TOTAL, len(allnames)
     where = {n: f'fx-pack-1-{p[0]}' for p in PACKS for n in p[3]}
     lic = (SRC / 'LICENSE').read_text(encoding='utf-8')
+    missing = [n for n in allnames if n not in rows]
+    assert not missing, f'hiệu ứng không có trong SKILL.md của fx-pack-1 (đã gỡ hoặc đổi tên?): {missing}'
     for num, title, blurb, names in PACKS:
         dst = REPO / f'plugins/fx-pack-1-{num}'
         if dst.exists(): shutil.rmtree(dst)
