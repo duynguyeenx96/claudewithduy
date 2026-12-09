@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import { repoVideos, moduleRepos, u } from '../lib';
+const gh = 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12';
+---
+<Base title="Repo GitHub: Claude with Duy" description="Các repo mã nguồn mở mình dùng thử và làm video giới thiệu: srt-whiteboard-animation, vox-director, RobustVideoMatting, MODNet." current="repo" image="og.jpg">
+  <div class="wrap" style="padding-top:72px;padding-bottom:24px">
+    <div class="label" style="margin-bottom:16px">Repo GitHub</div>
+    <h1 class="h1" style="font-size:clamp(36px,5vw,60px);margin:0 0 20px">Repo mình dùng</h1>
+    <p class="lead" style="margin:0;max-width:720px">Các dự án mã nguồn mở trên GitHub mình thử và làm video giới thiệu. Mỗi repo một thẻ, bấm vào là tới thẳng trang gốc.</p>
+  </div>
+
+  <div class="wrap sec">
+    <div class="bar"><h2>Repo có video</h2><span class="label">{repoVideos.length} video</span></div>
+    <div class="grid">
+      {repoVideos.map(r => (
+        <article id={r.id}>
+          <div class="vframe dark thumb" data-demo={r.video ? '' : undefined}>
+            {r.video
+              ? <video src={u(r.video)} muted loop playsinline preload="metadata"></video>
+              : <img src={u(r.img)} alt="" loading="lazy" />}
+          </div>
+          <div class="label" style="font-size:11px">{r.tags.join(' · ')}</div>
+          <h3>{r.title}</h3>
+          <p class="desc">{r.desc}</p>
+          <ul class="links">
+            {r.repos.map(x => (
+              <li>
+                <a href={x.url} target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d={gh} /></svg>
+                  <span class="nm"><b>{x.by}/{x.name}</b><span class="meta">★ {x.stars} · {x.license}</span></span>
+                  <span class="go">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  {moduleRepos.length > 0 && (
+    <div class="wrap sec" style="padding-bottom:112px">
+      <div class="bar"><h2>Các module dựa trên</h2><span class="label">{moduleRepos.length} repo</span></div>
+      <ul class="plain">
+        {moduleRepos.map(c => (
+          <li>
+            <div class="info">
+              <strong>{c.name}</strong>
+              <span class="meta">{c.by} · {c.license}</span>
+              <span class="use">{c.use} · dùng trong {c.mods.slice(0, 3).join(', ')}{c.mods.length > 3 && ` và ${c.mods.length - 3} module khác`}</span>
+            </div>
+            <a class="btn sm" href={c.url} target="_blank" rel="noopener">Xem repo GitHub ↗</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  <style>
+    .sec{padding-top:32px}
+    .bar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--ink);padding:16px 0 24px;flex-wrap:wrap}
+    .bar h2{font-family:var(--serif);font-weight:600;font-size:26px;margin:0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:40px 28px}
+    article{display:flex;flex-direction:column;gap:12px;scroll-margin-top:90px}
+    .thumb{aspect-ratio:16/9;border-radius:4px}
+    .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    article h3{font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.2;margin:-6px 0 0}
+    .desc{margin:-4px 0 0;font-size:14px;line-height:1.5;color:var(--ink2)}
+    .links{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
+    .links a{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--ink);border-radius:4px;color:var(--ink);text-decoration:none}
+    .links a:hover{background:var(--ink);color:var(--bg)}
+    .links a:hover .meta{color:inherit}
+    .nm{display:grid;gap:2px;min-width:0;flex:1}
+    .nm b{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+    .meta{font-family:var(--mono);font-size:11px;color:var(--mute)}
+    .go{flex:none}
+    .plain{list-style:none;margin:0;padding:0;max-width:860px}
+    .plain li{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+    .info{display:grid;gap:3px;min-width:0;flex:1 1 260px}
+    .info strong{font-size:16px}
+    .use{font-size:14px;color:var(--ink2);line-height:1.45}
+    .btn{flex:none}
+  </style>
+</Base>

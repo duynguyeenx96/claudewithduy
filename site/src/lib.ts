@@ -17,6 +17,19 @@ export const templates = data.templates;
 export const fxPro = (data as any).fxPro as { id: string; name: string; count: string; desc: string; video?: string }[];
 export const fxFree = (data.modules as Mod[]).filter(m => (m as any).group === 'fx');
 export const requirements = data.requirements;
+export type RepoLink = { name: string; url: string; by: string; license: string; stars: string };
+export const repoVideos = (data as any).repos as { id: string; title: string; desc: string; img: string; tags: string[]; video?: string; repos: RepoLink[] }[];
+/** Repo GitHub các module đang dựa vào (gộp từ credits, bỏ trùng). */
+export const moduleRepos = (() => {
+  const m = new Map<string, Credit & { mods: string[] }>();
+  for (const mod of data.modules as Mod[]) for (const c of mod.credits ?? []) {
+    if (!c.url.includes('github.com')) continue;
+    const e = m.get(c.url) ?? { ...c, mods: [] };
+    if (!e.mods.includes(mod.name)) e.mods.push(mod.name);
+    m.set(c.url, e);
+  }
+  return [...m.values()];
+})();
 
 /** Đường dẫn nội bộ có tính base (GitHub Pages dạng /claudewithduy/). */
 export function u(path: string) {

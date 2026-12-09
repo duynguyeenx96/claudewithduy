@@ -1867,5 +1867,71 @@
       "count": "9 hiệu ứng",
       "desc": "Chữ tự nhiên kiểu editor (từ sáng dần theo lời nói), icon nét, sóng biểu đồ, nút sáng, đồng xu số, thu vào điện thoại."
     }
+  ],
+  "repos": [
+    {
+      "id": "srt-whiteboard-animation",
+      "title": "Phụ đề thành video vẽ tay",
+      "desc": "Đưa file phụ đề SRT, skill đọc lời thoại, tự chia cảnh rồi vẽ nét trước, tô màu sau trên nền giấy kem, xuất ra MP4. Hợp video giảng bài, kể chuyện.",
+      "img": "repos/srt-whiteboard-animation.jpg",
+      "tags": [
+        "Skill Claude Code",
+        "Video vẽ tay"
+      ],
+      "repos": [
+        {
+          "name": "srt-whiteboard-animation",
+          "url": "https://github.com/geeklee/srt-whiteboard-animation",
+          "by": "geeklee",
+          "license": "MIT",
+          "stars": "6k"
+        }
+      ]
+    },
+    {
+      "id": "vox-director",
+      "title": "Chủ đề thành video cắt dán giấy kiểu Vox",
+      "desc": "Đưa một chủ đề, skill viết kịch bản, cho chọn phong cách, rồi làm ảnh cắt dán, cho chuyển động, thêm giọng đọc, nhạc và phụ đề. Cần key Atlas Cloud.",
+      "img": "repos/vox-director.jpg",
+      "tags": [
+        "Skill Claude Code",
+        "Cắt dán giấy"
+      ],
+      "repos": [
+        {
+          "name": "vox-director",
+          "url": "https://github.com/Alisa0808/vox-director",
+          "by": "Alisa0808",
+          "license": "MIT",
+          "stars": "3,5k"
+        }
+      ]
+    },
+    {
+      "id": "tach-nen",
+      "title": "Tách người khỏi nền, không cần phông xanh",
+      "desc": "So sánh hai repo trên cùng clip của mình: RVM nhớ khung trước nên viền tóc liền mạch, MODNet tách từng ảnh và hay dính tựa ghế. FX Pack dùng RVM.",
+      "img": "repos/tach-nen.jpg",
+      "tags": [
+        "So sánh 2 repo",
+        "Tách nền"
+      ],
+      "repos": [
+        {
+          "name": "RobustVideoMatting",
+          "url": "https://github.com/PeterL1n/RobustVideoMatting",
+          "by": "PeterL1n",
+          "license": "GPL-3.0",
+          "stars": "9,7k"
+        },
+        {
+          "name": "MODNet",
+          "url": "https://github.com/ZHKKKe/MODNet",
+          "by": "ZHKKKe",
+          "license": "Apache-2.0",
+          "stars": "4,4k"
+        }
+      ]
+    }
   ]
 }

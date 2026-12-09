@@ -5,7 +5,7 @@ import { policies } from '../data/policies';
 const owner = (site as any).owner as Record<string, string>;
 import SocialFab from '../components/SocialFab.astro';
 import DonateQR from '../components/DonateQR.astro';
-interface Props { title: string; description: string; current?: 'module' | 'template' | 'fx' | 'install'; image?: string; noindex?: boolean; bare?: boolean }
+interface Props { title: string; description: string; current?: 'module' | 'template' | 'fx' | 'repo' | 'install'; image?: string; noindex?: boolean; bare?: boolean }
 // bare: bỏ nút nổi và QR ủng hộ (trang mua: tránh đè nút Chép và quét nhầm QR ủng hộ thay vì QR đơn).
 const { title, description, current, image, noindex, bare } = Astro.props;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
@@ -53,6 +53,7 @@ const ogImage = image && Astro.site ? new URL(u(image), Astro.site).href : undef
         <a href={u('#module')} aria-current={current === 'module' ? 'page' : undefined}>Module</a>
         <a href={u('fx/')} aria-current={current === 'fx' ? 'page' : undefined}>FX Pack</a>
         <a href={u('template/')} aria-current={current === 'template' ? 'page' : undefined}>Style</a>
+        <a href={u('repo/')} aria-current={current === 'repo' ? 'page' : undefined}>Repo GitHub</a>
         <a href={u('#cach-cai')} aria-current={current === 'install' ? 'page' : undefined}>Cách cài</a>
         <a href={u('#cau-hinh')}>Cấu hình</a>
         <a href={u('#faq')}>FAQ</a>
