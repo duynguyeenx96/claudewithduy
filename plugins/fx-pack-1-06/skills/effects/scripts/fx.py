@@ -129,8 +129,10 @@ def comp(c, layer, x, y, alpha=1.0, behind=False, guard=False):
     if behind: a = a * (1 - m)
     elif guard:
         yy, xx = np.ogrid[y0:y1, x0:x1]
-        e = ((xx - c.fx) / (c.fw * 0.95)) ** 2 + ((yy - c.fy) / (c.fw * 1.35)) ** 2
-        a = a * (1 - np.clip((1.2 - e) / 0.3, 0, 1)[..., None] * m)
+        # 2026-12-10: elip cũ (0.95 x 1.35 fw, mờ tới e=1.5) kéo xuống tận cổ áo, chữ dưới cằm bị lẹm vòng cung.
+        # Giờ ôm sát mặt: hết cằm (~fy + 0.65 fw) là thôi, mờ tới e=1.2 (~fy + 0.99 fw).
+        e = ((xx - c.fx) / (c.fw * 0.8)) ** 2 + ((yy - c.fy) / (c.fw * 0.9)) ** 2
+        a = a * (1 - np.clip((1.2 - e) / 0.2, 0, 1)[..., None] * m)
     dst = c.img[y0:y1, x0:x1]
     dst[:] = dst * (1 - a) + L[..., :3] * a
 
@@ -253,7 +255,7 @@ def word_spot(c, h, e=None, tuck=0.3):
     ht = head_top(c, e)
     if (ht - c.H * SAFE['hard_top']) / max(1.0, h * (1 - tuck)) >= 0.6:
         cy, sc = on_head(c, h, None, tuck, ht); return cy, sc, True
-    chin = c.fy + c.fw * 0.75; bottom = c.H * SAFE['hard_bottom']
+    chin = c.fy + c.fw * 1.0; bottom = c.H * SAFE['hard_bottom']  # dưới cổ áo, khỏi chạm vùng né mặt
     sc = clamp((bottom - chin) / (h * 1.05), 0.45, 1.0); hh = h * sc
     return min(chin + hh * 0.55, bottom - hh / 2), sc, False
 
@@ -489,8 +491,13 @@ def fx_todo(c, e):
             d.line([(pad + bx * 1.5, y + lh * 0.36), (pad + bx * 1.5 + tw, y + lh * 0.36)], fill=INK + (255,), width=3)
     left = c.fx > c.W / 2
     x = c.W * 0.05 + cw / 2 if left else c.W * 0.95 - cw / 2
-    pop = ease_back(c.lt / 0.3)
-    place(c, shadowed(im, 14, 8, 90), x, max(im.height / 2 + c.H * 0.06, c.fy - c.fw * 1.4), 0.8 + 0.2 * pop, 0, clamp(c.lt / 0.12) * clamp((e.d - c.lt) / 0.2), behind=True)
+    pop = ease_back(c.lt / 0.3); al = clamp(c.lt / 0.12) * clamp((e.d - c.lt) / 0.2)
+    side = (c.fx - c.fw * 0.7 - c.W * 0.05) if left else (c.W * 0.95 - c.fx - c.fw * 0.7)
+    if side < cw * 0.8:
+        # 2026-12-10: quay cận, mặt giữa khung -> cạnh đầu không đủ chỗ, thẻ nấp sau đầu bị che mất chữ. Đưa ra trước ngực.
+        y = min(c.fy + c.fw * 1.0 + im.height / 2, c.H * SAFE['hard_bottom'] - im.height / 2)
+        place(c, shadowed(im, 14, 8, 90), c.W / 2, y, 0.8 + 0.2 * pop, 0, al, guard=True); return
+    place(c, shadowed(im, 14, 8, 90), x, max(im.height / 2 + c.H * 0.06, c.fy - c.fw * 1.4), 0.8 + 0.2 * pop, 0, al, behind=True)
 
 
 def heart(size, color=(255, 48, 64)):

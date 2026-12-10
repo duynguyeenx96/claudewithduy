@@ -47,6 +47,9 @@ export function u(path: string) {
   return `${base}/${p}`;
 }
 
+/** Video demo riêng của một hiệu ứng (site/media/videos/fx/<tên>.mp4, 9:16), chưa có thì null. */
+export const fxVideo = (fx: string) => ((media as Record<string, string>)[`videos/fx/${fx}.mp4`] ? `videos/fx/${fx}.mp4` : null);
+
 export const repoUrl = `https://github.com/${site.github}`;
 export const marketplaceAdd = `/plugin marketplace add ${site.github}`;
 export const pluginInstall = (p: string) => `/plugin install ${p}@${site.marketplace}`;

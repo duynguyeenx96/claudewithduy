@@ -5,7 +5,8 @@ import BeforeAfter from '../../components/BeforeAfter.astro';
 import Feature from '../../components/Feature.astro';
 import Cmd from '../../components/Cmd.astro';
 import Credits from '../../components/Credits.astro';
-import { modules, templates, u, marketplaceAdd, pluginInstall, guideOf, type Mod } from '../../lib';
+import SoundBtn from '../../components/SoundBtn.astro';
+import { modules, templates, u, marketplaceAdd, pluginInstall, guideOf, fxVideo, type Mod } from '../../lib';
 
 export function getStaticPaths() {
   return modules.map(m => ({ params: { id: m.id }, props: { m } }));
@@ -15,6 +16,8 @@ const i = modules.indexOf(m);
 const prev = modules[(i - 1 + modules.length) % modules.length];
 const next = modules[(i + 1) % modules.length];
 const ready = m.status === 'ready';
+const fxWith = (m.effects ?? []).filter(e => fxVideo(e.fx));
+const fxNo = (m.effects ?? []).filter(e => !fxVideo(e.fx));
 const appLd = {
   '@type': 'SoftwareApplication', name: m.name, description: m.desc, applicationCategory: 'MultimediaApplication',
   operatingSystem: (m.skill as any)?.only === 'macos' ? 'macOS' : 'macOS, Windows, Linux',
@@ -47,13 +50,29 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
 
     {m.effects && m.effects.length > 0 && (
       <section class="steps-sec fx-sec" id="hieu-ung">
-        <div class="label">{m.effects.length} hiệu ứng</div>
+        <div class="label">{m.effects.length} hiệu ứng{fxWith.length > 0 && ` · ${fxWith.length} có video mẫu`}</div>
         <p class="fx-hint">Gõ tên hiệu ứng (chữ màu cam) khi nhờ Claude, hoặc mô tả bằng lời. Đánh dấu <span class="fx-new">thêm</span> là hiệu ứng lấy từ một gói khác, không có trong repo gốc claude-video-effects.</p>
-        <ol class="fx-list">
-          {m.effects.map((e, k) => (
-            <li><span>{String(k + 1).padStart(2, '0')}</span><div class="fx-body"><p class="fx-name"><code class="inl">{e.fx}</code>{e.extra && <span class="fx-new">thêm</span>}</p><p class="fx-desc">{e.desc}</p></div></li>
-          ))}
-        </ol>
+        {fxWith.length > 0 && (
+          <ol class="fx-grid">
+            {fxWith.map(e => (
+              <li>
+                <div class="vframe dark fx-v" data-demo>
+                  <video src={u(fxVideo(e.fx)!)} muted loop playsinline preload="metadata" data-audio=""></video>
+                  <SoundBtn />
+                </div>
+                <p class="fx-name"><code class="inl">{e.fx}</code>{e.extra && <span class="fx-new">thêm</span>}</p>
+                <p class="fx-desc">{e.desc}</p>
+              </li>
+            ))}
+          </ol>
+        )}
+        {fxNo.length > 0 && (
+          <ol class="fx-list">
+            {fxNo.map((e, k) => (
+              <li><span>{String(fxWith.length + k + 1).padStart(2, '0')}</span><div class="fx-body"><p class="fx-name"><code class="inl">{e.fx}</code>{e.extra && <span class="fx-new">thêm</span>}</p><p class="fx-desc">{e.desc}</p></div></li>
+            ))}
+          </ol>
+        )}
       </section>
     )}
 
@@ -137,6 +156,10 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
     .fx-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(460px,100%),1fr));column-gap:48px}
     .fx-list li{grid-template-columns:36px 1fr;padding:14px 0;font-size:15px}
     .fx-list li>.fx-body{display:block}
+    .fx-grid{list-style:none;margin:20px 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,46%),1fr));gap:28px 20px}
+    .steps-sec .fx-grid li{display:block;padding:0;border:0;font-size:15px}
+    .fx-v{aspect-ratio:9/16;width:100%;margin-bottom:10px}
+    .fx-v video{width:100%;height:100%;object-fit:cover}
     .fx-name{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .fx-desc{margin:4px 0 0;line-height:1.5;color:var(--ink)}
     .fx-new{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:0 5px;vertical-align:1px}
