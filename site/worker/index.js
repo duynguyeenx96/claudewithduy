@@ -180,12 +180,18 @@ async function drainQueue(env) {
   // mỗi đơn gửi 2 mail: biên nhận cho khách + báo chủ shop
   const room = Math.min(100, cap - reserve - (today?.bulk || 0) - 2 * (today?.orders_n || 0));
   if (room <= 0) return;
-  const { results } = await env.DB.prepare(`SELECT q.id, q.email, q.name, q.token, c.subject, c.html, c.plain
+  const { results } = await env.DB.prepare(`SELECT q.id, q.email, q.name, q.token, c.pack, c.subject, c.html, c.plain
       FROM mail_queue q JOIN campaigns c ON c.id = q.campaign
       WHERE q.status = 'pending' AND q.email NOT IN (SELECT email FROM unsubscribed)
       ORDER BY q.id LIMIT ?`).bind(room).all();
   if (!results.length) return;
-  const fill = (tpl, r, e) => tpl.replaceAll('{{name}}', e(r.name || 'bạn')).replaceAll('{{unsub}}', `${env.SITE_URL}/api/unsub?t=${r.token}`);
+  // {{download}}: thư update của gói zip trả phí, mỗi người một link tải mới theo đơn đã trả gần nhất của gói đó
+  for (const r of results) {
+    if (!r.html.includes('{{download}}')) continue;
+    const o = await env.DB.prepare("SELECT code FROM orders WHERE lower(trim(email)) = ? AND pack = ? AND status IN ('paid','delivered') ORDER BY created_at DESC LIMIT 1").bind(r.email, r.pack).first();
+    r.download = o ? await newLink(o.code, env) : `${env.SITE_URL}/`; // thư thử (@owner) không có đơn
+  }
+  const fill = (tpl, r, e) => tpl.replaceAll('{{name}}', e(r.name || 'bạn')).replaceAll('{{unsub}}', `${env.SITE_URL}/api/unsub?t=${r.token}`).replaceAll('{{download}}', r.download || '');
   // email '@owner' = thư gửi thử của notify_buyers.py --test, gửi tới NOTIFY_EMAIL (chủ shop)
   const mails = results.map(r => ({
     from: env.MAIL_FROM, to: [r.email === '@owner' ? env.NOTIFY_EMAIL : r.email], subject: r.subject,

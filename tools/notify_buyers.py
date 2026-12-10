@@ -16,7 +16,8 @@ Loại:
 Người đã bấm huỷ nhận (bảng unsubscribed) bị bỏ ở cả hai loại; mỗi email trùng chỉ nhận 1 thư.
 
 Nội dung --body: markdown đơn giản (đoạn văn, **đậm**, [chữ](link), dòng bắt đầu "- " là danh sách).
-Thư tự có "Chào <tên>," ở đầu, chữ ký Duy và link huỷ nhận ở cuối.
+Thư tự có "Chào <tên>," ở đầu, chữ ký Duy và link huỷ nhận ở cuối. Thư update tự thêm "Cách cập nhật":
+gói trong kho plugin = 2 lệnh claude plugin; gói zip trả phí = nút tải bản mới (link riêng từng người).
 """
 import argparse, html, json, re, subprocess, sys
 from pathlib import Path
@@ -24,6 +25,27 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent.parent / 'site'
 DB = 'claudewithduy-shop'
 OUT = Path(__file__).resolve().parent.parent / 'work' / 'email'
+ROOT = Path(__file__).resolve().parent.parent
+MKT = json.loads((ROOT / '.claude-plugin' / 'marketplace.json').read_text())
+MKT_NAME, MKT_PLUGINS = MKT['name'], {p['name'] for p in MKT['plugins']}
+BOX = 'background:#F1EDE4;border-radius:6px;padding:12px 14px;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;color:#1a1a1a;white-space:pre-wrap;word-break:break-all'
+
+
+def how_to_update(pack):
+    """Khối "cách cập nhật" chèn cuối thư update. Gói trong kho plugin: lệnh Claude Code (đã thử với `claude plugin --help`,
+    bản 2.1.341). Gói zip trả phí: nút tải bản mới, worker tạo link tải riêng cho từng người ({{download}})."""
+    if pack in MKT_PLUGINS:
+        cmds = f'claude plugin marketplace update {MKT_NAME}\nclaude plugin update {pack}@{MKT_NAME}'
+        h = (f'<p style="margin-top:20px"><b>Cách cập nhật</b>: mở Terminal, chạy 2 lệnh này rồi mở lại Claude Code.</p>'
+             f'<div style="{BOX}">{html.escape(cmds)}</div>'
+             f'<p style="font-size:14px;color:#555">Muốn lần sau tự cập nhật: trong Claude Code gõ <code>/plugin</code>, vào Marketplaces, chọn {MKT_NAME} và bật auto-update.</p>')
+        p = f'CÁCH CẬP NHẬT: mở Terminal, chạy 2 lệnh này rồi mở lại Claude Code:\n\n{cmds}\n\nMuốn lần sau tự cập nhật: trong Claude Code gõ /plugin, vào Marketplaces, chọn {MKT_NAME} và bật auto-update.'
+        return h, p
+    h = ('<p style="margin-top:20px"><b>Cách cập nhật</b>: tải bản mới bằng nút dưới, giải nén đè lên thư mục cũ.</p>'
+         '<p style="margin:16px 0"><a href="{{download}}" style="background:#c2410c;color:#fff;text-decoration:none;padding:12px 20px;border-radius:6px;display:inline-block">Tải bản mới</a></p>'
+         '<p style="font-size:14px;color:#555">Link riêng của bạn, dùng được 7 ngày, tối đa 5 lần tải.</p>')
+    p = 'CÁCH CẬP NHẬT: tải bản mới, giải nén đè lên thư mục cũ.\nLink tải riêng của bạn (7 ngày, 5 lần): {{download}}'
+    return h, p
 
 
 def d1(sql):
@@ -45,7 +67,7 @@ def inline(t):
     return re.sub(r'\[(.+?)\]\((https?://[^)\s]+)\)', r'<a href="\2" style="color:#A93B0D">\1</a>', t)
 
 
-def render(md):
+def render(md, extra=('', '')):
     """markdown đơn giản -> (html, plain). {{name}}/{{unsub}} để worker thay cho từng người."""
     blocks, out = re.split(r'\n\s*\n', md.strip()), []
     for b in blocks:
@@ -58,12 +80,13 @@ def render(md):
     h = f'''<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;margin:0 auto;color:#1a1a1a;line-height:1.55">
 <p>Chào {{{{name}}}},</p>
 {body}
+{extra[0]}
 <p>Duy<br><a href="https://claudewithduy.io.vn" style="color:#A93B0D">claudewithduy.io.vn</a></p>
 <p style="font-size:12px;color:#888;margin-top:28px;border-top:1px solid #eee;padding-top:12px">Bạn nhận thư này vì đã mua gói trên claudewithduy.io.vn. Không muốn nhận nữa? <a href="{{{{unsub}}}}" style="color:#888">Huỷ nhận email thông báo</a>.</p>
 </div>'''
     plain_body = re.sub(r'\*\*(.+?)\*\*', r'\1', md.strip())
     plain_body = re.sub(r'\[(.+?)\]\((https?://[^)\s]+)\)', r'\1 (\2)', plain_body)
-    p = f'Chào {{{{name}}}},\n\n{plain_body}\n\nDuy\nclaudewithduy.io.vn\n\n---\nHuỷ nhận email thông báo: {{{{unsub}}}}\n'
+    p = f'Chào {{{{name}}}},\n\n{plain_body}\n\n{extra[1] + chr(10) + chr(10) if extra[1] else ''}Duy\nclaudewithduy.io.vn\n\n---\nHuỷ nhận email thông báo: {{{{unsub}}}}\n'
     return h, p
 
 
@@ -105,11 +128,11 @@ def main():
         ap.error('cần --subject và --body')
     if a.kind == 'update' and not a.pack:
         ap.error('update cần --pack')
-    h, p = render(Path(a.body).read_text(encoding='utf-8'))
+    h, p = render(Path(a.body).read_text(encoding='utf-8'), how_to_update(a.pack) if a.kind == 'update' else ('', ''))
 
     OUT.mkdir(parents=True, exist_ok=True)
     prev = OUT / 'xem-truoc.html'
-    prev.write_text(h.replace('{{name}}', 'Tên khách').replace('{{unsub}}', '#'), encoding='utf-8')
+    prev.write_text(h.replace('{{name}}', 'Tên khách').replace('{{unsub}}', '#').replace('{{download}}', '#'), encoding='utf-8')
     rows = d1(who(a.kind, a.pack))
     print(f'Loại: {a.kind}{" · gói " + a.pack if a.pack else ""} · tiêu đề: {a.subject}')
     print(f'Người nhận: {len(rows)}')
