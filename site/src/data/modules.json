@@ -36,55 +36,6 @@
   ],
   "modules": [
     {
-      "id": "ref-catalog",
-      "name": "Nguồn tham khảo và catalog",
-      "desc": "Tải video tham khảo, đối chiếu với kho tài nguyên của bạn: cái nào có, gần giống, còn thiếu. Ra luôn kế hoạch làm lại.",
-      "chips": [
-        "Catalog tài nguyên",
-        "Đối chiếu",
-        "Kế hoạch remake"
-      ],
-      "video": {
-        "main": "videos/modules/ref-catalog.mp4",
-        "audio": true
-      },
-      "credits": [
-        {
-          "name": "yt-dlp",
-          "url": "https://github.com/yt-dlp/yt-dlp",
-          "by": "yt-dlp",
-          "license": "Unlicense",
-          "use": "tải video từ link"
-        },
-        {
-          "name": "whisper.cpp",
-          "url": "https://github.com/ggml-org/whisper.cpp",
-          "by": "ggml-org",
-          "license": "MIT",
-          "use": "chép lời trên máy"
-        },
-        {
-          "name": "FFmpeg",
-          "url": "https://github.com/FFmpeg/FFmpeg",
-          "by": "FFmpeg",
-          "license": "LGPL/GPL",
-          "use": "xử lý video, âm thanh"
-        }
-      ],
-      "status": "ready",
-      "skill": {
-        "req": [
-          "Claude Code",
-          "Python 3",
-          "FFmpeg",
-          "yt-dlp"
-        ],
-        "cmd": "/ref-catalog:ref-catalog add <link video>",
-        "plugin": "ref-catalog",
-        "note": "Cài xong gõ /ref-catalog:ref-catalog doctor để kiểm tra máy còn thiếu gì. Muốn nghe được lời thoại thì cài thêm whisper-cli."
-      }
-    },
-    {
       "id": "fx-pack-1",
       "name": "FX Pack 1",
       "desc": "Đủ 65 hiệu ứng miễn phí cho video người nói. Tự bám theo mặt, chữ và ảnh chui được ra sau đầu. Muốn gọn thì cài từng gói 10 hiệu ứng bên dưới.",
@@ -1468,48 +1419,6 @@
       }
     },
     {
-      "id": "xoa-logo-gemini",
-      "name": "Xoá logo Gemini",
-      "desc": "Xoá dấu sao Gemini/Veo trên ảnh và video, ngay trên máy. Kéo file vào Claude Code là xong, kể cả dấu sao nhỏ nhấp nháy của Veo.",
-      "chips": [
-        "Kéo file vào Claude Code",
-        "Ảnh và video",
-        "Chạy local"
-      ],
-      "video": {
-        "main": "videos/modules/xoa-logo-gemini.mp4",
-        "audio": true
-      },
-      "credits": [
-        {
-          "name": "gemini-watermark-remover",
-          "url": "https://github.com/GargantuaX/gemini-watermark-remover",
-          "by": "GargantuaX",
-          "license": "MIT",
-          "use": "phần xoá dấu sao (CLI gwr)"
-        },
-        {
-          "name": "FFmpeg",
-          "url": "https://github.com/FFmpeg/FFmpeg",
-          "by": "FFmpeg",
-          "license": "LGPL/GPL",
-          "use": "xử lý video, âm thanh"
-        }
-      ],
-      "status": "ready",
-      "skill": {
-        "req": [
-          "Claude Code",
-          "Node.js",
-          "FFmpeg",
-          "Python 3"
-        ],
-        "cmd": "/xoa-logo-gemini:xoa-logo <kéo ảnh hoặc video vào>",
-        "plugin": "xoa-logo-gemini",
-        "note": "Kéo file vào Claude Code là đường dẫn tự dán vào. Lần đầu plugin tự cài thư viện, và Chromium (khoảng 150 MB) để xử lý video."
-      }
-    },
-    {
       "id": "bat-dong-san",
       "name": "Bất động sản",
       "desc": "Bộ video BĐS dọc 9:16, mỗi tập khoảng 1 phút, chia theo đúng những gì người mua cần biết: giới thiệu dự án và chủ đầu tư, vị trí, hiện trạng, pháp lý, giá và vay, so sánh giá, môi trường sống, hạ tầng. Lập hồ sơ BĐS một lần, mọi con số trên video đều ghi nguồn.",
@@ -1671,19 +1580,68 @@
       ]
     },
     {
-      "id": "capcut-auto-edit",
-      "name": "CapCut Auto-Edit",
-      "desc": "Mở project CapCut, nghe lời thoại, thêm chữ theo lời nói và vài SFX. Chỉ dùng hiệu ứng miễn phí.",
+      "id": "xoa-logo-gemini",
+      "name": "Xoá logo Gemini",
+      "desc": "Xoá dấu sao Gemini/Veo trên ảnh và video, ngay trên máy. Kéo file vào Claude Code là xong, kể cả dấu sao nhỏ nhấp nháy của Veo.",
       "chips": [
-        "Project CapCut",
-        "Text và SFX",
-        "Hiệu ứng miễn phí"
+        "Kéo file vào Claude Code",
+        "Ảnh và video",
+        "Chạy local"
       ],
       "video": {
-        "before": "",
-        "after": ""
+        "main": "videos/modules/xoa-logo-gemini.mp4",
+        "audio": true
       },
       "credits": [
+        {
+          "name": "gemini-watermark-remover",
+          "url": "https://github.com/GargantuaX/gemini-watermark-remover",
+          "by": "GargantuaX",
+          "license": "MIT",
+          "use": "phần xoá dấu sao (CLI gwr)"
+        },
+        {
+          "name": "FFmpeg",
+          "url": "https://github.com/FFmpeg/FFmpeg",
+          "by": "FFmpeg",
+          "license": "LGPL/GPL",
+          "use": "xử lý video, âm thanh"
+        }
+      ],
+      "status": "ready",
+      "skill": {
+        "req": [
+          "Claude Code",
+          "Node.js",
+          "FFmpeg",
+          "Python 3"
+        ],
+        "cmd": "/xoa-logo-gemini:xoa-logo <kéo ảnh hoặc video vào>",
+        "plugin": "xoa-logo-gemini",
+        "note": "Kéo file vào Claude Code là đường dẫn tự dán vào. Lần đầu plugin tự cài thư viện, và Chromium (khoảng 150 MB) để xử lý video."
+      }
+    },
+    {
+      "id": "ref-catalog",
+      "name": "Nguồn tham khảo và catalog",
+      "desc": "Tải video tham khảo, đối chiếu với kho tài nguyên của bạn: cái nào có, gần giống, còn thiếu. Ra luôn kế hoạch làm lại.",
+      "chips": [
+        "Catalog tài nguyên",
+        "Đối chiếu",
+        "Kế hoạch remake"
+      ],
+      "video": {
+        "main": "videos/modules/ref-catalog.mp4",
+        "audio": true
+      },
+      "credits": [
+        {
+          "name": "yt-dlp",
+          "url": "https://github.com/yt-dlp/yt-dlp",
+          "by": "yt-dlp",
+          "license": "Unlicense",
+          "use": "tải video từ link"
+        },
         {
           "name": "whisper.cpp",
           "url": "https://github.com/ggml-org/whisper.cpp",
@@ -1703,12 +1661,13 @@
       "skill": {
         "req": [
           "Claude Code",
-          "CapCut",
-          "macOS"
+          "Python 3",
+          "FFmpeg",
+          "yt-dlp"
         ],
-        "cmd": "/capcut-edit:capcut-edit <tên project>",
-        "plugin": "capcut-edit",
-        "only": "macos"
+        "cmd": "/ref-catalog:ref-catalog add <link video>",
+        "plugin": "ref-catalog",
+        "note": "Cài xong gõ /ref-catalog:ref-catalog doctor để kiểm tra máy còn thiếu gì. Muốn nghe được lời thoại thì cài thêm whisper-cli."
       }
     }
   ],

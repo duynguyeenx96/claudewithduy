@@ -12,10 +12,11 @@ const show = hasPublic(donate.qr);
 
 <style>
   /* Chỉ hiện ở màn hình đủ rộng, nằm gọn trong lề trái, không đè lên nội dung (.wrap rộng 1200px).
-     Màn hình hẹp hơn: QR nằm trong phần Liên hệ. */
+     Màn hình hẹp hơn: QR nằm trong phần Liên hệ.
+     QR ở giữa mép trái; góc dưới trái để trống, sau này đặt logo "Đã thông báo Bộ Công Thương". */
   .dq{display:none}
   @media (min-width:1440px){
-    .dq{display:block;position:fixed;z-index:40;left:16px;bottom:max(32px,env(safe-area-inset-bottom));
+    .dq{display:block;position:fixed;z-index:40;left:16px;top:50%;transform:translateY(-50%);
       width:min(180px,calc((100vw - 1200px) / 2 - 8px));padding:8px;background:var(--bg);border:1.5px solid var(--ink);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.12);text-align:center}
     .dq-h{margin:2px 0 8px;font:600 12px/1.3 var(--sans);color:var(--ink)}
     .dq img{display:block;width:100%;height:auto;border-radius:3px;background:#fff}
