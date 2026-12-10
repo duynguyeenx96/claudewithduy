@@ -1,13 +1,14 @@
 // Worker của site: /api/* xử lý ở đây, còn lại trả file tĩnh trong dist.
-//   POST /api/order          {pack, name, email, phone, agree, website}  -> tạo đơn + QR + secret (chỉ khi SALES_OPEN = "1" và gói có giá)
-//                            website = ô ẩn chặn bot; 429 khi một IP / cả site tạo quá nhiều đơn chờ
+//   POST /api/order          {pack, name, email, phone, agree, website, turnstile}  -> tạo đơn + QR + secret (chỉ khi SALES_OPEN = "1" và gói có giá)
+//                            website = ô ẩn chặn bot; turnstile = token Cloudflare Turnstile (khi có TURNSTILE_SECRET);
+//                            10 lần/phút/IP (ORDER_LIMIT); 429 khi một IP / cả site tạo quá nhiều đơn chờ
 //   cron hằng ngày           -> xoá đơn chờ quá 3 ngày
 //   GET  /api/order/:code?t=<secret>        -> trạng thái đơn; đã trả thì kèm link tải
 //   POST /api/sepay                          -> webhook SePay (Authorization: Apikey <SEPAY_WEBHOOK_KEY>)
 //   GET  /api/download/:token                -> tải zip của gói từ R2 (7 ngày, 5 lượt)
 // Tiền vào khớp đơn: tạo link tải, gửi biên nhận cho người mua, báo chủ shop. Tiền vào lạ: chỉ báo chủ shop.
 // Biến: SALES_OPEN, DOWNLOADS_OPEN ("0" = khoá mọi link tải, không đụng R2), SEPAY_ACC, SEPAY_BANK, SITE_URL, MAIL_FROM (vars);
-//       SEPAY_WEBHOOK_KEY, RESEND_API_KEY, NOTIFY_EMAIL (secret). R2: FILES, file <pack>.zip.
+//       SEPAY_WEBHOOK_KEY, RESEND_API_KEY, NOTIFY_EMAIL, TURNSTILE_SECRET (secret). R2: FILES, file <pack>.zip.
 import { PRODUCTS } from './products.js';
 
 const CODE_RE = /CWD[A-Z0-9]{6}/;
@@ -63,6 +64,7 @@ async function createOrder(req, env) {
   if (!env.SEPAY_ACC || !env.SEPAY_BANK) return json({ error: 'chưa cấu hình tài khoản nhận' }, 503);
   // Ô ẩn "website": người thật không thấy nên để trống, bot điền hết mọi ô.
   if (String(body.website || '').trim()) return json({ error: 'thử lại' }, 400);
+  if (!(await turnstileOk(body.turnstile, req, env))) return json({ error: 'xác minh' }, 400);
   const reply = (code, secret, amount) => json({ code, secret, amount, qr: `https://qr.sepay.vn/img?acc=${encodeURIComponent(env.SEPAY_ACC)}&bank=${encodeURIComponent(env.SEPAY_BANK)}&amount=${amount}&des=${code}`, acc: env.SEPAY_ACC, bank: env.SEPAY_BANK });
   // Bấm lại / gửi lại form: dùng đơn chờ cũ, không tạo đơn mới. Cần khớp cả email lẫn số điện thoại
   // để người khác chỉ biết email không lấy được mã đơn của người mua.
@@ -83,6 +85,24 @@ async function createOrder(req, env) {
   }
   if (!code) return json({ error: 'thử lại' }, 500);
   return reply(code, secret, p.price);
+}
+
+// Cloudflare Turnstile: form gửi token của ô xác minh, kiểm lại với Cloudflare. Chưa đặt TURNSTILE_SECRET thì bỏ qua.
+async function turnstileOk(token, req, env) {
+  if (!env.TURNSTILE_SECRET) return true;
+  if (!token || typeof token !== 'string' || token.length > 2048) return false;
+  const f = new FormData();
+  f.append('secret', env.TURNSTILE_SECRET);
+  f.append('response', token);
+  const ip = req.headers.get('cf-connecting-ip');
+  if (ip) f.append('remoteip', ip);
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: f });
+    return (await r.json()).success === true;
+  } catch (e) {
+    console.error('turnstile', e);
+    return false;
+  }
 }
 
 // Không lưu IP thật: chỉ 16 ký tự đầu của SHA-256, đủ để đếm đơn theo IP.
@@ -216,7 +236,12 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), { pathname } = url;
     if (pathname === '/api/sepay' && req.method === 'POST') return sepay(req, env, ctx);
-    if (pathname === '/api/order' && req.method === 'POST') return createOrder(req, env);
+    if (pathname === '/api/order' && req.method === 'POST') {
+      // Rate limit của Workers (wrangler.jsonc ratelimits): mỗi IP tối đa 10 lần bấm tạo đơn mỗi phút.
+      const ip = req.headers.get('cf-connecting-ip');
+      if (env.ORDER_LIMIT && ip && !(await env.ORDER_LIMIT.limit({ key: ip })).success) return json({ error: 'tạo nhiều đơn quá' }, 429);
+      return createOrder(req, env);
+    }
     let m = pathname.match(/^\/api\/order\/(CWD[A-Z0-9]{6})$/);
     if (m && req.method === 'GET') return getOrder(m[1], url.searchParams.get('t'), env);
     m = pathname.match(/^\/api\/download\/([0-9a-f]{48})$/);

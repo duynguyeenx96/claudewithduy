@@ -50,6 +50,7 @@ const cfg = { prods: priced, apps: { ios: bankApps.ios, android: bankApps.androi
         <label for="ph">Số điện thoại</label>
         <input id="ph" type="tel" inputmode="tel" autocomplete="tel" required placeholder="09xx xxx xxx" />
         <div class="hp" aria-hidden="true"><label for="ws">Website</label><input id="ws" name="website" tabindex="-1" autocomplete="off" /></div>
+        <div class="cf-turnstile ts" data-sitekey="0x4AAAAAAGozji_elyGkM4-t" data-theme="light" data-size="flexible" data-language="vi"></div>
         <label class="agree"><input id="ag" type="checkbox" /><span>Tôi đã đọc <a href="#dieu-kien" id="open-terms">Chuẩn bị &amp; điều kiện</a> và đồng ý mua sản phẩm số, không hoàn tiền sau khi mua.</span></label>
         <p class="err" id="ferr" role="alert"></p>
         <button class="pay-btn" type="submit" id="fbtn"><span>Thanh toán <span data-f="price"></span></span><span aria-hidden="true">→</span></button>
@@ -223,18 +224,22 @@ const cfg = { prods: priced, apps: { ios: bankApps.ios, android: bankApps.androi
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return bad('Email chưa đúng, kiểm tra lại giúp mình.', 'em');
         if (!/^0\d{9,10}$/.test(ph)) return bad('Số điện thoại chưa đúng, ví dụ 0912345678.', 'ph');
         if (!($('ag') as HTMLInputElement).checked) return bad('Đánh dấu đồng ý điều kiện để tiếp tục nhé.', 'ag');
+        const ts = (window as any).turnstile;
+        const tsToken: string = ts?.getResponse() || '';
+        if (!tsToken) { err.textContent = 'Đợi ô xác minh phía trên hiện dấu tick rồi bấm lại nhé.'; return; }
         btn.disabled = true;
         try {
-          const r = await fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pack: goi, name: nm, email: em, phone: ph, agree: true, website: val('ws') }) });
+          const r = await fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pack: goi, name: nm, email: em, phone: ph, agree: true, website: val('ws'), turnstile: tsToken }) });
           const d = await r.json();
           if (r.status === 403) { show('s-closed'); return; }
+          if (r.status === 400 && d.error === 'xác minh') { err.textContent = 'Xác minh chưa qua, đợi ô xác minh hiện dấu tick rồi bấm lại nhé.'; return; }
           if (r.status === 429) { err.textContent = 'Bạn tạo nhiều mã quá, đợi khoảng một tiếng rồi thử lại, hoặc nhắn nhóm Zalo nhé.'; return; }
           if (!r.ok) throw new Error(d.error || 'lỗi');
           const o: O = { ...d, email: em, name: nm, phone: ph };
           save(o); pay(o);
         } catch {
           err.textContent = 'Chưa tạo được mã, thử lại sau ít phút nhé.';
-        } finally { btn.disabled = false; }
+        } finally { btn.disabled = false; ts?.reset(); }
       });
       $('reset').addEventListener('click', () => {
         clearTimeout(timer);
@@ -243,7 +248,9 @@ const cfg = { prods: priced, apps: { ios: bankApps.ios, android: bankApps.androi
       });
     }
   </script>
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <style>
+    .ts { margin: 14px 0 4px; min-height: 65px; }
     .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
     .buy{padding-top:48px;padding-bottom:112px;max-width:1040px}
     .back{display:inline-block;margin-bottom:32px;font-size:14px;color:var(--mute);text-decoration:none}

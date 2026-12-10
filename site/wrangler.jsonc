@@ -12,6 +12,8 @@
   },
   // Cron 03:00 giờ VN: xoá đơn chờ quá 3 ngày (worker/index.js scheduled).
   "triggers": { "crons": ["0 20 * * *"] },
+  // Mỗi IP tối đa 10 lần POST /api/order mỗi phút (worker/index.js, ORDER_LIMIT).
+  "ratelimits": [{ "name": "ORDER_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
   "d1_databases": [
     { "binding": "DB", "database_name": "claudewithduy-shop", "database_id": "4658b351-0378-4e2b-82f4-6a5516fd6f49" }
   ],
@@ -26,5 +28,5 @@
     "SITE_URL": "https://claudewithduy.io.vn",
     "MAIL_FROM": "Duy · Claude with Duy <don@claudewithduy.io.vn>"
   }
-  // Secret (wrangler secret put): SEPAY_WEBHOOK_KEY, RESEND_API_KEY, NOTIFY_EMAIL
+  // Secret (wrangler secret put): SEPAY_WEBHOOK_KEY, RESEND_API_KEY, NOTIFY_EMAIL, TURNSTILE_SECRET (widget Turnstile "claudewithduy mua")
 }
