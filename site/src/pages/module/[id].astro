@@ -84,7 +84,7 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
         <div class="label">Chạy tool</div>
         <ol>
           <li><span>01</span><div>Tải .zip, giải nén.</div></li>
-          <li><span>02</span><div>Cài: {m.tool.req.join(', ')}.</div></li>
+          <li><span>02</span><div>Cần {m.tool.req.join(', ')}. Máy thiếu thì lần đầu mở tool sẽ hỏi rồi tự cài (Mac: Homebrew, Windows: winget).</div></li>
           <li><span>03</span><div>macOS: bấm đúp <code class="inl">{m.tool.zip}.command</code> (lần đầu chuột phải, chọn Mở). Windows: bấm đúp <code class="inl">start.bat</code>. Linux: <code class="inl">bash start.sh</code>.</div></li>
           <li><span>04</span><div>Kéo file vào trang vừa mở.</div></li>
         </ol>

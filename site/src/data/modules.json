@@ -1532,8 +1532,8 @@
             "Chuột phải vào file .command, chọn Mở, rồi Mở lần nữa. Hoặc vào Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Vẫn mở."
           ],
           [
-            "Cửa sổ báo thiếu python3 hoặc ffmpeg",
-            "Mac: brew install python ffmpeg (cần Homebrew từ brew.sh). Windows: winget install Python.Python.3.12 và winget install ffmpeg. Cài xong bấm đúp chạy lại."
+            "Tool hỏi cài Python, FFmpeg hoặc Homebrew",
+            "Lần đầu, máy còn thiếu gì thì tool hỏi rồi cài bằng trình cài chính thức: Homebrew trên Mac (máy hỏi mật khẩu đăng nhập), winget trên Windows. Cài xong thì mở lại tool. Không muốn tự động thì gõ n và tự cài."
           ],
           [
             "Trang không mở được",
