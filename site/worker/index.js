@@ -6,14 +6,18 @@
 //   GET  /api/order/:code?t=<secret>        -> trạng thái đơn; đã trả thì kèm link tải
 //   POST /api/sepay                          -> webhook SePay (Authorization: Apikey <SEPAY_WEBHOOK_KEY>)
 //   GET  /api/download/:token                -> tải zip của gói từ R2 (7 ngày, 5 lượt)
+//   GET  /api/unsub?t=<token>                -> trang xác nhận huỷ nhận email hàng loạt; POST = huỷ (cả one-click của Gmail)
+//   cron 10 phút                             -> gửi dần mail_queue (tools/notify_buyers.py xếp hàng), không vượt hạn mức ngày
 // Tiền vào khớp đơn: tạo link tải, gửi biên nhận cho người mua, báo chủ shop. Tiền vào lạ: chỉ báo chủ shop.
 // Biến: SALES_OPEN, DOWNLOADS_OPEN ("0" = khoá mọi link tải, không đụng R2), SEPAY_ACC, SEPAY_BANK, SITE_URL, MAIL_FROM (vars);
+//       MAIL_DAILY_CAP (hạn mức gói Resend/ngày), MAIL_RESERVE (chừa cho biên nhận đơn trong ngày);
 //       SEPAY_WEBHOOK_KEY, RESEND_API_KEY, NOTIFY_EMAIL, TURNSTILE_SECRET (secret). R2: FILES, file <pack>.zip.
 import { PRODUCTS } from './products.js';
 
 const CODE_RE = /CWD[A-Z0-9]{6}/;
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const LINK_DAYS = 7;
+const MAIL_TRIES = 3;
 // Chống spam form mua: cùng email + số điện thoại + gói còn đơn chờ trong REUSE_MIN phút thì trả lại đơn đó;
 // mỗi IP tối đa IP_MAX đơn chờ mỗi giờ, cả site tối đa ALL_MAX; đơn chờ quá PENDING_DAYS ngày bị cron xoá.
 const REUSE_MIN = 30;
@@ -61,6 +65,7 @@ async function createOrder(req, env) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'email không hợp lệ' }, 400);
   if (!/^0\d{9,10}$/.test(phone)) return json({ error: 'số điện thoại không hợp lệ' }, 400);
   if (body.agree !== true) return json({ error: 'chưa đồng ý điều kiện' }, 400);
+  const notify = body.notify === true ? 1 : 0; // ô tick không bắt buộc, mặc định không tick
   if (!env.SEPAY_ACC || !env.SEPAY_BANK) return json({ error: 'chưa cấu hình tài khoản nhận' }, 503);
   // Ô ẩn "website": người thật không thấy nên để trống, bot điền hết mọi ô.
   if (String(body.website || '').trim()) return json({ error: 'thử lại' }, 400);
@@ -70,7 +75,10 @@ async function createOrder(req, env) {
   // để người khác chỉ biết email không lấy được mã đơn của người mua.
   const old = await env.DB.prepare(`SELECT code, secret, amount FROM orders WHERE pack = ? AND email = ? AND phone = ? AND status = 'pending' AND created_at > datetime('now', '-${REUSE_MIN} minutes') ORDER BY created_at DESC LIMIT 1`)
     .bind(body.pack, email, phone).first();
-  if (old) return reply(old.code, old.secret, old.amount);
+  if (old) {
+    if (notify) await env.DB.prepare('UPDATE orders SET notify = 1 WHERE code = ?').bind(old.code).run();
+    return reply(old.code, old.secret, old.amount);
+  }
   const ip = await ipKey(req);
   const n = await env.DB.prepare("SELECT COUNT(*) AS all_n, SUM(ip = ?) AS ip_n FROM orders WHERE status = 'pending' AND created_at > datetime('now', '-1 hour')").bind(ip).first();
   if ((n?.ip_n || 0) >= IP_MAX || (n?.all_n || 0) >= ALL_MAX) return json({ error: 'tạo nhiều đơn quá' }, 429);
@@ -78,8 +86,8 @@ async function createOrder(req, env) {
   let code;
   for (let i = 0; i < 5; i++) {
     code = newCode();
-    const r = await env.DB.prepare('INSERT OR IGNORE INTO orders (code, pack, amount, email, secret, name, phone, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(code, body.pack, p.price, email, secret, name, phone, ip).run();
+    const r = await env.DB.prepare('INSERT OR IGNORE INTO orders (code, pack, amount, email, secret, name, phone, ip, notify) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(code, body.pack, p.price, email, secret, name, phone, ip, notify).run();
     if (r.meta.changes) break;
     code = null;
   }
@@ -157,6 +165,67 @@ async function sendMail(env, to, subject, html, plain, replyTo) {
     body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, html, text: plain, ...(replyTo ? { reply_to: replyTo } : {}) }),
   });
   return r.ok ? null : `resend ${r.status}: ${(await r.text()).slice(0, 300)}`;
+}
+
+// ---- Email hàng loạt ----
+// Resend gói free giới hạn số mail mỗi ngày (tính cả biên nhận). Cron mỗi 10 phút lấy tối đa phần còn lại của hôm nay
+// (giờ UTC, như Resend): MAIL_DAILY_CAP - MAIL_RESERVE - số mail hàng loạt đã gửi hôm nay - số mail đơn đã gửi hôm nay.
+// Hết hạn mức thì để đó, hôm sau gửi tiếp. Mỗi lần gọi API batch tối đa 100 mail.
+async function drainQueue(env) {
+  if (!env.RESEND_API_KEY) return;
+  const cap = Number(env.MAIL_DAILY_CAP || 100), reserve = Number(env.MAIL_RESERVE || 20);
+  const today = await env.DB.prepare(`SELECT
+      (SELECT COUNT(*) FROM mail_queue WHERE sent_at >= date('now')) AS bulk,
+      (SELECT COUNT(*) FROM orders WHERE delivered_at >= date('now')) AS orders_n`).first();
+  // mỗi đơn gửi 2 mail: biên nhận cho khách + báo chủ shop
+  const room = Math.min(100, cap - reserve - (today?.bulk || 0) - 2 * (today?.orders_n || 0));
+  if (room <= 0) return;
+  const { results } = await env.DB.prepare(`SELECT q.id, q.email, q.name, q.token, c.subject, c.html, c.plain
+      FROM mail_queue q JOIN campaigns c ON c.id = q.campaign
+      WHERE q.status = 'pending' AND q.email NOT IN (SELECT email FROM unsubscribed)
+      ORDER BY q.id LIMIT ?`).bind(room).all();
+  if (!results.length) return;
+  const fill = (tpl, r, e) => tpl.replaceAll('{{name}}', e(r.name || 'bạn')).replaceAll('{{unsub}}', `${env.SITE_URL}/api/unsub?t=${r.token}`);
+  // email '@owner' = thư gửi thử của notify_buyers.py --test, gửi tới NOTIFY_EMAIL (chủ shop)
+  const mails = results.map(r => ({
+    from: env.MAIL_FROM, to: [r.email === '@owner' ? env.NOTIFY_EMAIL : r.email], subject: r.subject,
+    html: fill(r.html, r, esc), text: fill(r.plain, r, x => x),
+    ...(env.NOTIFY_EMAIL ? { reply_to: env.NOTIFY_EMAIL } : {}),
+    headers: { 'List-Unsubscribe': `<${env.SITE_URL}/api/unsub?t=${r.token}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+  }));
+  const res = await fetch('https://api.resend.com/emails/batch', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+    body: JSON.stringify(mails),
+  });
+  const ids = results.map(r => r.id), marks = ids.map(() => '?').join(',');
+  if (res.ok) {
+    await env.DB.prepare(`UPDATE mail_queue SET status = 'sent', sent_at = datetime('now'), error = NULL WHERE id IN (${marks})`).bind(...ids).run();
+    console.log('mail: gửi', ids.length);
+  } else {
+    // 429 = hết hạn mức phía Resend: không tính là lần thử hỏng, để lần sau.
+    const err = `resend ${res.status}: ${(await res.text()).slice(0, 300)}`;
+    console.error('mail', err);
+    if (res.status !== 429) await env.DB.prepare(`UPDATE mail_queue SET tries = tries + 1, error = ?, status = CASE WHEN tries + 1 >= ${MAIL_TRIES} THEN 'failed' ELSE status END WHERE id IN (${marks})`).bind(err, ...ids).run();
+  }
+}
+
+const page = (title, body, status = 200) => new Response(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title></head>
+<body style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#F6F3EC;color:#1a1a1a;max-width:480px;margin:12vh auto;padding:0 24px;line-height:1.6">${body}
+<p style="margin-top:32px"><a href="/" style="color:#A93B0D">claudewithduy.io.vn</a></p></body></html>`, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+
+// GET chỉ hiện nút xác nhận (trình quét link của hộp thư hay tự mở link, không được huỷ hộ); POST mới huỷ.
+async function unsub(req, url, env) {
+  const t = url.searchParams.get('t') || '';
+  const r = /^[0-9a-f]{32}$/.test(t) && await env.DB.prepare('SELECT email FROM mail_queue WHERE token = ?').bind(t).first();
+  if (!r) return page('Link không đúng', '<p>Link huỷ nhận không đúng hoặc đã cũ. Trả lời thẳng email bạn nhận được, mình huỷ giúp.</p>', 404);
+  if (req.method === 'POST') {
+    await env.DB.prepare('INSERT OR IGNORE INTO unsubscribed (email) VALUES (?)').bind(r.email).run();
+    await env.DB.prepare('UPDATE orders SET notify = 0 WHERE lower(trim(email)) = ?').bind(r.email).run();
+    return page('Đã huỷ nhận', `<h1 style="font-size:22px">Đã huỷ nhận email</h1><p>${esc(r.email)} sẽ không nhận email thông báo nữa. Biên nhận khi bạn mua gói mới vẫn được gửi bình thường.</p>`);
+  }
+  return page('Huỷ nhận email', `<h1 style="font-size:22px">Huỷ nhận email thông báo?</h1><p>${esc(r.email)} sẽ không nhận email về bản cập nhật và hiệu ứng mới nữa.</p>
+<form method="post"><button style="font:inherit;background:#1a1a1a;color:#fff;border:0;border-radius:6px;padding:12px 20px;cursor:pointer">Huỷ nhận</button></form>`);
 }
 
 function receipt(o, p, link, t, env) {
@@ -246,10 +315,13 @@ export default {
     if (m && req.method === 'GET') return getOrder(m[1], url.searchParams.get('t'), env);
     m = pathname.match(/^\/api\/download\/([0-9a-f]{48})$/);
     if (m && req.method === 'GET') return download(m[1], env);
+    if (pathname === '/api/unsub' && (req.method === 'GET' || req.method === 'POST')) return unsub(req, url, env);
     if (pathname.startsWith('/api/')) return json({ error: 'not found' }, 404);
     return env.ASSETS.fetch(req);
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(cleanup(env));
+    // "0 20 * * *" (03:00 VN): dọn đơn chờ; "*/10 * * * *": gửi dần hàng đợi email.
+    if (event.cron === '0 20 * * *') ctx.waitUntil(cleanup(env));
+    ctx.waitUntil(drainQueue(env).catch(e => console.error('drainQueue', e)));
   },
 };

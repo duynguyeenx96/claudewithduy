@@ -31,9 +31,11 @@ export const policies: Policy[] = [
 <ul>
 <li>Xác nhận đơn hàng, gửi biên nhận và link tải vào email.</li>
 <li>Liên hệ khi giao dịch có vấn đề (chuyển thiếu, sai nội dung, không nhận được email).</li>
+<li>Báo qua email khi gói bạn đã mua có bản cập nhật (hiệu ứng mới, bản sửa lỗi, hướng dẫn cập nhật).</li>
+<li>Giới thiệu hiệu ứng và gói mới, chỉ khi bạn tick ô đồng ý nhận ở form mua.</li>
 <li>Giải quyết khiếu nại và thực hiện nghĩa vụ kế toán, thuế.</li>
 </ul>
-<p>Thông tin không dùng để gửi quảng cáo nếu bạn không đồng ý, và không bán hay chia sẻ cho bên thứ ba, trừ khi cơ quan nhà nước có thẩm quyền yêu cầu theo quy định pháp luật.</p>
+<p>Mỗi email thông báo đều có link huỷ nhận ở cuối thư; bấm vào là không nhận email thông báo nào nữa (biên nhận khi mua gói mới vẫn gửi). Thông tin không dùng để gửi quảng cáo nếu bạn không đồng ý, và không bán hay chia sẻ cho bên thứ ba, trừ khi cơ quan nhà nước có thẩm quyền yêu cầu theo quy định pháp luật.</p>
 <h2>3. Lưu trữ và bảo vệ</h2>
 <p>Thông tin được lưu trên hệ thống máy chủ có mã hoá đường truyền và giới hạn quyền truy cập. Chỉ chủ sở hữu website và các dịch vụ kỹ thuật cần thiết để vận hành (gửi email, xác nhận giao dịch ngân hàng) được tiếp cận, và chỉ trong phạm vi phục vụ đơn hàng của bạn.</p>
 <h2>4. Thời gian lưu trữ</h2>

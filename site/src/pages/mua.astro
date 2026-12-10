@@ -52,6 +52,7 @@ const cfg = { prods: priced, apps: { ios: bankApps.ios, android: bankApps.androi
         <div class="hp" aria-hidden="true"><label for="ws">Website</label><input id="ws" name="website" tabindex="-1" autocomplete="off" /></div>
         <div class="cf-turnstile ts" data-sitekey="0x4AAAAAAGozji_elyGkM4-t" data-theme="light" data-size="flexible" data-language="vi"></div>
         <label class="agree"><input id="ag" type="checkbox" /><span>Tôi đã đọc <a href="#dieu-kien" id="open-terms">Chuẩn bị &amp; điều kiện</a> và đồng ý mua sản phẩm số, không hoàn tiền sau khi mua.</span></label>
+        <label class="agree opt"><input id="nt" type="checkbox" /><span>Gửi email cho tôi khi có hiệu ứng hoặc gói mới (không bắt buộc, huỷ được bất cứ lúc nào). Bản cập nhật của gói đã mua luôn được báo.</span></label>
         <p class="err" id="ferr" role="alert"></p>
         <button class="pay-btn" type="submit" id="fbtn"><span>Thanh toán <span data-f="price"></span></span><span aria-hidden="true">→</span></button>
         <div class="note-row"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 6.5h18v11H3z M3 7l9 6 9-6"/></svg><span>Tiền vào là hệ thống tự gửi email kèm link tải tới email bạn điền, thường chưa tới 1 phút.</span></div>
@@ -229,7 +230,7 @@ const cfg = { prods: priced, apps: { ios: bankApps.ios, android: bankApps.androi
         if (!tsToken) { err.textContent = 'Đợi ô xác minh phía trên hiện dấu tick rồi bấm lại nhé.'; return; }
         btn.disabled = true;
         try {
-          const r = await fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pack: goi, name: nm, email: em, phone: ph, agree: true, website: val('ws'), turnstile: tsToken }) });
+          const r = await fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pack: goi, name: nm, email: em, phone: ph, agree: true, notify: !!(document.getElementById('nt') as HTMLInputElement | null)?.checked, website: val('ws'), turnstile: tsToken }) });
           const d = await r.json();
           if (r.status === 403) { show('s-closed'); return; }
           if (r.status === 400 && d.error === 'xác minh') { err.textContent = 'Xác minh chưa qua, đợi ô xác minh hiện dấu tick rồi bấm lại nhé.'; return; }
@@ -274,6 +275,7 @@ const cfg = { prods: priced, apps: { ios: bankApps.ios, android: bankApps.androi
     .agree{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--ink2);margin-top:16px;cursor:pointer}
     .agree input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent)}
     .agree a{color:var(--accent-t)}
+    .agree.opt{margin-top:10px;font-size:13px}
     .err{margin:4px 0 0;min-height:20px;font-size:14px;color:#b42318}
     .pay-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:16px 20px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:600 17px/1.2 var(--sans);cursor:pointer;box-shadow:0 8px 20px rgba(217,83,30,.22)}
     .pay-btn:hover{filter:brightness(1.05)}

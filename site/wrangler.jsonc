@@ -10,8 +10,8 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
-  // Cron 03:00 giờ VN: xoá đơn chờ quá 3 ngày (worker/index.js scheduled).
-  "triggers": { "crons": ["0 20 * * *"] },
+  // Cron 03:00 giờ VN: xoá đơn chờ quá 3 ngày; mỗi 10 phút: gửi dần hàng đợi email hàng loạt (worker/index.js scheduled).
+  "triggers": { "crons": ["0 20 * * *", "*/10 * * * *"] },
   // Mỗi IP tối đa 10 lần POST /api/order mỗi phút (worker/index.js, ORDER_LIMIT).
   "ratelimits": [{ "name": "ORDER_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
   "d1_databases": [
@@ -26,7 +26,10 @@
     "SEPAY_ACC": "06516324401",
     "SEPAY_BANK": "TPBank",
     "SITE_URL": "https://claudewithduy.io.vn",
-    "MAIL_FROM": "Duy · Claude with Duy <don@claudewithduy.io.vn>"
+    "MAIL_FROM": "Duy · Claude with Duy <don@claudewithduy.io.vn>",
+    // Hạn mức Resend/ngày (gói free 100). Email hàng loạt chỉ dùng CAP - RESERVE - mail đơn hôm nay; nâng gói thì sửa CAP.
+    "MAIL_DAILY_CAP": "100",
+    "MAIL_RESERVE": "20"
   }
   // Secret (wrangler secret put): SEPAY_WEBHOOK_KEY, RESEND_API_KEY, NOTIFY_EMAIL, TURNSTILE_SECRET (widget Turnstile "claudewithduy mua")
 }
