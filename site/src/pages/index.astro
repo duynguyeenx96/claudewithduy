@@ -20,22 +20,22 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
 <Base title="Claude with Duy: skill và tool dựng video cho Claude Code" description="Skill cho Claude Code và tool chạy local để dựng video. Cài bằng một lệnh." image="og.jpg">
 
 <section id="top" class="wrap hero">
-  <div data-r>
-    <div class="label" style="margin-bottom:28px">Claude with Duy / {pad(items.length)} module, {pad(readyN)} dùng được ngay</div>
-    <h1 class="h1">Nói với <span class="accent">Claude</span> bạn muốn làm video như thế nào!</h1>
-    <p class="lead" style="margin:0 0 40px">Skill cho Claude Code và tool chạy local, tách ra từ flow dựng video mình dùng hằng ngày.</p>
-    <div style="display:flex;gap:12px;flex-wrap:wrap">
-      <a class="btn solid" href="#module">Xem các module</a>
-      <a class="btn" href="#cach-cai">Cách cài</a>
+  <div class="hero-txt" data-r>
+    <div>
+      <div class="label" style="margin-bottom:28px">Claude with Duy / {pad(items.length)} module, {pad(readyN)} dùng được ngay</div>
+      <h1 class="h1" style="margin:0">Nói với <span class="accent">Claude</span> bạn muốn làm video như thế nào!</h1>
     </div>
-  </div>
-  <div data-r style="display:flex;justify-content:center">
-    <div class="phone" data-demo>
-      <div class="vframe" style="width:100%;height:100%">
-        <video src={u('videos/modules/fx-pack-hero.mp4')} muted loop playsinline autoplay preload="metadata" data-audio></video>
-        <SoundBtn />
+    <div>
+      <p class="lead" style="margin:0 0 32px">Skill cho Claude Code và tool chạy local, tách ra từ flow dựng video mình dùng hằng ngày.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn solid" href="#module">Xem các module</a>
+        <a class="btn" href="#cach-cai">Cách cài</a>
       </div>
     </div>
+  </div>
+  <div class="vframe dark hero-vid" data-demo data-r>
+    <video src={u('videos/modules/site-intro.mp4')} muted loop playsinline autoplay preload="metadata" data-audio></video>
+    <SoundBtn />
   </div>
 </section>
 
@@ -280,8 +280,9 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
   .fx-packs{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:6px;font-size:15px}
   .fx-packs a{color:inherit}
   .fx-packs a:hover{color:var(--accent)}
-  .hero{padding-top:96px;padding-bottom:112px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:64px;align-items:center}
-  .phone{width:min(270px,100%);aspect-ratio:9/16;border:1px solid var(--ink);border-radius:4px;padding:10px}
+  .hero{padding-top:80px;padding-bottom:104px;display:grid;gap:48px}
+  .hero-txt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:32px 64px;align-items:end}
+  .hero-vid{aspect-ratio:16/9;width:100%}
   .pad-s{padding-top:88px;padding-bottom:88px}
   .flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
   .flow li{padding:20px 16px 24px;border-left:1px solid var(--line);border-top:3px solid var(--ink);display:grid;gap:28px}
