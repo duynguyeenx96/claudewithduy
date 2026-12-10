@@ -27,16 +27,12 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
 
 <section id="top" class="wrap hero">
   <div class="hero-txt" data-r>
-    <div>
-      <div class="label" style="margin-bottom:28px">Claude with Duy / {pad(items.length)} module, {pad(readyN)} dùng được ngay</div>
-      <h1 class="h1" style="margin:0">Nói với <span class="accent">Claude</span> bạn muốn làm video như thế nào!</h1>
-    </div>
-    <div>
-      <p class="lead" style="margin:0 0 32px">Skill cho Claude Code và tool chạy local, tách ra từ flow dựng video mình dùng hằng ngày.</p>
-      <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <a class="btn solid" href="#module">Xem các module</a>
-        <a class="btn" href="#cach-cai">Cách cài</a>
-      </div>
+    <div class="label" style="margin-bottom:24px">Claude with Duy / {pad(items.length)} module, {pad(readyN)} dùng được ngay</div>
+    <h1 class="h1 hero-h1">Nói với <span class="accent">Claude</span> bạn muốn làm video như thế nào!</h1>
+    <p class="lead" style="margin:0 0 32px">Skill cho Claude Code và tool chạy local, tách ra từ flow dựng video mình dùng hằng ngày.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a class="btn solid" href="#module">Xem các module</a>
+      <a class="btn" href="#cach-cai">Cách cài</a>
     </div>
   </div>
   <div class="vframe dark hero-vid" data-demo data-r>
@@ -286,8 +282,9 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
   .fx-packs{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:6px;font-size:15px}
   .fx-packs a{color:inherit}
   .fx-packs a:hover{color:var(--accent)}
-  .hero{padding-top:80px;padding-bottom:104px;display:grid;gap:48px}
-  .hero-txt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:32px 64px;align-items:end}
+  .hero{padding-top:72px;padding-bottom:96px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center}
+  .hero-h1{font-size:clamp(40px,4.6vw,64px);margin:0 0 24px}
+  @media (max-width:900px){.hero{grid-template-columns:1fr;gap:40px;padding-top:56px}}
   .hero-vid{aspect-ratio:16/9;width:100%}
   .pad-s{padding-top:88px;padding-bottom:88px}
   .flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
