@@ -53,6 +53,17 @@ export const pluginInstall = (p: string) => `/plugin install ${p}@${site.marketp
 export const toolZip = (z: string) => `${repoUrl}/releases/latest/download/${z}.zip`;
 export const sourceUrl = (m: Mod) =>
   m.skill?.plugin ? `${repoUrl}/tree/main/plugins/${m.skill.plugin}` : m.tool?.zip ? `${repoUrl}/tree/main/tools/${m.tool.zip}` : repoUrl;
+/** Hướng dẫn của module; gói con FX dùng chung hướng dẫn của gói đủ, chỉ giữ câu mẫu có hiệu ứng nằm trong gói. */
+export function guideOf(m: Mod) {
+  const own = (m as any).guide;
+  if (own) return own;
+  const parent = (data.modules as any[]).find(x => x.guide && x.full && m.id.startsWith(x.id + '-'));
+  if (!parent) return null;
+  const has = new Set((m.effects ?? []).map((e: any) => e.fx));
+  const prompts = (parent.guide.prompts ?? []).filter((q: any) => !q.fx || has.has(q.fx))
+    .map((q: any) => ({ ...q, say: q.say.replace(`/${parent.id}:`, `/${m.id}:`) }));
+  return { ...parent.guide, prompts };
+}
 export const pad = (n: number) => String(n).padStart(2, '0');
 export const kinds = (m: Mod) => [m.skill && 'skill', m.tool && 'tool'].filter(Boolean).join(' ');
 

@@ -368,7 +368,65 @@
       ],
       "group": "fx",
       "pack": 1,
-      "full": true
+      "full": true,
+      "guide": {
+        "prompts": [
+          {
+            "say": "/fx-pack-1:effects video.mp4 thêm hiệu ứng cho đẹp, tự chọn chỗ hợp lý",
+            "note": "Claude nghe lời thoại, tự chọn câu nào gắn hiệu ứng gì. Không cần biết tên hiệu ứng."
+          },
+          {
+            "say": "Chỗ mình nói \"giá rẻ\" thì cho chữ GIÁ RẺ to sau đầu",
+            "fx": "backdrop-word",
+            "note": "Gọi đúng khoảnh khắc bằng câu thoại, Claude tự dò giây."
+          },
+          {
+            "say": "Giây 12 đến 15 tắt đèn chỉ còn mình, chữ NO.1 phát sáng sau lưng",
+            "fx": "spotlight"
+          },
+          {
+            "say": "Đoạn liệt kê 3 bước thì hiện checklist cạnh đầu, tick từng dòng khi mình nói",
+            "fx": "todo"
+          },
+          {
+            "say": "Đây là ảnh chụp bảng giá, chèn vào chỗ mình nhắc tới bảng giá",
+            "fx": "screenshot",
+            "note": "Kéo ảnh vào cùng lúc với video."
+          },
+          {
+            "say": "Xuất bản 4K giúp mình",
+            "note": "Mặc định ra 1080p. 4K chậm hơn."
+          }
+        ],
+        "issues": [
+          [
+            "Lần đầu chạy rất lâu",
+            "Lần đầu skill cài thư viện, mất 1–3 phút. Việc này chỉ làm một lần. Các gói FX dùng chung một bộ thư viện, nên cài gói thứ hai không phải chờ lại."
+          ],
+          [
+            "Báo thiếu FFmpeg hoặc Python",
+            "Claude tự cài giúp bạn. Trên Mac thì cần có Homebrew trước: cài ở brew.sh rồi bảo Claude chạy lại."
+          ],
+          [
+            "Video iPhone ra màu nhạt, bệch",
+            "Clip đang quay ở chế độ HDR. Tắt nó ở Cài đặt → Camera → Quay video → Video HDR rồi quay lại, hoặc xuất clip sang SDR trước khi đưa vào."
+          ],
+          [
+            "Chữ đè lên mặt hoặc bị nút của app che",
+            "Trước khi render, skill luôn chụp khung kiểm có vẽ vùng giao diện TikTok/Reels. Thấy chỗ nào chưa ổn thì nói Claude \"dời chữ lên\" hoặc \"đổi hiệu ứng khác\"."
+          ],
+          [
+            "Báo gói không có hiệu ứng này",
+            "Bạn đang dùng gói con, mỗi gói chỉ có khoảng 10 hiệu ứng. Muốn đủ 65 hiệu ứng thì cài fx-pack-1."
+          ]
+        ],
+        "tips": [
+          "Video dọc quay điện thoại, mặt rõ, nền gọn thì tách người khỏi nền đẹp nhất.",
+          "Mỗi hiệu ứng nên dài 1,5–4 giây. Skill tự giới hạn hiệu ứng zoom vào mặt tối đa 2 lần mỗi phút.",
+          "Nên làm theo thứ tự: Chuẩn hoá giọng → FX Pack 1 → FX Pack 2 (caption). Mỗi bước nhận file ra của bước trước.",
+          "Mỗi lần render đều là bản nháp. Xem lại hết trước khi đăng."
+        ]
+      }
     },
     {
       "id": "fx-pack-1-01",
@@ -1211,7 +1269,57 @@
       ],
       "group": "fx",
       "pack": 2,
-      "full": true
+      "full": true,
+      "guide": {
+        "prompts": [
+          {
+            "say": "/fx-pack-2:fx2 video.mp4 tự chọn hiệu ứng hợp với lời thoại",
+            "note": "Claude chọn theo nội dung: nói tới con số thì cho số đếm, câu kết thì cho nút kêu gọi."
+          },
+          {
+            "say": "/fx-pack-2:fx2 video.mp4 gắn caption karaoke cả video, màu vàng",
+            "fx": "caption-karaoke"
+          },
+          {
+            "say": "Đoạn mình nói 250 nghìn view thì cho số đếm chạy lên 250K",
+            "fx": "dem-so"
+          },
+          {
+            "say": "5 giây đầu gắn thanh tên: Duy Nguyễn, Làm video bằng Claude",
+            "fx": "ten-gach-chan"
+          },
+          {
+            "say": "Câu cuối hiện nút Theo dõi",
+            "fx": "cta-cuoi"
+          },
+          {
+            "say": "Mình có sẵn file phụ đề video.srt, dùng nó làm caption",
+            "note": "Có sẵn file .srt thì không cần cài Whisper."
+          }
+        ],
+        "issues": [
+          [
+            "Báo thiếu whisper-cli",
+            "Caption cần mốc thời gian của từng từ. Mac: brew install whisper-cpp rồi tải model ggml-medium.bin. Không muốn cài thì đưa file .srt."
+          ],
+          [
+            "Caption có chữ lạ ở đoạn im lặng (\"subscribe\"…)",
+            "Whisper hay tự bịa chữ ở đoạn không có tiếng. Nhờ Claude xoá đoạn đó, hoặc dùng file .srt."
+          ],
+          [
+            "Lần đầu dựng chậm",
+            "Lần đầu skill tải mẫu hiệu ứng và trình duyệt để render, nên cần Internet và Node.js. Từ lần thứ hai thì nhanh."
+          ],
+          [
+            "Hiệu ứng che mặt",
+            "Nói Claude \"dời số đếm xuống dưới\" hoặc \"thu nhỏ lại\". Hiệu ứng nào cũng dời được."
+          ]
+        ],
+        "tips": [
+          "Chạy FX Pack 1 trước, rồi đưa file ra của nó vào FX Pack 2.",
+          "Mỗi hiệu ứng dài 2,5–5 giây. Tối đa 2 hiệu ứng cùng lúc, đặt ở vùng khác nhau."
+        ]
+      }
     },
     {
       "id": "fx-pack-2-01",
@@ -1416,6 +1524,36 @@
           "FFmpeg"
         ],
         "zip": "chuan-hoa-giong"
+      },
+      "guide": {
+        "issues": [
+          [
+            "macOS báo không mở được vì không xác minh được nhà phát triển",
+            "Chuột phải vào file .command, chọn Mở, rồi Mở lần nữa. Hoặc vào Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Vẫn mở."
+          ],
+          [
+            "Cửa sổ báo thiếu python3 hoặc ffmpeg",
+            "Mac: brew install python ffmpeg (cần Homebrew từ brew.sh). Windows: winget install Python.Python.3.12 và winget install ffmpeg. Cài xong bấm đúp chạy lại."
+          ],
+          [
+            "Trang không mở được",
+            "Cổng 8769 đang bị ứng dụng khác dùng. Tắt ứng dụng đó rồi mở lại tool. Trên Mac/Linux cũng có thể đổi cổng: PORT=8780 bash start.sh rồi mở http://localhost:8780."
+          ],
+          [
+            "Giọng nghe ù hoặc đục sau khi làm ấm",
+            "Chọn mức Nhẹ, hoặc tắt làm ấm. Giọng vẫn mỏng thì lần sau tắt khử ồn trên mic và kẹp mic gần miệng hơn."
+          ],
+          [
+            "Không biết file kết quả nằm đâu",
+            "File nằm trong thư mục output/ cạnh tool, có nút mở thư mục ngay trên trang. File tự xoá sau 7 ngày."
+          ]
+        ],
+        "tips": [
+          "Chọn -16 LUFS nếu còn dựng tiếp, -14 LUFS nếu đăng thẳng.",
+          "Clip gốc rất bé thì bật Khử ồn nền trước khi nâng.",
+          "Nên chạy bước này đầu tiên, trước khi gắn hiệu ứng hay ghép nhạc.",
+          "Mọi thứ chạy trên máy bạn, không tải file lên đâu."
+        ]
       }
     },
     {
@@ -1577,7 +1715,62 @@
           "taps": "tổng quan (5 công trình/tập)",
           "desc": "Vẽ từng tuyến đường, metro, cầu; tô màu theo đã xong, đang thi công, đã phê duyệt, mới đề xuất."
         }
-      ]
+      ],
+      "guide": {
+        "prompts": [
+          {
+            "say": "/bds-studio:vi-tri https://maps.app.goo.gl/… làm video vị trí, dùng nhạc nền, không giọng đọc",
+            "note": "Dán link Google Maps thì pin chính xác nhất."
+          },
+          {
+            "say": "Làm video quy mô dự án [tên dự án]: viền khu đất, tính diện tích, quy ra số sân bóng",
+            "note": "Vẫn dùng skill vi-tri, chế độ quy mô."
+          },
+          {
+            "say": "/bds-studio:ho-so lập hồ sơ dự án [tên dự án], tài liệu ở thư mục ~/Documents/[dự án]",
+            "note": "Skill đọc tài liệu bạn có trước, chỉ tra web phần còn thiếu. Số nào cũng ghi nguồn."
+          },
+          {
+            "say": "/bds-studio:tron-bo làm trọn bộ video từ hồ sơ vừa lập",
+            "note": "Skill tự kiểm tuyến nào đủ dữ liệu, dựng từng tập rồi gom vào một thư mục giao."
+          },
+          {
+            "say": "Dùng giọng AI đọc, giọng nữ miền Nam",
+            "note": "Lần đầu dùng giọng AI, skill cài ZeroTTS trên máy."
+          },
+          {
+            "say": "Chèn video mình đang nói thu nhỏ ở góc",
+            "note": "Chế độ A-roll: kéo clip bạn nói vào cùng lúc với yêu cầu."
+          }
+        ],
+        "issues": [
+          [
+            "Gõ tên dự án mà không ra đúng chỗ",
+            "Gửi link Google Maps: mở dự án trên Maps, bấm Chia sẻ, chọn Sao chép đường liên kết."
+          ],
+          [
+            "Bước tải bản đồ lâu",
+            "Lần đầu skill tải khoảng 700 ô ảnh vệ tinh, mất 1–2 phút. Làm lại cùng dự án thì dùng bản đã lưu."
+          ],
+          [
+            "Tiện ích chỉ có pin, không có ảnh",
+            "Không tìm được ảnh có giấy phép mở cho tiện ích đó. Gửi ảnh của bạn để chèn vào."
+          ],
+          [
+            "Video không có ảnh phối cảnh dự án",
+            "Skill không tự tải ảnh từ web của chủ đầu tư. Gửi ảnh phối cảnh hoặc logo để đặt vào đầu video."
+          ],
+          [
+            "Thời gian đi tới tiện ích ngắn hơn thực tế",
+            "Mặc định skill tính theo đường chim bay. Muốn tính theo đường xe chạy thì nói \"tính theo đường xe\"."
+          ]
+        ],
+        "tips": [
+          "Lập hồ sơ một lần, sau đó tất cả các tuyến video dùng chung.",
+          "Kiểm lại mọi con số và câu giới thiệu trước khi đăng. Skill đã đánh dấu những chỗ chưa kiểm chứng.",
+          "Video không kèm mặt bằng căn hộ."
+        ]
+      }
     },
     {
       "id": "xoa-logo-gemini",
@@ -1619,6 +1812,40 @@
         "cmd": "/xoa-logo-gemini:xoa-logo <kéo ảnh hoặc video vào>",
         "plugin": "xoa-logo-gemini",
         "note": "Kéo file vào Claude Code là đường dẫn tự dán vào. Lần đầu plugin tự cài thư viện, và Chromium (khoảng 150 MB) để xử lý video."
+      },
+      "guide": {
+        "prompts": [
+          {
+            "say": "/xoa-logo-gemini:xoa-logo (rồi kéo ảnh hoặc video vào)",
+            "note": "Kéo file vào cửa sổ Claude Code là đường dẫn tự được dán vào."
+          },
+          {
+            "say": "Xoá logo cho cả thư mục ~/Downloads/veo",
+            "note": "Nhận cả thư mục, xoá hết ảnh và video bên trong."
+          },
+          {
+            "say": "Để file kết quả vào ~/Desktop/sach"
+          }
+        ],
+        "issues": [
+          [
+            "Báo thiếu Node.js hoặc FFmpeg",
+            "Claude sẽ đưa đúng lệnh cài cho máy bạn. Cài xong bảo Claude chạy lại."
+          ],
+          [
+            "Video Veo còn một dấu sao nhỏ nhấp nháy",
+            "Đây là dấu thứ hai của Veo. Nếu góc đó là nền trơn, skill xoá thêm được. Nếu có vật đi ngang chỗ dấu thì skill báo lại và không xoá, vì xoá sẽ để lại vết nhoè hình ô vuông."
+          ],
+          [
+            "Báo \"không thấy logo\"",
+            "File đó không có dấu sao hiện trên hình, nên skill giữ nguyên file."
+          ]
+        ],
+        "tips": [
+          "File gốc không bị sửa. Kết quả nằm cạnh file gốc, tên có thêm đuôi _sach.",
+          "Skill chỉ xoá dấu sao hiện trên hình. Dấu ẩn SynthID vẫn còn.",
+          "Chỉ dùng cho ảnh và video của chính bạn."
+        ]
       }
     },
     {
@@ -1668,6 +1895,43 @@
         "cmd": "/ref-catalog:ref-catalog add <link video>",
         "plugin": "ref-catalog",
         "note": "Cài xong gõ /ref-catalog:ref-catalog doctor để kiểm tra máy còn thiếu gì. Muốn nghe được lời thoại thì cài thêm whisper-cli."
+      },
+      "guide": {
+        "prompts": [
+          {
+            "say": "/ref-catalog:ref-catalog doctor",
+            "note": "Làm đầu tiên sau khi cài: kiểm máy còn thiếu công cụ gì."
+          },
+          {
+            "say": "Kho tài nguyên của mình ở ~/Footage/broll và ~/Music/bgm, soạn catalog giúp mình",
+            "note": "Skill chỉ đọc các thư mục này, không chép hay sửa gì."
+          },
+          {
+            "say": "/ref-catalog:ref-catalog add https://www.tiktok.com/@…/video/…",
+            "note": "Skill tải video, cắt cảnh, nghe lời thoại, đối chiếu với kho: cảnh nào có, gần giống hay thiếu."
+          },
+          {
+            "say": "Gom giúp mình những cảnh còn thiếu của mọi nguồn, cái nào cần đi tìm trước"
+          }
+        ],
+        "issues": [
+          [
+            "Tải link bị lỗi",
+            "Thường do yt-dlp đã cũ, cập nhật bằng pip install -U yt-dlp. Video riêng tư thì tải file về máy rồi add file đó."
+          ],
+          [
+            "Không có lời thoại",
+            "Cài whisper-cli (tuỳ chọn) để skill nghe được tiếng. Thiếu nó thì skill chỉ xem hình."
+          ],
+          [
+            "Chưa có kho tài nguyên",
+            "Nói \"chưa có kho\". Skill tạo sẵn thư mục tai-nguyen/ để bạn bỏ dần đồ vào, và tạm ghi mọi cảnh là thiếu."
+          ]
+        ],
+        "tips": [
+          "Mô tả kho càng kỹ thì đối chiếu càng đúng. Skill nhờ Claude xem ảnh rồi ghi mô tả.",
+          "Kết quả cuối là kế hoạch remake từng cảnh. Muốn dựng thật thì giao kế hoạch đó cho bước dựng."
+        ]
       }
     }
   ],

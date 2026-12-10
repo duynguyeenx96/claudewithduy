@@ -5,7 +5,7 @@ import BeforeAfter from '../../components/BeforeAfter.astro';
 import Feature from '../../components/Feature.astro';
 import Cmd from '../../components/Cmd.astro';
 import Credits from '../../components/Credits.astro';
-import { modules, templates, u, marketplaceAdd, pluginInstall, type Mod } from '../../lib';
+import { modules, templates, u, marketplaceAdd, pluginInstall, guideOf, type Mod } from '../../lib';
 
 export function getStaticPaths() {
   return modules.map(m => ({ params: { id: m.id }, props: { m } }));
@@ -21,9 +21,11 @@ const appLd = {
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
   url: Astro.site ? new URL(u(`module/${m.id}/`), Astro.site).href : undefined,
 };
+const guide = guideOf(m);
+const faqLd = guide?.issues?.length ? { '@type': 'FAQPage', mainEntity: guide.issues.map(([q, a]: [string, string]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) } : null;
 const styleCount = templates.filter(t => t.topic === m.name).length;
 ---
-<Base title={`${m.name}: Claude with Duy`} description={m.desc} current="module" ld={[appLd]}>
+<Base title={`${m.name}: Claude with Duy`} description={m.desc} current="module" ld={guide?.issues?.length ? [appLd, faqLd] : [appLd]}>
   <article class="wrap" style="padding-top:64px;padding-bottom:96px">
     <a class="label" href={u('#module')}>← Tất cả module</a>
     <div class="head">
@@ -89,6 +91,32 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
       </section>
     )}
 
+    {ready && guide?.prompts?.length > 0 && (
+      <section class="steps-sec" id="cau-lenh-mau">
+        <div class="label">Câu lệnh mẫu</div>
+        <p class="fx-hint">Chép rồi dán vào Claude Code, sửa phần trong ngoặc. Nói bằng lời thường cũng được.</p>
+        <ol>
+          {guide.prompts.map((q: any, k: number) => (
+            <li><span>{String(k + 1).padStart(2, '0')}</span><div class="g-cmd"><Cmd text={q.say} />{q.note && <p class="g-note">{q.note}</p>}</div></li>
+          ))}
+        </ol>
+      </section>
+    )}
+    {ready && guide?.issues?.length > 0 && (
+      <section class="steps-sec" id="xu-ly-loi">
+        <div class="label">Lỗi hay gặp</div>
+        <dl class="g-faq">
+          {guide.issues.map(([q, a]: [string, string]) => (<div><dt>{q}</dt><dd>{a}</dd></div>))}
+        </dl>
+      </section>
+    )}
+    {ready && guide?.tips?.length > 0 && (
+      <section class="steps-sec" id="meo">
+        <div class="label">Mẹo</div>
+        <ul class="g-tips">{guide.tips.map((t: string) => <li>{t}</li>)}</ul>
+      </section>
+    )}
+
     {m.credits && m.credits.length > 0 && <Credits credits={m.credits} />}
 
     <nav class="pn">
@@ -112,6 +140,14 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
     .fx-name{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .fx-desc{margin:4px 0 0;line-height:1.5;color:var(--ink)}
     .fx-new{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:0 5px;vertical-align:1px}
+    .g-note{margin:0;font-size:14px;color:var(--ink2);line-height:1.5}
+    .g-faq{margin:16px 0 0}
+    .g-faq>div{padding:16px 0;border-bottom:1px solid var(--line)}
+    .g-faq dt{font-weight:600;font-size:16px;margin:0 0 6px}
+    .g-faq dd{margin:0;font-size:15px;line-height:1.6;color:var(--ink)}
+    .g-tips{margin:16px 0 0;padding-left:20px;display:grid;gap:10px;font-size:15px;line-height:1.6}
+    .steps-sec .g-tips li{display:list-item;padding:0;border:0}
+    .g-cmd :global(.cmd code){white-space:normal;overflow-wrap:anywhere;line-height:1.5}
     .pn{margin-top:96px;display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid var(--line);padding-top:24px}
     .pn a{display:grid;gap:8px;font-family:var(--serif);font-size:22px}
   </style>
