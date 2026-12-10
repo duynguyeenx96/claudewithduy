@@ -10,6 +10,8 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
+  // Cron 03:00 giờ VN: xoá đơn chờ quá 3 ngày (worker/index.js scheduled).
+  "triggers": { "crons": ["0 20 * * *"] },
   "d1_databases": [
     { "binding": "DB", "database_name": "claudewithduy-shop", "database_id": "4658b351-0378-4e2b-82f4-6a5516fd6f49" }
   ],

@@ -1,5 +1,7 @@
 // Worker của site: /api/* xử lý ở đây, còn lại trả file tĩnh trong dist.
-//   POST /api/order          {pack, name, email, phone, agree}  -> tạo đơn + QR + secret (chỉ khi SALES_OPEN = "1" và gói có giá)
+//   POST /api/order          {pack, name, email, phone, agree, website}  -> tạo đơn + QR + secret (chỉ khi SALES_OPEN = "1" và gói có giá)
+//                            website = ô ẩn chặn bot; 429 khi một IP / cả site tạo quá nhiều đơn chờ
+//   cron hằng ngày           -> xoá đơn chờ quá 3 ngày
 //   GET  /api/order/:code?t=<secret>        -> trạng thái đơn; đã trả thì kèm link tải
 //   POST /api/sepay                          -> webhook SePay (Authorization: Apikey <SEPAY_WEBHOOK_KEY>)
 //   GET  /api/download/:token                -> tải zip của gói từ R2 (7 ngày, 5 lượt)
@@ -11,6 +13,12 @@ import { PRODUCTS } from './products.js';
 const CODE_RE = /CWD[A-Z0-9]{6}/;
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const LINK_DAYS = 7;
+// Chống spam form mua: cùng email + số điện thoại + gói còn đơn chờ trong REUSE_MIN phút thì trả lại đơn đó;
+// mỗi IP tối đa IP_MAX đơn chờ mỗi giờ, cả site tối đa ALL_MAX; đơn chờ quá PENDING_DAYS ngày bị cron xoá.
+const REUSE_MIN = 30;
+const IP_MAX = 5;
+const ALL_MAX = 300;
+const PENDING_DAYS = 3;
 // QR ủng hộ trên site (public/qr/bank.png) có sẵn nội dung "Ung ho Duy ly cafe".
 const DONATE_RE = /UNGHO|CAFE|COFFEE/;
 // Nhóm Zalo, giống site.zalo trong src/data/modules.json; ảnh QR lấy từ /qr/zalo.png của site.
@@ -53,18 +61,42 @@ async function createOrder(req, env) {
   if (!/^0\d{9,10}$/.test(phone)) return json({ error: 'số điện thoại không hợp lệ' }, 400);
   if (body.agree !== true) return json({ error: 'chưa đồng ý điều kiện' }, 400);
   if (!env.SEPAY_ACC || !env.SEPAY_BANK) return json({ error: 'chưa cấu hình tài khoản nhận' }, 503);
+  // Ô ẩn "website": người thật không thấy nên để trống, bot điền hết mọi ô.
+  if (String(body.website || '').trim()) return json({ error: 'thử lại' }, 400);
+  const reply = (code, secret, amount) => json({ code, secret, amount, qr: `https://qr.sepay.vn/img?acc=${encodeURIComponent(env.SEPAY_ACC)}&bank=${encodeURIComponent(env.SEPAY_BANK)}&amount=${amount}&des=${code}`, acc: env.SEPAY_ACC, bank: env.SEPAY_BANK });
+  // Bấm lại / gửi lại form: dùng đơn chờ cũ, không tạo đơn mới. Cần khớp cả email lẫn số điện thoại
+  // để người khác chỉ biết email không lấy được mã đơn của người mua.
+  const old = await env.DB.prepare(`SELECT code, secret, amount FROM orders WHERE pack = ? AND email = ? AND phone = ? AND status = 'pending' AND created_at > datetime('now', '-${REUSE_MIN} minutes') ORDER BY created_at DESC LIMIT 1`)
+    .bind(body.pack, email, phone).first();
+  if (old) return reply(old.code, old.secret, old.amount);
+  const ip = await ipKey(req);
+  const n = await env.DB.prepare("SELECT COUNT(*) AS all_n, SUM(ip = ?) AS ip_n FROM orders WHERE status = 'pending' AND created_at > datetime('now', '-1 hour')").bind(ip).first();
+  if ((n?.ip_n || 0) >= IP_MAX || (n?.all_n || 0) >= ALL_MAX) return json({ error: 'tạo nhiều đơn quá' }, 429);
   const secret = randHex(16);
   let code;
   for (let i = 0; i < 5; i++) {
     code = newCode();
-    const r = await env.DB.prepare('INSERT OR IGNORE INTO orders (code, pack, amount, email, secret, name, phone) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .bind(code, body.pack, p.price, email, secret, name, phone).run();
+    const r = await env.DB.prepare('INSERT OR IGNORE INTO orders (code, pack, amount, email, secret, name, phone, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(code, body.pack, p.price, email, secret, name, phone, ip).run();
     if (r.meta.changes) break;
     code = null;
   }
   if (!code) return json({ error: 'thử lại' }, 500);
-  const qr = `https://qr.sepay.vn/img?acc=${encodeURIComponent(env.SEPAY_ACC)}&bank=${encodeURIComponent(env.SEPAY_BANK)}&amount=${p.price}&des=${code}`;
-  return json({ code, secret, amount: p.price, qr, acc: env.SEPAY_ACC, bank: env.SEPAY_BANK });
+  return reply(code, secret, p.price);
+}
+
+// Không lưu IP thật: chỉ 16 ký tự đầu của SHA-256, đủ để đếm đơn theo IP.
+async function ipKey(req) {
+  const ip = req.headers.get('cf-connecting-ip') || '';
+  if (!ip) return null;
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`cwd:${ip}`));
+  return Array.from(new Uint8Array(h).slice(0, 8), x => x.toString(16).padStart(2, '0')).join('');
+}
+
+// Cron hằng ngày: xoá đơn chưa trả quá PENDING_DAYS ngày. Tiền về muộn cho đơn đã xoá vẫn được ghi ở payments và báo chủ shop.
+async function cleanup(env) {
+  const r = await env.DB.prepare(`DELETE FROM orders WHERE status = 'pending' AND created_at < datetime('now', '-${PENDING_DAYS} days')`).run();
+  console.log('cleanup: xoá', r.meta.changes, 'đơn chờ cũ');
 }
 
 async function getOrder(code, t, env) {
@@ -191,5 +223,8 @@ export default {
     if (m && req.method === 'GET') return download(m[1], env);
     if (pathname.startsWith('/api/')) return json({ error: 'not found' }, 404);
     return env.ASSETS.fetch(req);
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(cleanup(env));
   },
 };
