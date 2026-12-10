@@ -843,9 +843,12 @@ def fx_spotlight_type(c, e):
         m = c.m; cols = slice(max(0, int(c.fx - c.fw)), int(c.fx + c.fw)); rows = np.where((m[:, cols] > 0.5).mean(1) > 0.15)[0]
         return float(rows[0]) if len(rows) else c.fy - c.fw * 1.2
     ht = cached(e, 'ht', head_top)
+    gap = 60 if ht - 60 - H * 0.16 >= 90 else 30
     def glyphs():
-        top_lim = H * 0.16; avail = ht - 60 - top_lim
-        size = int(min(W * 0.82 / len(word), avail * 0.9, 230))
+        top_lim = H * 0.16; avail = ht - gap - top_lim
+        if avail < 90:  # đầu sát mép trên: cho chữ lấn vào vùng đỏ nhạt thay vì sập (kích thước âm)
+            avail = ht - gap - H * 0.07
+        size = int(max(56, min(W * 0.82 / max(1, len(word)), avail * 0.9, 230)))
         f = font('jp', size); out = []; asc, desc = f.getmetrics(); pad = int(size * 0.4)
         for ch in word:
             w, h = int(f.getlength(ch)) + 2 * pad, asc + desc + 2 * pad
@@ -861,7 +864,7 @@ def fx_spotlight_type(c, e):
         return out, size
     gl, size = cached(e, 'gl', glyphs)
     total = sum(adv for _, adv, _ in gl); x = W / 2 - total / 2
-    cy = ht - 60 - size * 0.55
+    cy = max(H * 0.07 + size * 0.55, ht - gap - size * 0.55)
     t0 = float(e.o.get('type_at', 0.2)); step = float(e.o.get('step', 0.17))
     k = clamp(c.lt / 0.3) * clamp((e.d - c.lt) / 0.2)
     for i, (im, adv, h) in enumerate(gl):

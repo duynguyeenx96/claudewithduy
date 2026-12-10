@@ -242,9 +242,14 @@ def on_head(c, h, e=None, tuck=0.3, ht=None):
     return max(top + hh / 2, ht + tuck * hh - hh / 2), sc
 
 
+DOT_BELOW = set('ạặậẹệịọộợụựỵẠẶẬẸỆỊỌỘỢỤỰỴ')
+
+
 def word_spot(c, h, e=None, tuck=0.3):
     """(cy, scale, behind) cho chữ to: ngay trên đỉnh đầu, giấu chân chữ sau tóc. Quay cận sát tới mức trên đầu hết chỗ
     thì chữ giấu sau đầu là không đọc được: đưa ra PHÍA TRƯỚC, ngay dưới cằm (behind=False, gọi place với guard=True để né mặt)."""
+    if e is not None and set(str(e.o.get('text', ''))) & DOT_BELOW:
+        tuck = min(tuck, 0.08)  # dấu nặng (ạ, ự…) nằm ở chân chữ: giấu chân sau tóc thì "DỰNG" thành "DƯNG"
     ht = head_top(c, e)
     if (ht - c.H * SAFE['hard_top']) / max(1.0, h * (1 - tuck)) >= 0.6:
         cy, sc = on_head(c, h, None, tuck, ht); return cy, sc, True
@@ -2037,7 +2042,8 @@ def fx_over_the_shoulder_zoom(c, e):
     k1 = clamp((p - 0.42) / 0.065) * (1 - clamp((p - 0.66) / 0.055)); k2 = clamp((p - 0.84) / 0.065)
     if k1 <= 0 and k2 <= 0: return
     me, m = c.img.copy(), c.m[..., None]
-    a, b = (e.o.get('text') or 'Views · this reel|Top reels · total').split('|')[:2]
+    parts = (e.o.get('text') or 'Views · this reel|Top reels · total').split('|')
+    a, b = parts[0], (parts[1] if len(parts) > 1 else 'Top reels · total')  # chỉ 1 dòng: thẻ thứ 2 dùng nhãn mặc định
     va, vb = (str(e.o.get('to') or '197K|672K')).split('|')[:2]
     glass_graph(c, c.W * 0.43, c.H * 0.255, k1, clamp((p - 0.45) / 0.17), a, va, 'line')
     glass_graph(c, c.W * 0.57, c.H * 0.255, k2, clamp((p - 0.86) / 0.14), b, vb, 'bars')

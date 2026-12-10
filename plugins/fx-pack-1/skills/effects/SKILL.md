@@ -102,6 +102,14 @@ A single effect needs no plan: `$PY custom/fx_vi.py orbit <video> <out.mp4> --st
 | 56 | `type-caption` | A tall white caption types itself across your chest letter by letter, in time with your words (1 to 2 lines) | `text` (the whole line), `at` (video seconds when each word starts, `;`, from `words.py`) |
 | 57 | `star-list` | Two or three short lines, each with a `*` bullet, type in one by one as you say them | `text` (lines with `\|`), `at` (video seconds when each line starts, `;`) |
 | 58 | `echo-wall` | The wall behind you darkens and turns into one word repeated row after row in glowing purple, rows sliding opposite ways, with a punch-in | `text` (1 word), `color`, `rows` (default 6), `zoom` (default 1.25, `1` = no punch-in) |
+| 59 | `cinema` | Documentary cover: B&W you, a glowing circle behind, a big headline bouncing in letter by letter over a drifting watermark, film grain | `text` (lines with `\|`), `palette` (`red`, `lemon`), `bg` (`beige`, `room`), `kicker`, `watermark` |
+| 60 | `cinema-v1` | Older look of cinema: B&W you, a glowing circle, a big headline punching in, film grain | `text`, `palette`, `top` (0-1, headline height; 0.03 for tight close-ups) |
+| 61 | `split-graph` | A top card pops in with a 7-bar chart that springs up, numbers count, the No.1 bar glows with a crown; you move to the bottom half | `text` (title), `values` (7 numbers with `,`), `unit`, `palette` (`neon`, `lemon`) |
+| 62 | `split-graph-v1` | Older look of split-graph: bars grow one by one with counting numbers | `text`, `values`, `unit` |
+| 63 | `editor` | A full video-editor screen around you: viewer, timecode, tools, inspector sliders, a 6-track timeline with a moving playhead | `text` (title) |
+| 64 | `spotlight-type` | The room goes dark and a crisp word types itself in above your head, one letter at a time | `text`, `color`, `step` (seconds per letter), `type_at` |
+| 65 | `spotlight-neon` | The room goes dark and a glowing neon word switches on letter by letter behind you, with bloom and wall spill | `text`, `step` (seconds per letter), `type_at` |
+| 66 | `gold-collage` | Black and white you over a dark room, a giant metallic gold word staggers in behind you with a shine sweep, kinetic lines beside you | `text`, `lines` (with `\|`), `tag` |
 
 **Named looks** (same effect, a fancier look; they don't add to the count):
 - `glitter-spotlight` = `spotlight` with `look=sparkle`: the room goes dark, golden rays burst from behind your head, a big gold word with a shine sweep, twinkling sparkles and a glow around you. `text` (the word), `color`, `push`.

@@ -66,8 +66,13 @@ def words_for(fx, plan, pdir):
     """Words inside the effect window, times relative to effect start. Source: fx.words or plan.transcript."""
     ws = fx.get("words")
     if ws is None and plan.get("transcript"):
-        allw = json.load(open(os.path.join(pdir, plan["transcript"]) if not os.path.isabs(plan["transcript"])
-                              else plan["transcript"], encoding="utf8"))
+        t = plan["transcript"]
+        if not os.path.isabs(t):  # tương đối: cạnh plan.json trước, rồi tới thư mục project
+            t = next((p for p in (os.path.join(plan.get("_dir", pdir), t), os.path.join(pdir, t)) if os.path.exists(p)),
+                     os.path.join(pdir, t))
+        allw = json.load(open(t, encoding="utf8"))
+        if isinstance(allw, dict):  # nhận cả dạng {"words": [...]}
+            allw = allw.get("words", [])
         t0, t1 = float(fx["start"]), float(fx["start"]) + fx["dur"]
         ws = [{"text": w["text"], "start": round(w["start"] - t0, 3), "end": round(w["end"] - t0, 3)}
               for w in allw if t0 <= w["start"] < t1]
@@ -131,6 +136,7 @@ def main():
         sys.exit(__doc__)
     aroll, plan_path, pdir = os.path.abspath(a[0]), os.path.abspath(a[1]), os.path.abspath(a[2])
     plan = json.load(open(plan_path, encoding="utf8"))
+    plan["_dir"] = os.path.dirname(plan_path)
     recipes = json.load(open(os.path.join(SKILL, "recipes.json"), encoding="utf8"))["recipes"]
     os.makedirs(os.path.join(pdir, "assets"), exist_ok=True)
     os.makedirs(os.path.join(pdir, "compositions", "fx"), exist_ok=True)
