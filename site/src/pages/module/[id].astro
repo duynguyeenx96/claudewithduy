@@ -18,6 +18,7 @@ const next = modules[(i + 1) % modules.length];
 const ready = m.status === 'ready';
 const fxWith = (m.effects ?? []).filter(e => fxVideo(e.fx));
 const fxNo = (m.effects ?? []).filter(e => !fxVideo(e.fx));
+const FX_PAGE = 10;  // 2026-12-10: 50 video cùng trang thì Chrome hết suất phát, video sau đứng hình -> chia trang, chỉ trang đang xem nạp video
 const appLd = {
   '@type': 'SoftwareApplication', name: m.name, description: m.desc, applicationCategory: 'MultimediaApplication',
   operatingSystem: (m.skill as any)?.only === 'macos' ? 'macOS' : 'macOS, Windows, Linux',
@@ -53,18 +54,29 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
         <div class="label">{m.effects.length} hiệu ứng{fxWith.length > 0 && ` · ${fxWith.length} có video mẫu`}</div>
         <p class="fx-hint">Gõ tên hiệu ứng (chữ màu cam) khi nhờ Claude, hoặc mô tả bằng lời. Đánh dấu <span class="fx-new">thêm</span> là hiệu ứng lấy từ một gói khác, không có trong repo gốc claude-video-effects.</p>
         {fxWith.length > 0 && (
-          <ol class="fx-grid">
-            {fxWith.map(e => (
-              <li>
-                <div class="vframe dark fx-v" data-demo>
-                  <video src={u(fxVideo(e.fx)!)} muted loop playsinline preload="metadata" data-audio=""></video>
-                  <SoundBtn />
-                </div>
-                <p class="fx-name"><code class="inl">{e.fx}</code>{e.extra && <span class="fx-new">thêm</span>}</p>
-                <p class="fx-desc">{e.desc}</p>
-              </li>
-            ))}
-          </ol>
+          <div class="fx-pages" data-fx-pages data-size={FX_PAGE}>
+            <ol class="fx-grid">
+              {fxWith.map((e, k) => (
+                <li data-pg={Math.floor(k / FX_PAGE)} hidden={k >= FX_PAGE}>
+                  <div class="vframe dark fx-v" data-demo>
+                    <video data-src={u(fxVideo(e.fx)!)} muted loop playsinline preload="none" data-audio=""></video>
+                    <SoundBtn />
+                  </div>
+                  <p class="fx-name"><code class="inl">{e.fx}</code>{e.extra && <span class="fx-new">thêm</span>}</p>
+                  <p class="fx-desc">{e.desc}</p>
+                </li>
+              ))}
+            </ol>
+            {fxWith.length > FX_PAGE && (
+              <nav class="fx-pager" aria-label="Trang hiệu ứng">
+                <button type="button" data-go="prev" aria-label="Trang trước">‹</button>
+                {Array.from({ length: Math.ceil(fxWith.length / FX_PAGE) }, (_, i) => (
+                  <button type="button" data-go={i} aria-current={i === 0 ? 'page' : undefined}>{i + 1}</button>
+                ))}
+                <button type="button" data-go="next" aria-label="Trang sau">›</button>
+              </nav>
+            )}
+          </div>
         )}
         {fxNo.length > 0 && (
           <ol class="fx-list">
@@ -160,6 +172,10 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
     .steps-sec .fx-grid li{display:block;padding:0;border:0;font-size:15px}
     .fx-v{aspect-ratio:9/16;width:100%;margin-bottom:10px}
     .fx-v video{width:100%;height:100%;object-fit:cover}
+    .fx-pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:28px 0 8px}
+    .fx-pager button{min-width:40px;height:40px;padding:0 10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-family:var(--mono);font-size:14px;border-radius:4px;cursor:pointer}
+    .fx-pager button:hover{border-color:var(--ink)}
+    .fx-pager button[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
     .fx-name{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .fx-desc{margin:4px 0 0;line-height:1.5;color:var(--ink)}
     .fx-new{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:0 5px;vertical-align:1px}
@@ -174,4 +190,29 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
     .pn{margin-top:96px;display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid var(--line);padding-top:24px}
     .pn a{display:grid;gap:8px;font-family:var(--serif);font-size:22px}
   </style>
+
+<script>
+  // Phân trang video hiệu ứng: chỉ trang đang xem có src (nạp + tự phát qua [data-demo] ở Base), trang khác gỡ src để trả suất giải mã.
+  document.querySelectorAll<HTMLElement>('[data-fx-pages]').forEach(box => {
+    const items = [...box.querySelectorAll<HTMLElement>('li[data-pg]')];
+    const btns = [...box.querySelectorAll<HTMLButtonElement>('[data-go]')];
+    const n = Math.max(...items.map(li => +li.dataset.pg!)) + 1;
+    let cur = 0;
+    const show = (p: number, scroll: boolean) => {
+      cur = Math.min(n - 1, Math.max(0, p));
+      items.forEach(li => {
+        const on = +li.dataset.pg! === cur; li.hidden = !on;
+        const v = li.querySelector('video')!;
+        if (on && !v.getAttribute('src')) { v.src = v.dataset.src!; v.preload = 'metadata'; }
+        if (!on && v.getAttribute('src')) { v.pause(); v.muted = true; v.removeAttribute('src'); v.load(); }
+      });
+      btns.forEach(b => { if (/^\d+$/.test(b.dataset.go!)) b.toggleAttribute('aria-current', +b.dataset.go! === cur); if (b.hasAttribute('aria-current')) b.setAttribute('aria-current', 'page'); });
+      if (scroll) box.closest('section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // video vừa hiện đã nằm trong màn hình thì Base không bắn lại sự kiện: tự phát luôn
+      requestAnimationFrame(() => items.forEach(li => { if (!li.hidden) { const v = li.querySelector('video')!; const r = v.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) v.play().catch(() => {}); } }));
+    };
+    btns.forEach(b => b.addEventListener('click', () => show(b.dataset.go === 'prev' ? cur - 1 : b.dataset.go === 'next' ? cur + 1 : +b.dataset.go!, true)));
+    show(0, false);
+  });
+</script>
 </Base>
