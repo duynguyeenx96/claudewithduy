@@ -34,3 +34,6 @@ tools/tracker_sheet.py
 
 # kịch bản quay: chỉ để trên Drive (sheet công việc) hoặc claudewithduy-pro/refs, không đưa lên repo công khai
 QUAY-*.md
+
+# video site: nguồn trên máy, tải lên bucket media bằng tools/media_sync.py
+site/media/

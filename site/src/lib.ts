@@ -1,4 +1,5 @@
 import data from './data/modules.json';
+import media from './data/media.json';
 
 export type Mod = (typeof data.modules)[number] & {
   skill?: { req: string[]; cmd: string; plugin?: string; note?: string; only?: string };
@@ -31,10 +32,19 @@ export const moduleRepos = (() => {
   return [...m.values()];
 })();
 
-/** Đường dẫn nội bộ có tính base (GitHub Pages dạng /claudewithduy/). */
+/** Video nằm trên domain media riêng (tools/media_sync.py tải lên), gắn ?v=<mã băm> để dựng lại cùng tên vẫn lấy bản mới. */
+export const MEDIA = 'https://media.claudewithduy.io.vn';
+
+/** Đường dẫn nội bộ có tính base (GitHub Pages dạng /claudewithduy/); videos/* trỏ sang domain media. */
 export function u(path: string) {
+  const p = path.replace(/^\//, '');
+  if (p.startsWith('videos/')) {
+    const v = (media as Record<string, string>)[p];
+    if (!v) throw new Error(`Thiếu video trong media.json: ${p} (đặt vào site/media/${p} rồi chạy tools/media_sync.py)`);
+    return `${MEDIA}/${p}?v=${v}`;
+  }
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  return `${base}/${path.replace(/^\//, '')}`;
+  return `${base}/${p}`;
 }
 
 export const repoUrl = `https://github.com/${site.github}`;
