@@ -26,7 +26,7 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
 <Base title="Claude with Duy: skill dựng video miễn phí cho Claude Code" description={`Skill và tool dựng video miễn phí chạy trên máy cho Claude Code: ${nFx} hiệu ứng người nói, chuẩn hoá giọng -16 LUFS, xoá logo Gemini/Veo, video BĐS 3D.`} image="og.jpg" ld={[faqLd]}>
 
 <section id="top" class="wrap hero">
-  <div class="hero-txt" data-r>
+  <div class="hero-txt">
     <div class="label" style="margin-bottom:24px">Claude with Duy / {pad(items.length)} module, {pad(readyN)} dùng được ngay</div>
     <h1 class="h1 hero-h1">Nói với <span class="accent">Claude</span> bạn muốn làm video như thế nào!</h1>
     <p class="lead" style="margin:0 0 32px">Skill cho Claude Code và tool chạy local, tách ra từ flow dựng video mình dùng hằng ngày.</p>
@@ -35,7 +35,7 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
       <a class="btn" href="#cach-cai">Cách cài</a>
     </div>
   </div>
-  <div class="vframe dark hero-vid" data-demo data-r>
+  <div class="vframe dark hero-vid" data-demo>
     <video src={u('videos/modules/site-intro.mp4')} muted loop playsinline autoplay preload="metadata" data-audio></video>
     <SoundBtn />
   </div>
@@ -278,7 +278,7 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
   .toc ol ol a{padding-left:26px}
   .toc a:hover{color:var(--ink)}
   .toc a.on{color:var(--ink);border-left-color:var(--accent)}
-  .toc a.on span{color:var(--accent)}
+  .toc a.on span{color:var(--accent-t)}
   .fx-packs{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:6px;font-size:15px}
   .fx-packs a{color:inherit}
   .fx-packs a:hover{color:var(--accent)}
@@ -308,10 +308,10 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
   .two>*{min-width:0}
   .steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
   .steps li{display:grid;grid-template-columns:48px 1fr;padding:14px 0;border-bottom:1px solid var(--line2);font-size:16px;line-height:1.5}
-  .steps li>span{font-family:var(--mono);font-size:13px;color:var(--accent);padding-top:2px}
+  .steps li>span{font-family:var(--mono);font-size:13px;color:var(--accent-t);padding-top:2px}
   .sub{font-family:var(--serif);font-weight:500;font-size:24px;margin:0 0 12px}
   .p{font-size:16px;line-height:1.6;color:var(--ink2);margin:0}
-  .inl{font-family:var(--mono);font-size:13px;color:var(--accent);background:var(--bg2);padding:1px 6px;border-radius:3px}
+  .inl{font-family:var(--mono);font-size:13px;color:var(--accent-t);background:var(--bg2);padding:1px 6px;border-radius:3px}
   .rq-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0;border-top:1px solid var(--ink)}
   .rq-plans>div{padding:20px 20px 24px 0;border-bottom:1px solid var(--line)}
   .rq-plans h4{font-family:var(--serif);font-weight:500;font-size:20px;margin:8px 0}

@@ -265,7 +265,7 @@ const cfg = { prods: priced, apps: { ios: bankApps.ios, android: bankApps.androi
     .gets li::before{content:'✓';position:absolute;left:0;color:var(--accent);font-weight:700}
     .card{flex:1 1 400px;max-width:520px;min-width:0;background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:32px 28px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgba(60,40,10,.06)}
     @media (max-width:520px){.card{padding:24px 18px;border-radius:12px}}
-    .kicker{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:500}
+    .kicker{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-t);font-weight:500}
     .ct{font-family:var(--serif);font-weight:600;font-size:28px;margin:6px 0 12px}
     label{font-weight:600;font-size:15px;margin-top:10px}
     .card input:not([type=checkbox]){font:inherit;font-size:16px;padding:14px 16px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
@@ -273,7 +273,7 @@ const cfg = { prods: priced, apps: { ios: bankApps.ios, android: bankApps.androi
     .hint{margin:0;font-size:13px;color:var(--mute)}
     .agree{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--ink2);margin-top:16px;cursor:pointer}
     .agree input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent)}
-    .agree a{color:var(--accent)}
+    .agree a{color:var(--accent-t)}
     .err{margin:4px 0 0;min-height:20px;font-size:14px;color:#b42318}
     .pay-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:16px 20px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:600 17px/1.2 var(--sans);cursor:pointer;box-shadow:0 8px 20px rgba(217,83,30,.22)}
     .pay-btn:hover{filter:brightness(1.05)}
@@ -295,7 +295,7 @@ const cfg = { prods: priced, apps: { ios: bankApps.ios, android: bankApps.androi
     dl div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
     dt{color:var(--mute);font-size:14px;flex:none}
     dd{margin:0;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;text-align:right;overflow-wrap:anywhere}
-    dl .hl dd b{color:var(--accent);font-size:16px}
+    dl .hl dd b{color:var(--accent-t);font-size:16px}
     .cp{font:inherit;font-size:11px;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:3px 8px;cursor:pointer;flex:none}
     .wait{display:flex;align-items:center;gap:10px;margin:20px 0 12px;font-weight:600}
     .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);animation:pulse 1.2s ease-in-out infinite}
