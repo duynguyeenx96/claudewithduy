@@ -53,6 +53,9 @@ export const fxVideo = (fx: string) => ((media as Record<string, string>)[`video
 export const repoUrl = `https://github.com/${site.github}`;
 export const marketplaceAdd = `/plugin marketplace add ${site.github}`;
 export const pluginInstall = (p: string) => `/plugin install ${p}@${site.marketplace}`;
+// Cập nhật tay (chạy trong Terminal, theo docs Claude Code "discover-plugins"): làm mới kho rồi cập nhật plugin, mở lại Claude Code.
+export const marketplaceUpdate = `claude plugin marketplace update ${site.marketplace}`;
+export const pluginUpdate = (p: string) => `claude plugin update ${p}@${site.marketplace}`;
 export const toolZip = (z: string) => `${repoUrl}/releases/latest/download/${z}.zip`;
 export const sourceUrl = (m: Mod) =>
   m.skill?.plugin ? `${repoUrl}/tree/main/plugins/${m.skill.plugin}` : m.tool?.zip ? `${repoUrl}/tree/main/tools/${m.tool.zip}` : repoUrl;

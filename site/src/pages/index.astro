@@ -134,6 +134,7 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
         <Cmd text={marketplaceAdd} />
         <Cmd text={pluginInstall(firstPlugin)} />
       </div>
+      <p class="p" style="margin-bottom:20px">Muốn tự nhận hiệu ứng mới: gõ <code class="inl">/plugin</code>, sang tab <b>Marketplaces</b>, chọn <code class="inl">{site.marketplace}</code> và bật auto-update (kho ngoài Anthropic mặc định tắt).</p>
       <div class="term">
         <div class="bar">skill / Claude Code</div>
         <pre><span>$ claude</span>

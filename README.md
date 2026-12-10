@@ -18,7 +18,16 @@ Các skill và tool dựng video tách ra từ flow riêng, đóng gói để ai
 | `capcut-edit` | Auto-edit project CapCut: text theo lời thoại, SFX | chỉ macOS |
 | `bds-studio` | Bộ video BĐS 9:16, mỗi tập ~1 phút: giới thiệu dự án, chủ đầu tư, vị trí (bản đồ 3D), hiện trạng, pháp lý, giá và vay, so sánh, môi trường sống, hạ tầng | mọi HĐH (cần Node.js, Python 3, FFmpeg) |
 
-Cập nhật: `/plugin update`.
+### Cập nhật
+
+Kho ngoài Anthropic mặc định **không** tự cập nhật. Bật một lần: trong Claude Code gõ `/plugin`, sang tab **Marketplaces**, chọn `claudewithduy`, bật auto-update. Có bản mới Claude Code tự tải; thấy báo `Plugin updated` thì gõ `/reload-plugins` hoặc mở lại Claude Code.
+
+Cập nhật tay (Terminal), rồi mở lại Claude Code:
+
+```
+claude plugin marketplace update claudewithduy
+claude plugin update fx-pack-1@claudewithduy
+```
 
 ## Tool (kéo thả trên trình duyệt)
 

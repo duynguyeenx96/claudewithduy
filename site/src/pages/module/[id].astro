@@ -6,7 +6,7 @@ import Feature from '../../components/Feature.astro';
 import Cmd from '../../components/Cmd.astro';
 import Credits from '../../components/Credits.astro';
 import SoundBtn from '../../components/SoundBtn.astro';
-import { modules, templates, u, marketplaceAdd, pluginInstall, guideOf, fxVideo, type Mod } from '../../lib';
+import { modules, templates, site, u, marketplaceAdd, pluginInstall, marketplaceUpdate, pluginUpdate, guideOf, fxVideo, type Mod } from '../../lib';
 
 export function getStaticPaths() {
   return modules.map(m => ({ params: { id: m.id }, props: { m } }));
@@ -97,6 +97,11 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
           <li><span>01</span><div>Thêm marketplace (một lần):<Cmd text={marketplaceAdd} /></div></li>
           <li><span>02</span><div>Cài:<Cmd text={pluginInstall(m.skill.plugin)} /></div></li>
           <li><span>03</span><div>Gõ <code class="inl">{m.skill.cmd}</code> hoặc nói việc cần làm.</div></li>
+        </ol>
+        <div class="label" style="margin-top:32px">Cập nhật</div>
+        <ol>
+          <li><span>01</span><div>Bật tự cập nhật (một lần): trong Claude Code gõ <code class="inl">/plugin</code>, sang tab <b>Marketplaces</b>, chọn <code class="inl">{site.marketplace}</code> rồi bật auto-update. Có bản mới, Claude Code tự tải; thấy báo <code class="inl">Plugin updated</code> thì gõ <code class="inl">/reload-plugins</code> hoặc mở lại Claude Code.</div></li>
+          <li><span>02</span><div>Hoặc cập nhật tay trong Terminal, rồi mở lại Claude Code:<Cmd text={marketplaceUpdate} /><Cmd text={pluginUpdate(m.skill.plugin)} /></div></li>
         </ol>
       </section>
     )}
