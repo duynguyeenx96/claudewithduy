@@ -5,9 +5,9 @@ import { policies } from '../data/policies';
 const owner = (site as any).owner as Record<string, string>;
 import SocialFab from '../components/SocialFab.astro';
 import DonateQR from '../components/DonateQR.astro';
-interface Props { title: string; description: string; current?: 'module' | 'template' | 'fx' | 'repo' | 'install'; image?: string; noindex?: boolean; bare?: boolean }
+interface Props { title: string; description: string; current?: 'module' | 'template' | 'fx' | 'repo' | 'install'; image?: string; noindex?: boolean; bare?: boolean; ld?: object[] }
 // bare: bỏ nút nổi và QR ủng hộ (trang mua: tránh đè nút Chép và quét nhầm QR ủng hộ thay vì QR đơn).
-const { title, description, current, image, noindex, bare } = Astro.props;
+const { title, description, current, image, noindex, bare, ld = [] } = Astro.props;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const ogImage = image && Astro.site ? new URL(u(image), Astro.site).href : undefined;
 ---
@@ -40,6 +40,7 @@ const ogImage = image && Astro.site ? new URL(u(image), Astro.site).href : undef
       ],
     })} />
   )}
+  {ld.length > 0 && <script type="application/ld+json" is:inline set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': ld })} />}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Anton&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap&subset=vietnamese" rel="stylesheet" />

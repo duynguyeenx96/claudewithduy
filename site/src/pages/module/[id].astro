@@ -15,9 +15,15 @@ const i = modules.indexOf(m);
 const prev = modules[(i - 1 + modules.length) % modules.length];
 const next = modules[(i + 1) % modules.length];
 const ready = m.status === 'ready';
+const appLd = {
+  '@type': 'SoftwareApplication', name: m.name, description: m.desc, applicationCategory: 'MultimediaApplication',
+  operatingSystem: (m.skill as any)?.only === 'macos' ? 'macOS' : 'macOS, Windows, Linux',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
+  url: Astro.site ? new URL(u(`module/${m.id}/`), Astro.site).href : undefined,
+};
 const styleCount = templates.filter(t => t.topic === m.name).length;
 ---
-<Base title={`${m.name}: Claude with Duy`} description={m.desc} current="module">
+<Base title={`${m.name}: Claude with Duy`} description={m.desc} current="module" ld={[appLd]}>
   <article class="wrap" style="padding-top:64px;padding-bottom:96px">
     <a class="label" href={u('#module')}>← Tất cả module</a>
     <div class="head">

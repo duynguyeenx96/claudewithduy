@@ -1,6 +1,6 @@
 ---
 import Cmd from './Cmd.astro';
-import { type Mod, pluginInstall, toolZip, sourceUrl } from '../lib';
+import { type Mod, pluginInstall, marketplaceAdd, toolZip, sourceUrl } from '../lib';
 interface Props { m: Mod; full?: boolean }
 const { m, full = false } = Astro.props;
 const soon = m.status !== 'ready';
@@ -12,6 +12,9 @@ const osName: Record<string, string> = { macos: 'macOS', windows: 'Windows', lin
       <div class="blk-head"><span>SKILL</span><span>Plugin cho Claude Code</span></div>
       {soon ? null : (
         <>
+          {!full && <p class="blk-line blk-first">Lần đầu, thêm marketplace:</p>}
+          {!full && <Cmd text={marketplaceAdd} />}
+          {!full && <p class="blk-line blk-first">Rồi cài:</p>}
           <Cmd text={pluginInstall(m.skill.plugin!)} />
           {full && <p class="blk-line">Gọi: <code class="inl">{m.skill.cmd}</code></p>}
         </>
@@ -37,6 +40,7 @@ const osName: Record<string, string> = { macos: 'macOS', windows: 'Windows', lin
 {full && !soon && <p style="margin:16px 0 0;font-size:14px"><a href={sourceUrl(m)} target="_blank" rel="noopener">Xem mã nguồn trên GitHub →</a></p>}
 
 <style>
+  .blk-first{margin:6px 0 4px;font-size:13px;color:var(--ink2)}
   .blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:24px}
   .blk{border:1px solid var(--line2);border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
   .blk-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--mute)}
