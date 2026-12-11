@@ -91,20 +91,6 @@
     "title": "kenney-interface-click-001",
     "dur": 0.1,
     "peak_t": 0.0
-   },
-   {
-    "file": "click-03.m4a",
-    "id": "click/kenney-interface-select-001.ogg",
-    "title": "kenney-interface-select-001",
-    "dur": 0.04,
-    "peak_t": 0.0
-   },
-   {
-    "file": "click-04.m4a",
-    "id": "click/kenney-interface-toggle-001.ogg",
-    "title": "kenney-interface-toggle-001",
-    "dur": 0.1,
-    "peak_t": 0.0
    }
   ]
  },
@@ -162,33 +148,6 @@
    }
   ]
  },
- "impact": {
-  "vol": 0.501,
-  "anchor": "peak",
-  "files": [
-   {
-    "file": "impact-02.m4a",
-    "id": "impact/fs745291.ogg",
-    "title": "fs745291",
-    "dur": 0.22,
-    "peak_t": 0.0
-   },
-   {
-    "file": "impact-03.m4a",
-    "id": "impact/kenney-impact-impactpunch-heavy-000.ogg",
-    "title": "kenney-impact-impactpunch-heavy-000",
-    "dur": 0.43,
-    "peak_t": 0.05
-   },
-   {
-    "file": "impact-04.m4a",
-    "id": "impact/kenney-impact-impactsoft-heavy-000.ogg",
-    "title": "kenney-impact-impactsoft-heavy-000",
-    "dur": 0.51,
-    "peak_t": 0.0
-   }
-  ]
- },
  "riser": {
   "vol": 0.251,
   "anchor": "end",
@@ -206,13 +165,6 @@
     "title": "fs-685256-riser-sound-effect-short-wav",
     "dur": 2.24,
     "peak_t": 2.09
-   },
-   {
-    "file": "riser-04.m4a",
-    "id": "riser/kenney-digital-powerup1.ogg",
-    "title": "kenney-digital-powerup1",
-    "dur": 0.96,
-    "peak_t": 0.01
    }
   ]
  },
@@ -226,20 +178,6 @@
     "title": "kenney-interface-glitch-002",
     "dur": 0.03,
     "peak_t": 0.0
-   },
-   {
-    "file": "glitch-02.m4a",
-    "id": "glitch/kenney-sci-computernoise-000.ogg",
-    "title": "kenney-sci-computernoise-000",
-    "dur": 0.9,
-    "peak_t": 0.61
-   },
-   {
-    "file": "glitch-03.m4a",
-    "id": "glitch/fs-144546-touchs-wav.ogg",
-    "title": "fs-144546-touchs-wav",
-    "dur": 0.9,
-    "peak_t": 0.14
    }
   ]
  },
@@ -247,13 +185,6 @@
   "vol": 0.251,
   "anchor": "start",
   "files": [
-   {
-    "file": "ding-01.m4a",
-    "id": "ding/fs-571513-soft-notifications-bell-ding-d.ogg",
-    "title": "fs-571513-soft-notifications-bell-ding-d",
-    "dur": 0.7,
-    "peak_t": 0.15
-   },
    {
     "file": "ding-02.m4a",
     "id": "ding/fs-634690-lil-pip.ogg",
@@ -267,13 +198,6 @@
     "title": "kenney-interface-confirmation-001",
     "dur": 0.29,
     "peak_t": 0.01
-   },
-   {
-    "file": "ding-04.m4a",
-    "id": "ding/kenney-interface-glass-001.ogg",
-    "title": "kenney-interface-glass-001",
-    "dur": 0.24,
-    "peak_t": 0.0
    }
   ]
  },
@@ -408,60 +332,6 @@
     "id": "kenney/casino-audio/Audio/chips-collide-1.ogg",
     "title": "chips-collide-1",
     "dur": 0.09,
-    "peak_t": 0.0
-   }
-  ]
- },
- "chat": {
-  "vol": 0.224,
-  "anchor": "start",
-  "files": [
-   {
-    "file": "chat-01.m4a",
-    "id": "pop/kenney-interface-pluck-001.ogg",
-    "title": "kenney-interface-pluck-001",
-    "dur": 0.09,
-    "peak_t": 0.0
-   },
-   {
-    "file": "chat-02.m4a",
-    "id": "pop/kenney-interface-pluck-002.ogg",
-    "title": "kenney-interface-pluck-002",
-    "dur": 0.12,
-    "peak_t": 0.0
-   },
-   {
-    "file": "chat-03.m4a",
-    "id": "pop/kenney-interface-maximize-001.ogg",
-    "title": "kenney-interface-maximize-001",
-    "dur": 0.26,
-    "peak_t": 0.25
-   }
-  ]
- },
- "error": {
-  "vol": 0.2,
-  "anchor": "start",
-  "files": [
-   {
-    "file": "error-01.m4a",
-    "id": "kenney/interface-sounds/Audio/error_001.ogg",
-    "title": "error_001",
-    "dur": 0.16,
-    "peak_t": 0.06
-   },
-   {
-    "file": "error-02.m4a",
-    "id": "kenney/interface-sounds/Audio/error_002.ogg",
-    "title": "error_002",
-    "dur": 0.17,
-    "peak_t": 0.0
-   },
-   {
-    "file": "error-03.m4a",
-    "id": "kenney/interface-sounds/Audio/error_004.ogg",
-    "title": "error_004",
-    "dur": 0.11,
     "peak_t": 0.0
    }
   ]

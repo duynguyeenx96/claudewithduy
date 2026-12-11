@@ -176,7 +176,7 @@ def main():
         amap = '[am]'
     elif a.sfx or a.sfx_out:
         t1 = hold / fps; t2 = (hold / fps + dur - n / fps) if fast else (d_in + dur + settle / fps)
-        cues = ([('glitch-01', t1)] if a.sfx else []) + ([('glitch-02', t2)] if a.sfx_out else [])
+        cues = ([('glitch-01', t1)] if a.sfx else []) + ([('glitch-01', t2)] if a.sfx_out else [])
         labels = ''
         for k, (name, t) in enumerate(cues):
             inputs += ['-i', os.path.join(SFX, name + '.m4a')]
