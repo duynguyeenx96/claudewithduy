@@ -5,7 +5,7 @@ import BeforeAfter from '../components/BeforeAfter.astro';
 import Feature from '../components/Feature.astro';
 import Cmd from '../components/Cmd.astro';
 import SoundBtn from '../components/SoundBtn.astro';
-import { requirements as rq, modules, fxFree, fxPro, flow, site, u, pad, kinds, marketplaceAdd, pluginInstall, repoUrl, social, socialIcons as icons } from '../lib';
+import { requirements as rq, modules, fxFree, fxPro, flow, site, u, pad, kinds, marketplaceAdd, pluginInstall, repoUrl, social, socialIcons as icons, fxVideo } from '../lib';
 
 const ready = modules.filter(m => m.status === 'ready').length;
 // 6 gói FX Free gộp thành 1 thẻ dẫn sang tab FX Pack
@@ -21,6 +21,12 @@ const faq: [string, string][] = [
   ['Cập nhật thế nào?', 'Skill: gõ /plugin update trong Claude Code. Tool: tải lại file .zip mới.'],
 ];
 const faqLd = { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+// Dải hiệu ứng ngay dưới hero (2026-12-12): người xem dừng vì kết quả, nên cho xem video mẫu trước mọi thứ khác.
+const fxPick = ['orbit', 'spotlight', 'backdrop-word', 'paper-word', 'carousel-spin', 'cover-star', 'caption-karaoke', 'light-leak'];
+const fxShow = fxPick.flatMap(fx => {
+  const pack = fxFull.find(f => f.effects?.some(e => e.fx === fx));
+  return pack && fxVideo(fx) ? [{ fx, pack }] : [];
+});
 const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pack-1';
 ---
 <Base title="Claude with Duy: skill dựng video miễn phí cho Claude Code" description={`Skill và tool dựng video miễn phí chạy trên máy cho Claude Code: ${nFx} hiệu ứng người nói, chuẩn hoá giọng -16 LUFS, xoá logo Gemini/Veo, video BĐS 3D.`} image="og.jpg" ld={[faqLd]}>
@@ -41,10 +47,28 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
   </div>
 </section>
 
+<section id="hieu-ung" class="wrap fx-strip">
+  <div class="label" data-r>01 / Hiệu ứng</div>
+  <div class="fx-head" data-r>
+    <h2 class="h2">Xem trước, cài sau</h2>
+    <p class="p">{nFx} hiệu ứng miễn phí cho video người nói, cái nào cũng có video mẫu. Nói tên hiệu ứng với Claude là xong.</p>
+  </div>
+  <ol class="fx-strip-grid" data-fx-lazy data-r>
+    {fxShow.map(x => (
+      <li>
+        <a href={u(`module/${x.pack.id}/#hieu-ung`)} class="vframe dark fx-v" data-demo aria-label={`Hiệu ứng ${x.fx}`}>
+          <video data-src={u(fxVideo(x.fx)!)} muted loop playsinline preload="none"></video>
+        </a>
+        <p class="fx-name"><code class="inl">{x.fx}</code><span class="label">{x.pack.name}</span></p>
+      </li>
+    ))}
+  </ol>
+  <p style="margin:28px 0 0" data-r><a class="btn solid" href={u('fx/')}>Xem đủ {nFx} hiệu ứng →</a></p>
+</section>
 <section class="band" style="border-bottom:1px solid var(--line)">
-  <div class="wrap pad-s">
-    <div class="label" data-r>01 / Flow</div>
-    <h2 class="h2" data-r>Từ clip thô tới lúc đăng</h2>
+  <div class="wrap pad-xs">
+    <div class="label" data-r>02 / Flow</div>
+    <h2 class="h3f" data-r>Từ clip thô tới lúc đăng</h2>
     <ol class="flow" data-r>
       {flow.map((t, i) => <li style={i === flow.length - 1 ? 'border-top-color:var(--accent)' : ''}><span class="label">{pad(i + 1)}</span><span class="t">{t}</span></li>)}
     </ol>
@@ -52,7 +76,7 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
 </section>
 
 <section id="module" class="wrap" style="padding-top:104px">
-  <div class="label" data-r>02 / Module</div>
+  <div class="label" data-r>03 / Module</div>
   <h2 class="h2" data-r>Lấy cái nào cũng được</h2>
   <div class="filter">
     <span class="label" style="font-size:11px">Dạng</span>
@@ -111,20 +135,20 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
 <nav class="toc" id="toc" aria-label="Mục lục trang">
   <div class="label toc-h">Trên trang này</div>
   <ol>
-    <li class="toc-g"><a href="#module"><span>02</span>Module</a>
+    <li class="toc-g"><a href="#module"><span>03</span>Module</a>
       <ol>
         {items.map((m, i) => <li data-mod={m.fxCard ? 'm-fx-pack' : `m-${m.id}`}><a href={`#${m.fxCard ? 'm-fx-pack' : `m-${m.id}`}`}><span>{pad(i + 1)}</span>{m.fxCard ? 'FX Pack' : m.name}</a></li>)}
       </ol>
     </li>
-    <li class="toc-g"><a href="#cach-cai"><span>03</span>Cách cài</a></li>
-    <li class="toc-g"><a href="#cau-hinh"><span>04</span>Cấu hình</a></li>
-    <li class="toc-g"><a href="#faq"><span>05</span>FAQ</a></li>
-    <li class="toc-g"><a href="#lien-he"><span>06</span>Liên hệ</a></li>
+    <li class="toc-g"><a href="#cach-cai"><span>04</span>Cách cài</a></li>
+    <li class="toc-g"><a href="#cau-hinh"><span>05</span>Cấu hình</a></li>
+    <li class="toc-g"><a href="#faq"><span>06</span>FAQ</a></li>
+    <li class="toc-g"><a href="#lien-he"><span>07</span>Liên hệ</a></li>
   </ol>
 </nav>
 
 <section id="cach-cai" class="wrap pad">
-  <div class="label" data-r>03 / Cách cài</div>
+  <div class="label" data-r>04 / Cách cài</div>
   <h2 class="h2" data-r>Cách cài 1 module</h2>
   <div class="two" style="align-items:start">
     <div data-r>
@@ -160,7 +184,7 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
 
 <section id="cau-hinh" class="band">
   <div class="wrap pad">
-    <div class="label" data-r>04 / Cấu hình</div>
+    <div class="label" data-r>05 / Cấu hình</div>
     <h2 class="h2" data-r>Cần gì để chạy</h2>
     <h3 class="sub" data-r>Gói đăng ký</h3>
     <div class="rq-plans" data-r>
@@ -188,7 +212,7 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
 
 <section id="faq" class="band">
   <div class="wrap pad">
-    <div class="label" data-r>05 / FAQ</div>
+    <div class="label" data-r>06 / FAQ</div>
     <h2 class="h2" data-r>Hay hỏi</h2>
     <div class="faq" data-r>
       <div><h3>Skill và Tool khác nhau thế nào?</h3><p>Skill là plugin cho Claude Code. Tool là trang kéo thả chạy local, không cần Claude.</p></div>
@@ -202,7 +226,7 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
 <section id="lien-he" class="village" style="border-bottom:0">
   <div class="wrap pad two">
     <div data-r>
-      <div class="label">06 / Liên hệ</div>
+      <div class="label">07 / Liên hệ</div>
       <h2 class="h2" style="margin-bottom:24px">Nhắn cho mình</h2>
       <p class="p" style="max-width:380px">Báo lỗi, góp ý hay cần module riêng: mở issue hoặc nhắn mình.</p>
     </div>
@@ -235,7 +259,7 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
   const q = new URLSearchParams(location.search).get('type');
   if (q === 'skill' || q === 'tool') apply(q);
 
-  // Mục lục bên phải: hiện khi vạch trên "02 / Module" chạm đáy header, sáng mục đang đọc
+  // Mục lục bên phải: hiện khi vạch trên "03 / Module" chạm đáy header, sáng mục đang đọc
   const toc = document.getElementById('toc')!;
   const modSec = document.getElementById('module')!;
   const head = document.querySelector<HTMLElement>('header.top');
@@ -288,6 +312,17 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
   @media (max-width:900px){.hero{grid-template-columns:1fr;gap:40px;padding-top:56px}}
   .hero-vid{aspect-ratio:16/9;width:100%}
   .pad-s{padding-top:88px;padding-bottom:88px}
+  .pad-xs{padding-top:48px;padding-bottom:48px}
+  .h3f{font-family:var(--serif);font-weight:600;font-size:26px;margin:8px 0 20px}
+  .fx-strip{padding-top:88px;padding-bottom:88px}
+  .fx-head{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:end;margin-bottom:28px}
+  .fx-head .h2,.fx-head .p{margin:0}
+  .fx-strip-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 16px}
+  .fx-v{display:block;aspect-ratio:9/16;width:100%;margin-bottom:10px}
+  .fx-v video{width:100%;height:100%;object-fit:cover}
+  .fx-name{margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .fx-name .label{font-size:11px}
+  @media (max-width:900px){.fx-head{grid-template-columns:1fr;gap:12px}.fx-strip-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.fx-strip{padding-top:56px;padding-bottom:56px}}
   .flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
   .flow li{padding:20px 16px 24px;border-left:1px solid var(--line);border-top:3px solid var(--ink);display:grid;gap:28px}
   .flow .t{font-family:var(--serif);font-size:22px;font-weight:500;line-height:1.2}
@@ -333,4 +368,17 @@ const firstPlugin = modules.find(m => m.skill?.plugin)?.skill?.plugin ?? 'fx-pac
   .soc{width:48px;height:48px;border:1px solid var(--ink);border-radius:4px;display:flex;align-items:center;justify-content:center}
   .soc:hover{background:var(--ink);color:var(--bg)}
 </style>
+<script>
+  // Dải hiệu ứng: chỉ video gần màn hình mới có src (giống trang module), tự phát/dừng do [data-demo] ở Base.
+  const fxv = document.querySelectorAll<HTMLVideoElement>('[data-fx-lazy] video[data-src]');
+  const fxOn = (v: HTMLVideoElement) => { if (!v.getAttribute('src')) { v.src = v.dataset.src!; v.preload = 'metadata'; } };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target as HTMLVideoElement;
+      if (e.isIntersecting) { fxOn(v); const r = v.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) v.play().catch(() => {}); }
+      else if (v.getAttribute('src')) { v.pause(); v.removeAttribute('src'); v.load(); }
+    }), { rootMargin: '50% 0px' });
+    fxv.forEach(v => io.observe(v));
+  } else fxv.forEach(fxOn);
+</script>
 </Base>
