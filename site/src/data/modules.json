@@ -1558,6 +1558,90 @@
       }
     },
     {
+      "id": "cat-tho",
+      "name": "Cắt thô",
+      "desc": "Quay một lèo, nói vấp cũng được. Claude bỏ khoảng lặng, tìm chỗ nói hụt, nói lại, tiếng đệm \"ừm, ờ\" để bạn duyệt, rồi xuất 1 file gọn sẵn sàng gắn hiệu ứng.",
+      "chips": [
+        "Hiểu tiếng Việt",
+        "Duyệt từng chỗ trước khi cắt",
+        "Nối thẳng sang FX Pack"
+      ],
+      "video": {},
+      "credits": [
+        {
+          "name": "Herk Edit Kit",
+          "url": "https://github.com/nateherkai/herk-edit-kit",
+          "by": "Nate Herk",
+          "license": "MIT",
+          "use": "luật rút khoảng lặng (giữ 1 hơi thở, đệm đầu/cuối câu)"
+        },
+        {
+          "name": "faster-whisper",
+          "url": "https://github.com/SYSTRAN/faster-whisper",
+          "by": "SYSTRAN",
+          "license": "MIT",
+          "use": "nghe lời thoại, mốc thời gian từng chữ"
+        },
+        {
+          "name": "FFmpeg",
+          "url": "https://github.com/FFmpeg/FFmpeg",
+          "by": "FFmpeg",
+          "license": "LGPL/GPL",
+          "use": "cắt và xuất video"
+        }
+      ],
+      "status": "ready",
+      "skill": {
+        "req": [
+          "Claude Code",
+          "FFmpeg",
+          "Python 3"
+        ],
+        "cmd": "/cat-tho:cat-tho <kéo video vào>",
+        "plugin": "cat-tho",
+        "note": "Lần đầu skill tự cài trình nghe lời thoại (khoảng 1 phút). File gốc giữ nguyên, kết quả nằm cạnh, tên có thêm đuôi _cat."
+      },
+      "guide": {
+        "prompts": [
+          {
+            "say": "/cat-tho:cat-tho (rồi kéo video vào)",
+            "note": "Claude nghe lời, báo sẽ bỏ bao nhiêu giây khoảng lặng và liệt kê từng chỗ nghi nói lỗi. Chưa cắt gì."
+          },
+          {
+            "say": "Cắt c1, c2, giữ c3",
+            "note": "Duyệt theo mã Claude đưa. Xong mới xuất file."
+          },
+          {
+            "say": "Cắt thô rồi gắn hiệu ứng FX Pack luôn",
+            "note": "File _cat kèm lời thoại đã dời thời gian, FX Pack dùng tiếp không phải nghe lại."
+          },
+          {
+            "say": "Nhịp nhanh hơn",
+            "note": "Rút cả khoảng nghỉ ngắn (từ 0,4 giây). \"Giữ nhiều chỗ thở\" thì ngược lại."
+          }
+        ],
+        "issues": [
+          [
+            "Claude đề xuất cắt một câu bạn cố ý nhắc lại",
+            "Câu nói lại cách xa (đề xuất \"xem\") có thể là quay 2 lần hoặc cố ý chốt ý. Bảo Claude giữ, nó chỉ cắt chỗ bạn đồng ý."
+          ],
+          [
+            "Còn sót một chỗ nói vấp",
+            "Nói Claude câu bị vấp, nó tìm mốc thời gian trong lời thoại và cắt thêm đúng đoạn đó."
+          ],
+          [
+            "Báo video không có tiếng",
+            "Skill cần giọng nói để biết cắt chỗ nào. Gửi lại file có tiếng."
+          ]
+        ],
+        "tips": [
+          "Quay liền một mạch, nói hụt thì dừng một nhịp rồi nói lại cả câu: dễ cắt nhất.",
+          "Máy chỉ so chữ, không hiểu ý, nên bước duyệt là bắt buộc. Không có đề xuất nào nghĩa là bạn nói gọn.",
+          "Chỉ cắt, không đổi màu hay tiếng. Video trên FullHD được xuất về FullHD."
+        ]
+      }
+    },
+    {
       "id": "bat-dong-san",
       "name": "Bất động sản",
       "desc": "Bộ video BĐS dọc 9:16, mỗi tập khoảng 1 phút, chia theo đúng những gì người mua cần biết: giới thiệu dự án và chủ đầu tư, vị trí, hiện trạng, pháp lý, giá và vay, so sánh giá, môi trường sống, hạ tầng. Lập hồ sơ BĐS một lần, mọi con số trên video đều ghi nguồn.",
