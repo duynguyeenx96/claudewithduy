@@ -1566,7 +1566,10 @@
         "Duyệt từng chỗ trước khi cắt",
         "Nối thẳng sang FX Pack"
       ],
-      "video": {},
+      "video": {
+        "main": "videos/modules/cat-tho.mp4",
+        "audio": true
+      },
       "credits": [
         {
           "name": "Herk Edit Kit",
