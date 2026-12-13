@@ -1,6 +1,6 @@
 ---
 import Cmd from './Cmd.astro';
-import { type Mod, pluginInstall, marketplaceAdd, toolZip, sourceUrl } from '../lib';
+import { type Mod, pluginInstall, marketplaceAdd, toolZip, sourceUrl, u } from '../lib';
 interface Props { m: Mod; full?: boolean }
 const { m, full = false } = Astro.props;
 const soon = m.status !== 'ready';
@@ -32,7 +32,7 @@ const osName: Record<string, string> = { macos: 'macOS', windows: 'Windows', lin
       <div style="margin-top:auto">
         {soon || !m.tool.zip
           ? <span class="btn sm off">Sắp có</span>
-          : <a class="btn sm" href={toolZip(m.tool.zip)}>Tải tool (.zip)</a>}
+          : <>{m.tool.web && <a class="btn sm solid" href={u(m.tool.web)}>Dùng ngay trên web</a>} <a class="btn sm" href={toolZip(m.tool.zip)}>Tải tool (.zip)</a></>}
       </div>
     </div>
   )}

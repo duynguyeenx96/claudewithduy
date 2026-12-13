@@ -1,0 +1,258 @@
+---
+import Base from '../../layouts/Base.astro';
+import { u } from '../../lib';
+// Bản chạy trên trình duyệt của tools/chuan-hoa-giong (ffmpeg.wasm, 1 luồng). Cùng chuỗi filter với server.py:
+// sửa filter ở đây thì sửa cả bên đó. File không rời máy người dùng: không có API, không ghi đi đâu.
+---
+<Base title="Chuẩn hoá giọng trên web: Claude with Duy" description="Kéo video vào, nhận file đã chuẩn hoá về -16 LUFS, có làm ấm giọng mic cài áo. Chạy ngay trên trình duyệt, file không tải lên đâu cả." current="module" image="og.jpg">
+  <div class="wrap" style="padding-top:72px;padding-bottom:16px">
+    <div class="label" style="margin-bottom:16px">Tool · chạy trên trình duyệt</div>
+    <h1 class="h1" style="font-size:clamp(36px,5vw,60px);margin:0 0 20px">Chuẩn hoá giọng</h1>
+    <p class="lead" style="margin:0;max-width:720px">Clip nói bé thì kéo vào đây, ra đúng mức chuẩn mà không vỡ tiếng. Giọng thu bằng mic cài áo nghe mỏng thì chọn làm ấm. Hình giữ nguyên, chỉ đổi tiếng.</p>
+  </div>
+
+  <div class="wrap tool">
+    <div class="opts">
+      <label>Mức đích
+        <select id="target">
+          <option value="-16">-16 LUFS (sẽ dựng tiếp)</option>
+          <option value="-14">-14 LUFS (đăng thẳng)</option>
+        </select>
+      </label>
+      <label>Giọng
+        <select id="warm">
+          <option value="">Giữ nguyên</option>
+          <option value="nhe">Ấm nhẹ</option>
+          <option value="day">Ấm dày</option>
+        </select>
+      </label>
+      <label class="chk" title="Cắt ù dưới 80 Hz và giảm tiếng nền (quạt, phòng) trước khi nâng"><input type="checkbox" id="clean" /> Khử ồn nền</label>
+    </div>
+
+    <div id="drop">
+      <b>Kéo thả clip vào đây</b>
+      <span>mp4, mov, m4v hoặc wav, m4a, mp3. Tối đa FullHD (1080p) và 500 MB mỗi file.</span>
+      <button class="btn sm solid" id="pick" type="button">Chọn file</button>
+      <input type="file" id="file" multiple accept="video/mp4,video/quicktime,.m4v,.mov,audio/*" hidden />
+    </div>
+    <p class="how">File xử lý ngay trên máy bạn, không tải lên đâu cả. Đóng tab là mọi thứ biến mất, nhớ bấm Tải về. Lần đầu dùng, trang tải bộ xử lý khoảng 30 MB (lần sau trình duyệt nhớ sẵn). Nên dùng máy tính.</p>
+    <p class="how">Kéo thanh âm lượng trong CapCut chỉ nhân cả đoạn lên: đỉnh chạm trần thì vỡ, giọng vẫn bé. Ở đây đỉnh được ghìm ở -1.5 dB rồi mới nâng. Bỏ file kết quả vào CapCut và để âm lượng clip ở mức gốc.</p>
+    <div id="list"></div>
+    <p class="how" style="margin-top:32px">Video 4K, file nặng hoặc cần chạy nhiều file một lúc: dùng <a href={u('module/chuan-hoa-giong/')}>bản tải về máy</a>.</p>
+  </div>
+
+  <script>
+    import { FFmpeg } from '@ffmpeg/ffmpeg';
+    import { toBlobURL } from '@ffmpeg/util';
+
+    const MAX_MB = 500, MAX_LONG = 1920, MAX_SHORT = 1080;
+    const CORE = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
+    const VID = ['.mp4', '.mov', '.m4v'], AUD = ['.wav', '.m4a', '.mp3', '.aac'];
+    // Giống tools/chuan-hoa-giong/server.py
+    const CLEAN = 'highpass=f=80,afftdn=nr=10:nf=-30:tn=1,';
+    const WARM: Record<string, string> = {
+      '': '',
+      nhe: 'highpass=f=70,lowshelf=f=160:g=3:t=q:w=0.7,equalizer=f=260:t=q:w=1.2:g=1.5,equalizer=f=3200:t=q:w=1.5:g=-1.5,'
+         + 'acompressor=threshold=-20dB:ratio=3:attack=10:release=200:knee=4,',
+      day: 'highpass=f=65,lowshelf=f=150:g=5:t=q:w=0.7,equalizer=f=230:t=q:w=1:g=2.5,equalizer=f=3500:t=q:w=1.4:g=-2.5,'
+         + 'highshelf=f=9000:g=-2,acompressor=threshold=-22dB:ratio=4:attack=8:release=180:knee=6,asoftclip=type=tanh:threshold=0.9:output=1,',
+    };
+
+    const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
+    const list = $('#list'), drop = $('#drop');
+    const esc = (s: unknown) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+    const num = (v: number | null, unit: string) => v == null ? 'không đo được' : v.toFixed(1) + ' ' + unit;
+    const extOf = (n: string) => (n.match(/\.[^.]+$/)?.[0] || '').toLowerCase();
+
+    let ff: FFmpeg | null = null, loading: Promise<FFmpeg> | null = null, log: string[] = [];
+    let queue = Promise.resolve();
+
+    function engine(st: HTMLElement) {
+      if (ff) return Promise.resolve(ff);
+      st.textContent = 'Đang tải bộ xử lý (~30 MB, chỉ lần đầu)…';
+      return loading ??= (async () => {
+        const f = new FFmpeg();
+        f.on('log', ({ message }) => log.push(message));
+        await f.load({
+          coreURL: await toBlobURL(`${CORE}/ffmpeg-core.js`, 'text/javascript'),
+          wasmURL: await toBlobURL(`${CORE}/ffmpeg-core.wasm`, 'application/wasm'),
+        });
+        return (ff = f);
+      })().catch(e => { loading = null; throw e; });
+    }
+
+    /** Lõi wasm abort thì không chạy tiếp được: bỏ đi, file sau tự tải lại (trình duyệt đã nhớ, không tải 30 MB lại). */
+    function reset() { try { ff?.terminate(); } catch {} ff = null; loading = null; }
+
+    async function run(f: FFmpeg, args: string[]) {
+      log = [];
+      let code: number;
+      try { code = await f.exec(['-hide_banner', '-nostats', ...args]); }
+      catch (e) { reset(); throw e; }
+      const out = log.join('\n');
+      if (code && log.some(l => l.includes('Aborted()'))) reset();
+      if (code) throw new Error('Xử lý lỗi: ' + (log.filter(l => l.trim()).pop() || 'không rõ').slice(0, 200));
+      return out;
+    }
+
+    async function meter(f: FFmpeg, path: string) {
+      const err = await run(f, ['-i', path, '-vn', '-af', 'ebur128=peak=true:framelog=verbose,astats=metadata=0:measure_perchannel=0', '-f', 'null', '-']);
+      const last = (re: RegExp) => { const m = [...err.matchAll(re)]; return m.length ? parseFloat(m[m.length - 1][1]) : null; };
+      return { lufs: last(/\bI:\s+(-?[0-9.]+) LUFS/g), peak: last(/Peak:\s+(-?[0-9.]+) dBFS/g), flat: last(/Flat factor:\s+([0-9.]+)/g) ?? 0 };
+    }
+
+    /** Đọc kích thước video bằng trình duyệt trước khi tải bộ xử lý; codec trình duyệt không đọc được thì để ffmpeg kiểm sau. */
+    function dims(file: File): Promise<[number, number] | null> {
+      return new Promise(res => {
+        const v = document.createElement('video'), url = URL.createObjectURL(file);
+        const done = (r: [number, number] | null) => { URL.revokeObjectURL(url); res(r); };
+        v.preload = 'metadata'; v.muted = true;
+        v.onloadedmetadata = () => done(v.videoWidth ? [v.videoWidth, v.videoHeight] : null);
+        v.onerror = () => done(null);
+        setTimeout(() => done(null), 5000);
+        v.src = url;
+      });
+    }
+    const tooBig = ([w, h]: [number, number]) => Math.max(w, h) > MAX_LONG || Math.min(w, h) > MAX_SHORT;
+    const bigMsg = ([w, h]: [number, number]) => `Video ${w}×${h} lớn hơn FullHD. Xuất lại ở 1080p rồi kéo vào, hoặc dùng bản tải về máy.`;
+
+    function add(file: File) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `<div class="top"><span class="name">${esc(file.name)}</span><span class="st">Đang chờ</span></div>`;
+      list.prepend(card);
+      const opt = { target: $<HTMLSelectElement>('#target').value, warm: $<HTMLSelectElement>('#warm').value, clean: $<HTMLInputElement>('#clean').checked };
+      queue = queue.then(() => job(file, card, opt));
+    }
+
+    function fail(card: HTMLElement, msg: string) {
+      const st = card.querySelector('.st') as HTMLElement;
+      st.className = 'st err'; st.textContent = 'Không xử lý';
+      card.insertAdjacentHTML('beforeend', `<div class="note">${esc(msg)}</div>`);
+    }
+
+    async function job(file: File, card: HTMLElement, o: { target: string; warm: string; clean: boolean }) {
+      const st = card.querySelector('.st') as HTMLElement;
+      const ext = extOf(file.name), isVid = VID.includes(ext);
+      if (!isVid && !AUD.includes(ext)) return fail(card, 'Chỉ nhận mp4, mov, m4v, wav, m4a, mp3.');
+      if (file.size > MAX_MB * 1024 * 1024) return fail(card, `File nặng ${Math.round(file.size / 1048576)} MB, quá ${MAX_MB} MB. Xuất lại ở 1080p hoặc cắt ngắn rồi thử, hoặc dùng bản tải về máy.`);
+      if (isVid) { const d = await dims(file); if (d && tooBig(d)) return fail(card, bigMsg(d)); }
+
+      let f: FFmpeg | null = null;
+      const src = '/in/' + file.name, stem = file.name.replace(/\.[^.]+$/, '');
+      const outName = `${stem}_chuan${isVid ? ext : '.m4a'}`, out = '/' + outName;
+      try {
+        f = await engine(st);
+        await f.createDir('/in').catch(() => {});
+        await f.mount('WORKERFS' as any, { files: [file] }, '/in');
+
+        st.textContent = 'Đang đo…';
+        log = []; await f.exec(['-hide_banner', '-i', src]).catch(() => {});
+        const probe = log.join('\n');
+        const vm = probe.match(/Stream #\S+.*Video:.*?(\d{2,5})x(\d{2,5})/);
+        if (vm) { const d: [number, number] = [+vm[1], +vm[2]]; if (tooBig(d)) throw new Error(bigMsg(d)); }
+        if (!/Stream #\S+.*Audio:/.test(probe)) throw new Error('File không có tiếng, không có gì để chuẩn hoá.');
+
+        const before = await meter(f, src);
+        if (before.lufs == null || before.lufs < -65) throw new Error('File không có tiếng (hoặc gần như im lặng), không có gì để chuẩn hoá.');
+
+        const base = (o.clean ? CLEAN : '') + WARM[o.warm] + `loudnorm=I=${o.target}:TP=-1.5:LRA=${o.warm ? 8 : 11}`;
+        const p1 = await run(f, ['-i', src, '-vn', '-af', base + ':print_format=json', '-f', 'null', '-']);
+        const m = JSON.parse(p1.slice(p1.lastIndexOf('{'), p1.lastIndexOf('}') + 1));
+        const flt = `${base}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}`
+          + `:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
+
+        const onProg = ({ progress }: { progress: number }) => { st.textContent = `Đang chuẩn hoá… ${Math.min(99, Math.max(0, Math.round(progress * 100)))}%`; };
+        f.on('progress', onProg);
+        st.textContent = 'Đang chuẩn hoá…';
+        try {
+          await run(f, ['-y', '-i', src, '-map', '0:a:0', ...(isVid ? ['-map', '0:v:0?', '-c:v', 'copy'] : ['-vn']),
+            '-af', flt, '-ar', '48000', '-c:a', 'aac', '-b:a', '256k', '-map_metadata', '0', out]);
+        } finally { f.off('progress', onProg); }
+
+        st.textContent = 'Đang đo lại…';
+        const after = await meter(f, out);
+        await run(f, ['-y', '-i', src, '-vn', '-map', '0:a:0', '-ar', '48000', '-c:a', 'aac', '-b:a', '160k', '/goc.m4a']);
+        await run(f, ['-y', '-i', out, '-vn', '-map', '0:a:0', '-c:a', 'copy', '/sau.m4a']);
+
+        const blob = (p: string, type: string) => f!.readFile(p).then(d => URL.createObjectURL(new Blob([d as Uint8Array], { type })));
+        const uOut = await blob(out, isVid ? (ext === '.mov' ? 'video/quicktime' : 'video/mp4') : 'audio/mp4');
+        const uGoc = await blob('/goc.m4a', 'audio/mp4'), uSau = await blob('/sau.m4a', 'audio/mp4');
+
+        const target = +o.target, gain = target - before.lufs;
+        const clipped = after.flat > 0 || (after.peak != null && after.peak >= -0.1);
+        const clipB = before.flat > 0 || (before.peak != null && before.peak >= -0.1);
+        const notes: string[] = [];
+        if (clipB) notes.push('File gốc đã vỡ tiếng sẵn (đỉnh chạm trần). Chuẩn hoá không chữa được phần đã vỡ: hãy dùng file thu gốc, chưa kéo âm lượng.');
+        if (before.lufs < -35) notes.push(`Gốc rất bé (${before.lufs.toFixed(1)} LUFS), nâng ${gain.toFixed(0)} dB nên tiếng nền (quạt, phòng) cũng to lên theo. Lần sau để mic gần miệng hơn.`);
+        if (o.clean) notes.push('Đã khử ồn nền. Nghe thử bản sau: giọng bị đục hoặc méo thì chạy lại, bỏ chọn khử ồn.');
+        if (o.warm) notes.push(`Đã làm ấm giọng (${o.warm === 'nhe' ? 'nhẹ' : 'dày'}). Nghe thử: ù hoặc đục quá thì chọn mức nhẹ hơn; vẫn mỏng thì lần sau tắt khử ồn trên mic và kẹp mic gần miệng hơn.`);
+        if (before.lufs >= -35 && Math.abs(gain) < 1 && !o.warm) notes.push('File gốc đã gần đúng mức, gần như không phải đổi gì.');
+
+        const warn = clipped || notes.length;
+        st.className = 'st ' + (clipped ? 'err' : warn ? 'warn' : 'ok');
+        st.textContent = clipped ? 'Còn vỡ tiếng' : warn ? 'Xong, có lưu ý' : 'Xong';
+        card.querySelector('.top')!.insertAdjacentHTML('beforeend', `<a class="btn sm solid" href="${uOut}" download="${esc(outName)}">Tải về</a>`);
+        card.insertAdjacentHTML('beforeend',
+          `<table><tr><th></th><th>Gốc</th><th>Sau</th></tr>
+            <tr><td>Độ to trung bình</td><td>${num(before.lufs, 'LUFS')}</td><td class="good">${num(after.lufs, 'LUFS')}</td></tr>
+            <tr><td>Đỉnh</td><td>${num(before.peak, 'dB')}</td><td>${num(after.peak, 'dB')}</td></tr>
+            <tr><td>Vỡ tiếng</td><td class="${clipB ? 'bad' : ''}">${clipB ? 'có' : 'không'}</td><td class="${clipped ? 'bad' : 'good'}">${clipped ? 'có' : 'không'}</td></tr>
+            <tr><td>Đã nâng</td><td></td><td>${gain > 0 ? '+' : ''}${gain.toFixed(1)} dB</td></tr></table>
+           <div class="pair"><figure><figcaption>Nghe gốc</figcaption><audio controls preload="metadata" src="${uGoc}"></audio></figure>
+            <figure><figcaption>Nghe sau khi chuẩn hoá (giữ nguyên âm lượng máy)</figcaption><audio controls preload="metadata" src="${uSau}"></audio></figure></div>`
+          + notes.map(n => `<div class="note w">${esc(n)}</div>`).join(''));
+      } catch (e: any) {
+        fail(card, e?.message || String(e));
+        if (!f) card.insertAdjacentHTML('beforeend', '<div class="note">Không tải được bộ xử lý. Kiểm tra mạng rồi tải lại trang.</div>');
+      } finally {
+        if (f && ff === f) {
+          for (const p of [out, '/goc.m4a', '/sau.m4a']) await f.deleteFile(p).catch(() => {});
+          await f.unmount('/in').catch(() => {});
+        }
+      }
+    }
+
+    const take = (files: FileList | null | undefined) => [...(files || [])].forEach(add);
+    $('#pick').onclick = () => $('#file').click();
+    $<HTMLInputElement>('#file').onchange = e => { const i = e.target as HTMLInputElement; take(i.files); i.value = ''; };
+    ['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); if (t === 'drop' || !(e as DragEvent).relatedTarget) drop.classList.remove('over'); }));
+    document.addEventListener('drop', e => take((e as DragEvent).dataTransfer?.files));
+    window.addEventListener('beforeunload', e => { if (list.querySelector('a[download]')) e.preventDefault(); });
+  </script>
+
+  <style>
+    .tool{padding-bottom:112px}
+    .tool > *{max-width:860px}
+    .opts{display:flex;gap:16px 24px;flex-wrap:wrap;align-items:end;margin:24px 0 16px}
+    .opts label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+    .opts label.chk{display:flex;align-items:center;gap:8px;color:var(--ink);padding-bottom:9px;cursor:pointer}
+    .opts select{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:4px;padding:8px 10px}
+    #drop{display:grid;justify-items:center;gap:8px;border:1.5px dashed var(--line2);border-radius:6px;background:var(--bg2);padding:36px 16px;text-align:center;color:var(--mute);font-size:14px}
+    #drop.over{border-color:var(--accent);color:var(--accent-t)}
+    #drop b{color:var(--ink);font-size:17px}
+    #drop .btn{margin-top:8px}
+    .how{color:var(--ink2);font-size:14px;line-height:1.55;margin:14px 0 0}
+    #list{display:grid;gap:12px;margin-top:24px}
+    #list :global(.card){border:1px solid var(--ink);border-radius:4px;padding:12px 14px;background:var(--bg)}
+    #list :global(.top){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    #list :global(.name){font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #list :global(.st){font-family:var(--mono);font-size:12px;padding:2px 8px;border-radius:20px;background:var(--bg2);color:var(--mute)}
+    #list :global(.st.ok){background:#e3f1e8;color:#0b6b48}
+    #list :global(.st.warn){background:#fbf1de;color:#8a5300}
+    #list :global(.st.err){background:#fbe6df;color:var(--accent-t)}
+    #list :global(table){border-collapse:collapse;margin-top:10px;width:100%;font-size:14px}
+    #list :global(th), #list :global(td){text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+    #list :global(th){font-weight:500;color:var(--mute);font-size:12px}
+    #list :global(td.bad){color:var(--accent-t);font-weight:600}
+    #list :global(td.good){color:#0b6b48;font-weight:600}
+    #list :global(.pair){display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    #list :global(figure){margin:0}
+    #list :global(figcaption){font-size:12px;color:var(--mute);margin-bottom:4px}
+    #list :global(audio){width:100%;height:36px}
+    #list :global(.note){color:var(--mute);font-size:13px;margin-top:8px}
+    #list :global(.note.w){color:#8a5300}
+    @media (max-width:640px){ #list :global(.pair){grid-template-columns:1fr} }
+  </style>
+</Base>

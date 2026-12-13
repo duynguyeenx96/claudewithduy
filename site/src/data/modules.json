@@ -1523,7 +1523,8 @@
           "Python",
           "FFmpeg"
         ],
-        "zip": "chuan-hoa-giong"
+        "zip": "chuan-hoa-giong",
+        "web": "cong-cu/chuan-hoa-giong/"
       },
       "guide": {
         "issues": [
