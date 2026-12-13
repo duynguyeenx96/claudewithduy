@@ -1,0 +1,9 @@
+{
+  "name": "cat-tho",
+  "version": "1.0.0",
+  "description": "Cắt thô video người nói: bỏ khoảng lặng, tìm chỗ nói vấp / nói lại cho bạn duyệt, xuất 1 lần. Hiểu tiếng Việt, nối thẳng sang FX Pack.",
+  "author": { "name": "Claude with Duy" },
+  "homepage": "https://github.com/duynguyeenx96/claudewithduy/tree/main/plugins/cat-tho",
+  "repository": "https://github.com/duynguyeenx96/claudewithduy",
+  "license": "MIT"
+}
