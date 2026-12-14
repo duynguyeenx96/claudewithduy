@@ -69,7 +69,7 @@ def row(d, path, label, st=None, fmt=None):
     if v is None:
         return None
     text = fmt(v) if fmt else ("Có" if v is True else "Không" if v is False else str(v))
-    if note:
+    if note and len(note) <= 40:  # "ghi" dài là trích nguồn (tra-cuu), không đưa lên thẻ
         text += f" ({note})"
     return {"label": label, "value": text, "st": st(v) if st else "unk", "src": s}
 
@@ -264,7 +264,7 @@ def tap_tong_quan(d):
     qm = str(val(d, "du_an.quy_mo")[0] or "")
     can = re.search(r"([\d.]+)\s*căn", qm)
     bg = val(d, "du_an.ban_giao")[0]
-    nam = re.search(r"20\d\d", str(bg or ""))
+    nam = re.search(r"20\d\d", _bg_phan(bg))
     sc.append(intro(d, "GIỚI THIỆU DỰ ÁN", [f"{can.group(1)} CĂN HỘ" if can else val(d, "ten")[0].upper(), f"BÀN GIAO {nam.group(0)}" if nam else "TỔNG QUAN"]))
     cdt = str(val(d, "du_an.chu_dau_tu")[0] or "")
     m1, m2_ = re.search(r"\(thuộc ([^)]+)\)", cdt), re.search(r"hợp tác ([^;,(]+(?:Co\.)?)", cdt)
@@ -370,6 +370,13 @@ def tap_hien_trang(d):
 TT_TXT = {"chua-xay": "Chưa khởi công", "dang-xay": "Đang thi công", "da-ban-giao": "Đã bàn giao"}
 
 
+def _bg_phan(v):
+    """Câu bàn giao hay kèm mốc khác ("Động thổ 24/01/2026, bàn giao dự kiến quý 4/2028"): chỉ lấy phần từ chữ "bàn giao"."""
+    s = str(v or "")
+    i = s.lower().rfind("bàn giao")
+    return s[i:] if i > 0 else s
+
+
 def _moc(v):
     """Tách mốc thời gian ngắn (quý IV/2028, tháng 3/2027, 2028) khỏi câu dài để đặt lên timeline."""
     m = re.search(r"(quý\s*[IVX1-4]+\s*/\s*\d{4}|tháng\s*\d{1,2}\s*/\s*\d{4}|\b20\d\d\b)", str(v), re.I)
@@ -414,7 +421,7 @@ def tap_phap_ly_du_an(d):
         if path == "du_an.ra_so" and v and _moc(v) == str(v):
             continue
         if v:
-            mo = _moc(v)
+            mo = _moc(_bg_phan(v) if path == "du_an.ban_giao" else v)
             items.append({"p": mo if mo != str(v) else ("Sau bàn giao" if "sau bàn giao" in str(v).lower() else "Dự kiến"), "t": lab,
                           "m": str(v) if mo == str(v) and "sau bàn giao" not in str(v).lower() else ("dự kiến" if "dự kiến" in str(v).lower() else "")})
     tl = {"type": "timeline", "k": "LỘ TRÌNH", "title": ["KÝ HỢP ĐỒNG,", "NHẬN NHÀ, RA SỔ" if any(i["t"] == "Ra sổ hồng" for i in items) else "NHẬN NHÀ"], "items": items,

@@ -2034,8 +2034,8 @@
     {
       "topic": "Bất động sản",
       "name": "Bản đồ 3D vị trí",
-      "desc": "Bản đồ vệ tinh nghiêng, camera bay tới từng tiện ích, nối thẳng từ dự án, kèm km đường chim bay. Dự án thật: Bcons Aria.",
-      "video": "videos/style/re-map-video.mp4",
+      "desc": "Bản đồ vệ tinh nghiêng, camera bay tới từng tiện ích, nối thẳng từ dự án, kèm km đường chim bay, giọng đọc và phụ đề. Tuyến vị trí. Dự án thật: Bcons Aria.",
+      "video": "videos/style/bds-vi-tri.mp4",
       "href": "",
       "audio": true
     },
@@ -2043,7 +2043,7 @@
       "topic": "Bất động sản",
       "name": "Quy mô dự án",
       "desc": "Vẽ viền khu đất trên ảnh vệ tinh, đếm diện tích, đo chiều dài, quy ra số sân bóng, lần lượt hiện các phân khu. Làm bằng module Bất động sản.",
-      "video": "videos/style/re-map-quy-mo.mp4",
+      "video": "videos/style/bds-quy-mo-3d.mp4",
       "href": "",
       "audio": true
     },

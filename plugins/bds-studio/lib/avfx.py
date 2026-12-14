@@ -147,6 +147,19 @@ def kiem_quy_dinh(cfg):
                          + "\nSửa lời thoại / ảnh trong scenes.json rồi chạy lại.")
 
 
+def _doc_fn():
+    """normalize() của tts.py (cách đọc theo ~/.zerotts/voice_dict.json); lỗi thì dùng chữ gốc."""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("_bds_tts", os.path.join(SK, "scripts", "tts.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        d = m.load_dict()
+        return lambda t: m.normalize(t, d)
+    except Exception:
+        return lambda t: t
+
+
 def ensure_voice(pdir, cfg):
     """Sinh vo_<id>.wav cho cảnh có "vo". Trả {id: thời lượng}."""
     scenes = [s for s in cfg["scenes"] if s.get("vo")]
@@ -167,8 +180,9 @@ def ensure_voice(pdir, cfg):
     stamp_p = os.path.join(ad, "vo_stamp.json")
     stamp = json.load(open(stamp_p)) if os.path.exists(stamp_p) else {}
     todo = {}
-    for s in scenes:
-        h = hashlib.md5((voice + "|" + say(s["vo"])).encode()).hexdigest()[:12]
+    doc = _doc_fn()
+    for s in scenes:  # băm theo câu đã áp từ điển cách đọc: sửa voice_dict là sinh lại đúng câu đó
+        h = hashlib.md5((voice + "|" + doc(say(s["vo"]))).encode()).hexdigest()[:12]
         if stamp.get(s["id"]) != h or not os.path.exists(os.path.join(ad, f"vo_{s['id']}.wav")):
             todo[s["id"]] = say(s["vo"])
             stamp[s["id"]] = h

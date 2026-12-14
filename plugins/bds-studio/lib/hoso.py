@@ -67,12 +67,16 @@ Q = {
     "gia.vay.lai_suat_pct": ("Lãi suất / năm (%), ưu đãi bao lâu, sau đó thả nổi bao nhiêu?", "lai_suat_pct, uu_dai_thang, tha_noi_pct"),
     "gia.vay.nam": ("Thời gian vay (năm)?", ""),
     "gia.vay.ngan_hang": ("Ngân hàng liên kết?", ""),
+    "gia.vay.ho_tro": ("Gói hỗ trợ vay của chủ đầu tư (ân hạn gốc, hỗ trợ lãi bao lâu)?", ""),
+    "gia.pttt": ("Các phương thức thanh toán của chủ đầu tư (căn hộ dự án chưa có giá từng căn)?",
+                 '[{"ma": "PT1", "ten": "…", "tom_tat": "…", "chiet_khau_pct": 0, "dot": [{"dot": "Ký HĐ", "pct": 30}]}]'),
     "du_an.chu_dau_tu": ("Chủ đầu tư (và đơn vị phát triển, xây dựng)?", "tên pháp nhân đầy đủ"),
     "du_an.dien_tich_dat_m2": ("Tổng diện tích khu đất dự án (m²)?", ""),
     "du_an.quy_mo": ("Quy mô: số block, số tầng, số căn?", "vd: 3 block · 40 tầng · 2.000 căn"),
     "du_an.mat_do_pct": ("Mật độ xây dựng của dự án (%)?", ""),
     "du_an.loai_can": ("Các loại căn và diện tích?", '[{"loai": "2PN", "dien_tich_m2": "65–75"}]'),
     "du_an.tien_ich": ("Tiện ích nội khu?", '["hồ bơi", "gym", "công viên nội khu"]'),
+    "vi_tri.ket_noi": ("Kết nối chính (đo trên bản đồ, cùng số với tập vị trí)?", '[{"ten": "Ga Metro Suối Tiên", "km": 1.2}]'),
     "du_an.ban_giao": ("Thời điểm khởi công / bàn giao và tình trạng thi công?", "vd: khởi công 2023, bàn giao dự kiến Q4/2026, đang xây tới tầng 25"),
     "du_an.phap_ly": ("Pháp lý dự án (quyết định giao đất, giấy phép xây dựng, đủ điều kiện bán nhà hình thành trong tương lai, sổ hồng)?", "liệt kê từng giấy tờ kèm số/ngày nếu có"),
     "du_an.tinh_trang": ("Dự án đang ở giai đoạn nào?", "chua-xay | dang-xay (ghi tới đâu) | da-ban-giao (năm bàn giao)"),
@@ -198,6 +202,7 @@ def main():
         loai = a[a.index("--loai") + 1] if "--loai" in a else ""
         if os.path.exists(path):
             sys.exit(f"{path} đã có, không ghi đè")
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
         json.dump(template(ten, loai), open(path, "w", encoding="utf8"), ensure_ascii=False, indent=2)
         print(f"đã tạo {path}")
         return

@@ -54,6 +54,9 @@ def plan_song(d, root):
     for k, c in data["cats"].items():
         if not c["n3"]:
             continue
+        if not c["n1"]:  # cảnh mở ở khung 1 km: số 0 to giữa màn hình thì bỏ cảnh, chỉ để trong bảng tổng hợp
+            cells.append({"v": c["n3"], "l": SHORT[k].capitalize(), "e": "0 trong 1 km", "cat": k, "c": COLOR[k]})
+            continue
         nn = c["nearest_named"]
         many = c["n3"] > MANY  # nhiều thì chỉ nêu số lượng, không chấm từng điểm
         # mở ở khung 1 km (đếm n1) rồi lùi ra 3 km (đếm tiếp lên n3); nhóm đông chỉ hiện vùng sáng mật độ, không chấm điểm
@@ -144,7 +147,7 @@ def plan_ha_tang(d, root):
                     if h.get("du_kien") else ST_TXT[h["trang_thai"]])
             host = h.get("nguon", "").split("/")[2] if "://" in h.get("nguon", "") else h.get("nguon", "")
             sc.append({"type": "line", "line": i, "badge": h["trang_thai"], "title": [h["ten"].upper(), f"CÁCH {km(L['m']).upper()}"],
-                       "sub": when + (f" · {h['ghi']}" if h.get("ghi") else ""), "view": "line",
+                       "sub": when + (f" · {h['ghi']}" if h.get("ghi") and len(h["ghi"]) <= 40 else ""), "view": "line",
                        "src": f"Nguồn: {host or 'cần bổ sung'}. Hình tuyến: © OpenStreetMap contributors. Khoảng cách đường chim bay tới điểm gần nhất."})
         cnt = {s: sum(1 for L in chunk if L["h"]["trang_thai"] == s) for s in ST_ORDER}
         sc.append({"type": "legend", "k": "PHÂN BIỆT RÕ TRẠNG THÁI", "items": [{"st": s, "n": cnt[s]} for s in ST_ORDER], "view": "all"})
@@ -361,7 +364,7 @@ def make(pdir):
     open(os.path.join(pdir, "assets", "data.js"), "w", encoding="utf8").write("window.MAP_DATA = " + json.dumps(data, ensure_ascii=False) + ";\n")
     open(os.path.join(pdir, "assets", "timing.js"), "w").write("window.RE_TIMING = " + json.dumps({"scenes": tms, "total": total}) + ";\n")
     html = open(os.path.join(LIB, "map2d.html"), encoding="utf8").read().replace('data-duration="__DUR__"', f'data-duration="{total}"')
-    html, ncap = avfx.assemble(pdir, cfg, scenes, tms, total, vlen, html, 1650 if cfg.get("tuyen") == "ha-tang" else 1000)  # ha-tang: dưới chữ nguồn, không đè nhãn trạng thái
+    html, ncap = avfx.assemble(pdir, cfg, scenes, tms, total, vlen, html, 1650)  # dưới chữ nguồn: ở 1000 phụ đề đè thẻ đếm / nhãn trạng thái
     open(os.path.join(pdir, "index.html"), "w", encoding="utf8").write(html)
     hf = os.path.join(pdir, "hyperframes.json")
     if not os.path.exists(hf):

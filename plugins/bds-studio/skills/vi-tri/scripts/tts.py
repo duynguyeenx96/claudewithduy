@@ -89,6 +89,11 @@ def normalize(text, d):
     text = re.sub(r"[~≈]\s*", "khoảng ", text)
     text = re.sub(r"(\d[\d.]*(?:,\d+)?)\+", r"hơn \1", text)  # 70+ -> hơn 70
     text = text.replace("·", ",")
+    # ngày tháng trước tỷ lệ: 22/12/2024 -> ngày 22 tháng 12 năm 2024; quý 4/2028, tháng 3/2027 -> … năm …
+    text = re.sub(r"(?<![\d/])(\d{1,2})/(\d{1,2})/(\d{4})(?![\d/])",
+                  lambda m: ("" if re.search(r"ngày\s*$", text[:m.start()]) else "ngày ") + f"{m.group(1)} tháng {m.group(2)} năm {m.group(3)}", text)
+    text = re.sub(r"(?i)(quý|tháng)\s*([IVX]+|\d{1,2})\s*/\s*(\d{4})", lambda m: f"{m.group(1)} {m.group(2)} năm {m.group(3)}", text)
+    text = re.sub(r"(?<![\d/])(\d{1,2})/(20\d\d)(?![\d/])", r"tháng \1 năm \2", text)  # 3/2027
     text = re.sub(r"(\d+)\s*/\s*(\d+)(?![\d/])", r"\1 phần \2", text)  # 1/500 -> 1 phần 500 (tỷ lệ quy hoạch)
     units = sorted(d.get("units", {}).items(), key=lambda kv: -len(kv[0]))
     unit_re = "|".join(re.escape(u) for u, _ in units)
