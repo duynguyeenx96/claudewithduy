@@ -170,7 +170,7 @@ def plan(hoso_path, tuyen, root):
         pdir = os.path.join(root, f"{tuyen}-{tid}")
         os.makedirs(pdir, exist_ok=True)
         out = {"tuyen": tuyen, "tap": tid, "name": val(d, "ten")[0], "kicker": "Môi trường sống" if tuyen == "song" else "Hạ tầng và quy hoạch",
-               "center": ext["center"], "lines": lines, "scenes": scenes, "music": {"source": "inspiration", "volume": 0.5},
+               "center": ext["center"], "lines": lines, "scenes": scenes, "music": {"source": "inspiration", "volume": 0.12},
                **({"quy_dinh": d["quy_dinh"]} if d.get("quy_dinh") else {})}
         p = os.path.join(pdir, "scenes.json")
         if os.path.exists(p):

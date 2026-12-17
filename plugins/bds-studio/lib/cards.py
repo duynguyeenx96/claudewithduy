@@ -719,7 +719,7 @@ def plan(hoso_path, tuyen, root, tap="all"):
         os.makedirs(pdir, exist_ok=True)
         out = {"tuyen": tuyen, "tap": tid, "name": val(d, "ten")[0], "kicker": TAP_KICKER.get((tuyen, tid), TUYEN[tuyen]),
                "center": val(d, "vi_tri.center")[0], "demo": demo, "loai": val(d, "loai")[0],
-               **({"theme": "giay", "hero": _hero(hoso_path, val(d, "phoi_canh")[0]), "ticker": ticker(d)} if tuyen in GIAY or (tuyen, tid) in TAP_KICKER else {}), "scenes": scenes, "music": {"source": "inspiration", "volume": 0.5}}
+               **({"theme": "giay", "hero": _hero(hoso_path, val(d, "phoi_canh")[0]), "ticker": ticker(d)} if tuyen in GIAY or (tuyen, tid) in TAP_KICKER else {}), "scenes": scenes, "music": {"source": "inspiration", "volume": 0.12}}
         if d.get("quy_dinh"):  # quy định truyền thông của chủ đầu tư, make kiểm trước khi đọc giọng
             out["quy_dinh"] = d["quy_dinh"]
         p = os.path.join(pdir, "scenes.json")

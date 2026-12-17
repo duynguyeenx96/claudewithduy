@@ -53,6 +53,8 @@ def main():
         timing["intro"] = {"start": t, "dur": tm["intro"]}
         t += tm["intro"]
         for i, p in enumerate(pois):
+            if p.get("phu"):  # chỉ cắm ghim trên bản đồ, không có cảnh riêng
+                continue
             d = float(p.get("dur", tm["beat"]))
             beats.append({"i": i, "start": round(t, 3), "dur": d})
             t += d
@@ -72,7 +74,7 @@ def main():
     html = open(os.path.join(TPL, "index.html"), encoding="utf8").read()
     html = html.replace('data-duration="__DUR__"', f'data-duration="{timing["total"]}"')
     if hero:
-        html = html.replace("<!--HERO-->", f'<div id="hero"><img src="{hero["src"]}" alt="" /></div>')
+        html = html.replace("<!--HERO-->", f'<div id="hero"><img src="{hero["src"]}" alt="" style="object-position:{hero.get("pos", "50% 50%")}" /></div>')
     if aroll:
         cls = "rect" if aroll.get("shape") == "rect" else ""
         html = html.replace("<!--AROLL-->",

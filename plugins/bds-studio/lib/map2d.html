@@ -101,14 +101,14 @@
       .plab b { display: block; font-size: 27px; font-weight: 800; }
       .plab span { display: block; font-size: 19px; font-weight: 800; letter-spacing: 0.1em; color: var(--c); }
       .plink { fill: none; stroke-width: 4; stroke-dasharray: 12 9; opacity: 0; filter: drop-shadow(0 0 5px rgba(0,0,0,0.8)); }
-      .phd { position: absolute; left: 80px; top: 238px; display: flex; align-items: center; gap: 16px; font-size: 25px; font-weight: 800; letter-spacing: 0.2em; color: var(--c); text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+      .phd { position: absolute; left: 80px; top: 238px; display: flex; align-items: center; gap: 16px; font-size: 25px; font-weight: 800; letter-spacing: 0.2em; color: var(--c); padding: 10px 26px 10px 10px; border-radius: 999px; background: rgba(8,19,15,0.86); }
       .phd .ico { width: 52px; height: 52px; }
       .phd small { font-size: 23px; letter-spacing: 0.04em; color: #fff; font-weight: 700; margin-left: 6px; }
       .pcard { position: absolute; left: 60px; right: 100px; top: 1190px; border-radius: 26px; overflow: hidden; background: #08130f; box-shadow: 0 28px 70px rgba(0,0,0,0.65); opacity: 0; }
       .pcard .im { position: relative; height: 470px; overflow: hidden; }
       .pcard .im img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
       .pcard .cp { display: flex; align-items: center; gap: 20px; padding: 20px 28px 22px; border-top: 6px solid var(--c); }
-      .pcard .cp .ico { flex: 0 0 64px; height: 64px; }
+      .pcard .cp .ico { display: inline-flex; flex: 0 0 64px; height: 64px; margin: 0; }
       .pcard .cp b { display: block; font-size: 40px; font-weight: 800; line-height: 1.12; }
       .pcard .cp span { display: block; font-size: 24px; font-weight: 800; color: var(--c); letter-spacing: 0.06em; margin-top: 4px; }
       .pcard small { position: absolute; right: 14px; top: 12px; padding: 4px 10px; border-radius: 8px; background: rgba(0,0,0,0.55); font-size: 15px; color: rgba(255,255,255,0.8); }
@@ -365,7 +365,7 @@
         } else if (s.pins) {
           const cat = catOf(s), col = s.color || "#e2c27d", d0 = cat ? 0.6 : 0;
           c.style.setProperty("--c", col);
-          c.innerHTML = `<div class="phd" style="--c:${col}">${ico(cat, col)}<span>${esc(s.k || "")}</span>${s.note ? `<small>${esc(s.note)}</small>` : ""}</div>`;
+          c.innerHTML = `<div class="phd" style="--c:${col}${s.k ? "" : ";display:none"}">${ico(cat, col)}<span>${esc(s.k || "")}</span>${s.note ? `<small>${esc(s.note)}</small>` : ""}</div>`;
           tl.fromTo($(".phd", c), { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, a + d0);
           s.pins.forEach((pn, j) => {
             const card = el("div", "pcard", pn.img
@@ -428,11 +428,14 @@
           tl.to(g, { clipPath: "inset(0% 100% 0% 0%)", duration: 0.34, ease: "power3.inOut" }, a + d0 - 0.2);
         } else {
           c.innerHTML = hl(s) + (s.src ? `<div class="src"${s.cta ? ' style="top:1700px"' : ""}>${esc(s.src)}</div>` : "");
-          const at = a + (s.type === "intro" ? 0.6 : 0.3);
+          const mo = s.type === "intro" && !i, at = a + (mo ? 0 : 0.3);  // cảnh mở: tiêu đề có sẵn từ khung hình đầu tiên
           if ($(".badge", c)) tl.fromTo($(".badge", c), { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, at);
-          if ($(".k", c)) tl.fromTo($(".k", c), { opacity: 0 }, { opacity: 1, duration: 0.4 }, at);
-          tl.fromTo($(".l1", c), { opacity: 0, y: 46 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, at + 0.1);
-          tl.fromTo($(".l2", c), { opacity: 0, y: 46 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, at + 0.25);
+          if ($(".k", c)) tl.fromTo($(".k", c), { opacity: mo ? 1 : 0 }, { opacity: 1, duration: 0.4 }, at);
+          if (mo) tl.fromTo([$(".l1", c), $(".l2", c)], { scale: 1.05, transformOrigin: "0 50%" }, { scale: 1, duration: 0.8, ease: "power3.out" }, at);
+          else {
+            tl.fromTo($(".l1", c), { opacity: 0, y: 46 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, at + 0.1);
+            tl.fromTo($(".l2", c), { opacity: 0, y: 46 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, at + 0.25);
+          }
           tl.fromTo($(".rule", c), { scaleX: 0 }, { scaleX: 1, transformOrigin: "0 50%", duration: 0.5 }, at + 0.5);
           if ($(".sub", c)) tl.fromTo($(".sub", c), { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.5 }, at + 0.65);
           if ($(".cta", c)) {
@@ -441,7 +444,7 @@
           }
         }
         if (s.src && $(".src", c)) tl.fromTo($(".src", c), { opacity: 0 }, { opacity: 1, duration: 0.5 }, a + 1.2);
-        tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: i ? 0.3 : 0.01 }, a);
+        tl.fromTo(c, { opacity: i ? 0 : 1 }, { opacity: 1, duration: i ? 0.3 : 0.01 }, a);
         if (i < D.scenes.length - 1) tl.to(c, { opacity: 0, duration: 0.35 }, a + S[i].dur - 0.35);
       });
 
