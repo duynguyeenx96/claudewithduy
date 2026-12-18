@@ -46,6 +46,20 @@
       ]
     },
     {
+      "name": "auto-caption",
+      "source": "./plugins/auto-caption",
+      "description": "Phụ đề tự động cho video dọc: nghe lời hoặc đọc file .srt, chia từng màn vài chữ, chữ đang nói sáng lên, từ khoá to hơn. Đổi được màu chữ, viền, nền, nảy chữ; lưu kiểu riêng. Nối thẳng với Cắt thô và FX Pack.",
+      "category": "video",
+      "license": "MIT",
+      "keywords": [
+        "video",
+        "phụ đề",
+        "caption",
+        "subtitle",
+        "karaoke"
+      ]
+    },
+    {
       "name": "fx-pack-1",
       "source": "./plugins/fx-pack-1",
       "description": "FX Pack 1: đủ 65 hiệu ứng cho video người nói, bám theo mặt, chữ và ảnh chui ra sau đầu. Muốn từng nhóm thì cài fx-pack-1-01 … 06, 08.",

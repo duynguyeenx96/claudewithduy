@@ -1,0 +1,9 @@
+{
+  "name": "auto-caption",
+  "version": "1.0.0",
+  "description": "Phụ đề tự động cho video dọc: nghe lời hoặc đọc file .srt, chia từng màn vài chữ, chữ đang nói sáng lên, từ khoá to hơn. Đổi được màu chữ, viền, nền, nảy chữ; lưu kiểu riêng. Nối thẳng với Cắt thô và FX Pack.",
+  "author": { "name": "Claude with Duy" },
+  "homepage": "https://github.com/duynguyeenx96/claudewithduy/tree/main/plugins/auto-caption",
+  "repository": "https://github.com/duynguyeenx96/claudewithduy",
+  "license": "MIT"
+}

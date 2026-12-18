@@ -1645,6 +1645,105 @@
       }
     },
     {
+      "id": "auto-caption",
+      "name": "Auto Caption",
+      "desc": "Đưa video hoặc file phụ đề .srt vào là ra phụ đề hiện theo lời nói, mỗi lần vài chữ, chữ nào đang nói thì sáng lên còn con số với tên riêng thì tự to hơn. Đổi màu, viền, nền, font theo ý bạn, rồi bảo Claude lưu lại để lần sau dùng tiếp.",
+      "chips": [
+        "Hiểu tiếng Việt",
+        "Duyệt lời trước khi dựng",
+        "Đổi kiểu bằng lời nói",
+        "Nối với Cắt thô và FX Pack"
+      ],
+      "video": {
+        "main": "videos/modules/auto-caption.mp4",
+        "audio": true
+      },
+      "credits": [
+        {
+          "name": "faster-whisper",
+          "url": "https://github.com/SYSTRAN/faster-whisper",
+          "by": "SYSTRAN",
+          "license": "MIT",
+          "use": "nghe lời thoại, mốc thời gian từng chữ"
+        },
+        {
+          "name": "Be Vietnam Pro",
+          "url": "https://github.com/bettergui/BeVietnamPro",
+          "by": "The Be Vietnam Pro Project Authors",
+          "license": "OFL 1.1",
+          "use": "font phụ đề, đủ dấu tiếng Việt"
+        },
+        {
+          "name": "Pillow",
+          "url": "https://github.com/python-pillow/Pillow",
+          "by": "Pillow contributors",
+          "license": "HPND",
+          "use": "vẽ chữ"
+        },
+        {
+          "name": "FFmpeg",
+          "url": "https://github.com/FFmpeg/FFmpeg",
+          "by": "FFmpeg",
+          "license": "LGPL/GPL",
+          "use": "ghép phụ đề và xuất video"
+        }
+      ],
+      "status": "ready",
+      "skill": {
+        "req": [
+          "Claude Code",
+          "FFmpeg",
+          "Python 3"
+        ],
+        "cmd": "/auto-caption:auto-caption <kéo video hoặc file .srt vào>",
+        "plugin": "auto-caption",
+        "note": "Lần đầu Claude kiểm tra máy và báo thiếu gì. Đưa video mà không có .srt thì skill tự cài trình nghe lời thoại (khoảng 1 phút). File gốc giữ nguyên, kết quả nằm cạnh, tên có thêm đuôi _caption."
+      },
+      "guide": {
+        "prompts": [
+          {
+            "say": "/auto-caption:auto-caption (rồi kéo video vào)",
+            "note": "Claude nghe lời, chia từng màn vài chữ và đánh dấu từ khoá cho bạn xem trước. Chưa dựng gì."
+          },
+          {
+            "say": "Đây là file .srt, ghép phụ đề lên video giúp mình",
+            "note": "Giữ đúng chữ trong file .srt, thời gian từng chữ lấy từ video nên khớp tiếng. Chỉ có .srt thì ra lớp phụ đề nền trong suốt để kéo vào CapCut."
+          },
+          {
+            "say": "Chữ đang nói tô nền hồng, bỏ nảy, viền trắng",
+            "note": "Có sẵn 4 kiểu: tự nhiên, vàng nảy, nền màu, hộp tối. Màu chữ, viền, nền, cỡ chữ, số chữ mỗi màn, vị trí, font đều đổi được bằng lời."
+          },
+          {
+            "say": "Lưu kiểu này tên là kenh-minh",
+            "note": "Lần sau chỉ cần nói \"làm phụ đề kiểu kenh-minh\". Cập nhật plugin không mất kiểu đã lưu."
+          }
+        ],
+        "issues": [
+          [
+            "Sai tên riêng hay tên app",
+            "Máy nghe tiếng Việt vẫn có lúc nhầm. Ở bước Claude đưa lời cho bạn xem, bạn sửa luôn chỗ đó trước khi dựng."
+          ],
+          [
+            "Chữ lệch tiếng một chút",
+            "Hay gặp khi chỉ đưa file .srt mà không đưa video, vì Claude phải ước thời gian từng chữ. Đưa thêm video gốc là khớp."
+          ],
+          [
+            "Phụ đề che mặt",
+            "Bảo Claude \"để phụ đề cao hơn\" hoặc \"thấp hơn\", dựng lại chỉ mất vài giây."
+          ],
+          [
+            "Font bạn chọn bị từ chối",
+            "Font đó thiếu dấu tiếng Việt, Claude sẽ báo chữ nào thiếu. Chọn font khác có đủ dấu."
+          ]
+        ],
+        "tips": [
+          "Video có cắt khoảng lặng thì chạy Cắt thô trước rồi mới làm phụ đề. Lời đã nghe ở Cắt thô được dùng lại, không phải nghe lần nữa.",
+          "Muốn thêm thứ plugin chưa có, bảo Claude của bạn \"chép plugin auto-caption ra để mình sửa riêng\" rồi nhờ nó thêm. Plugin chỉ có một file Python, giấy phép MIT.",
+          "Bước xem trước đáng làm nhất: sửa một chữ ở đó nhanh hơn dựng lại cả video."
+        ]
+      }
+    },
+    {
       "id": "bat-dong-san",
       "name": "Bất động sản",
       "desc": "Bộ video BĐS dọc 9:16, mỗi tập khoảng 1 phút, chia theo đúng những gì người mua cần biết: giới thiệu dự án và chủ đầu tư, vị trí, hiện trạng, pháp lý, giá và vay, so sánh giá, môi trường sống, hạ tầng. Lập hồ sơ BĐS một lần, mọi con số trên video đều ghi nguồn.",
