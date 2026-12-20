@@ -5,11 +5,11 @@ import { u } from '../../lib';
 // sửa filter ở đây thì sửa cả bên đó. File không rời máy người dùng: không có API, không ghi đi đâu.
 // Luồng từng bước, mỗi lần 1 file: chọn file → xem file + tuỳ chọn → bấm Xử lý → kết quả. Không tự chạy khi thả file.
 ---
-<Base title="Chuẩn hoá giọng trên web: Claude with Duy" description="Kéo video vào, nhận file đã chuẩn hoá về -16 LUFS, có làm ấm giọng mic cài áo. Chạy ngay trên trình duyệt, file không tải lên đâu cả." current="module" image="og.jpg">
+<Base title="Chuẩn hoá giọng trên web: Claude with Duy" description="Kéo video vào, nhận file đã chuẩn hoá về -16 LUFS, có làm ấm giọng mỏng và làm sáng giọng trầm. Chạy ngay trên trình duyệt, file không tải lên đâu cả." current="module" image="og.jpg">
   <div class="wrap" style="padding-top:72px;padding-bottom:16px">
     <div class="label" style="margin-bottom:16px">Tool · chạy trên trình duyệt</div>
     <h1 class="h1" style="font-size:clamp(36px,5vw,60px);margin:0 0 20px">Chuẩn hoá giọng</h1>
-    <p class="lead" style="margin:0;max-width:720px">Clip nói bé thì đưa vào đây, ra đúng mức chuẩn mà không vỡ tiếng. Giọng thu bằng mic cài áo nghe mỏng thì chọn làm ấm. Hình giữ nguyên, chỉ đổi tiếng.</p>
+    <p class="lead" style="margin:0;max-width:720px">Clip nói bé thì đưa vào đây, ra đúng mức chuẩn mà không vỡ tiếng. Giọng thu bằng mic cài áo nghe mỏng thì chọn làm ấm, còn giọng trầm sẵn nghe ù thì chọn làm sáng. Hình giữ nguyên, chỉ đổi tiếng.</p>
   </div>
 
   <div class="wrap tool" data-state="pick">
@@ -55,11 +55,13 @@ import { u } from '../../lib';
             <option value="">Giữ nguyên</option>
             <option value="nhe">Ấm nhẹ</option>
             <option value="day">Ấm dày</option>
+            <option value="sang">Sáng nhẹ</option>
+            <option value="sangro">Sáng rõ</option>
           </select>
         </label>
         <label class="chk" title="Cắt ù dưới 80 Hz và giảm tiếng nền (quạt, phòng) trước khi nâng"><input type="checkbox" id="clean" /> Khử ồn nền</label>
       </fieldset>
-      <p class="hint">Làm ấm dành cho giọng thu mic cài áo nghe mỏng. Khử ồn nên bật khi clip gốc rất bé hoặc có tiếng quạt.</p>
+      <p class="hint">Làm ấm dành cho giọng thu mic cài áo nghe mỏng, còn làm sáng dành cho giọng trầm sẵn nghe ù hoặc đục. Khử ồn nên bật khi clip gốc rất bé hoặc có tiếng quạt.</p>
 
       <button class="btn solid go" id="go" type="button">Xử lý</button>
       <div class="prog" id="prog" hidden>
@@ -110,7 +112,12 @@ import { u } from '../../lib';
          + 'acompressor=threshold=-20dB:ratio=3:attack=10:release=200:knee=4,',
       day: 'highpass=f=65,lowshelf=f=150:g=5:t=q:w=0.7,equalizer=f=230:t=q:w=1:g=2.5,equalizer=f=3500:t=q:w=1.4:g=-2.5,'
          + 'highshelf=f=9000:g=-2,acompressor=threshold=-22dB:ratio=4:attack=8:release=180:knee=6,asoftclip=type=tanh:threshold=0.9:output=1,',
+      sang: 'highpass=f=85,lowshelf=f=180:g=-2.5:t=q:w=0.7,equalizer=f=350:t=q:w=1.2:g=-1.5,equalizer=f=3000:t=q:w=1.4:g=2,'
+         + 'highshelf=f=8000:g=2,acompressor=threshold=-20dB:ratio=3:attack=10:release=200:knee=4,',
+      sangro: 'highpass=f=95,lowshelf=f=200:g=-4:t=q:w=0.7,equalizer=f=400:t=q:w=1:g=-2.5,equalizer=f=2800:t=q:w=1.2:g=3.5,'
+         + 'highshelf=f=9000:g=3,deesser=i=0.4,acompressor=threshold=-22dB:ratio=4:attack=8:release=180:knee=6,asoftclip=type=tanh:threshold=0.9:output=1,',
     };
+    const TONE: Record<string, string> = { nhe: 'ấm nhẹ', day: 'ấm dày', sang: 'sáng nhẹ', sangro: 'sáng rõ' };
 
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
     const tool = $('.tool'), drop = $('#drop');
@@ -276,10 +283,11 @@ import { u } from '../../lib';
         if (clipB) notes.push('File gốc đã vỡ tiếng sẵn (đỉnh chạm trần). Chuẩn hoá không chữa được phần đã vỡ: hãy dùng file thu gốc, chưa kéo âm lượng.');
         if (before.lufs < -35) notes.push(`Gốc rất bé (${before.lufs.toFixed(1)} LUFS), nâng ${gain.toFixed(0)} dB nên tiếng nền (quạt, phòng) cũng to lên theo. Lần sau để mic gần miệng hơn.`);
         if (o.clean) notes.push('Đã khử ồn nền. Nghe thử bản sau: giọng bị đục hoặc méo thì chạy lại, bỏ chọn khử ồn.');
-        if (o.warm) notes.push(`Đã làm ấm giọng (${o.warm === 'nhe' ? 'nhẹ' : 'dày'}). Nghe thử: ù hoặc đục quá thì chọn mức nhẹ hơn; vẫn mỏng thì lần sau tắt khử ồn trên mic và kẹp mic gần miệng hơn.`);
+        if (o.warm === 'nhe' || o.warm === 'day') notes.push(`Đã làm giọng ${TONE[o.warm]}. Nghe thử: ù hoặc đục quá thì chọn mức nhẹ hơn (giọng trầm sẵn thì chọn sáng); vẫn mỏng thì lần sau tắt khử ồn trên mic và kẹp mic gần miệng hơn.`);
+        else if (o.warm) notes.push(`Đã làm giọng ${TONE[o.warm]}. Nghe thử: chói hoặc xì ở chữ s, x thì chọn mức nhẹ hơn; vẫn ù thì lần sau kẹp mic xa miệng thêm một gang tay, đừng để sát ngực.`);
         if (before.lufs >= -35 && Math.abs(gain) < 1 && !o.warm) notes.push('File gốc đã gần đúng mức, gần như không phải đổi gì.');
 
-        const optTxt = [`${o.target} LUFS`, o.warm ? (o.warm === 'nhe' ? 'ấm nhẹ' : 'ấm dày') : 'giữ giọng', o.clean && 'khử ồn'].filter(Boolean).join(' · ');
+        const optTxt = [`${o.target} LUFS`, o.warm ? TONE[o.warm] : 'giữ giọng', o.clean && 'khử ồn'].filter(Boolean).join(' · ');
         const st = $('#r-st');
         st.textContent = (clipped ? 'Còn vỡ tiếng' : 'Xong') + ' · ' + optTxt;
         st.className = 'label ' + (clipped ? 'bad' : 'good');

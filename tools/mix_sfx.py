@@ -2,11 +2,11 @@
 """Trộn SFX vào video (giữ hình, giữ tiếng gốc), dựng lệnh ffmpeg bằng Python (không qua zsh: "[$i:a]" bị zsh
 hiểu :a là đường dẫn, làm giọng bị nhân đôi).
 
-  python3 tools/mix_sfx.py in.mp4 out.mp4 cues.json [--speed 1.1] [--warm nhe|day] [--voice voice.mov]
+  python3 tools/mix_sfx.py in.mp4 out.mp4 cues.json [--speed 1.1] [--warm nhe|day|sang|sangro] [--voice voice.mov]
 cues.json: [["whoosh-03", 2.8, 0.3], ["pop-01", 5.1, 0.3], ...]   # tên file trong sfx/ của fx-pack-1, giây, âm lượng
   tên bắt đầu bằng "/" là đường dẫn file: [file, giây, âm lượng, cắt_từ, cắt_đến, tốc_độ] (mặc định cắt 0-0.2s).
 --speed: tăng tốc cả hình + tiếng (giữ cao độ); mốc cues vẫn ghi theo video vào, tự chia.
---warm: làm ấm giọng rồi chuẩn hoá về -15 LUFS (cùng bộ lọc với tools/chuan-hoa-giong; "day" = bản C đã chốt 2026-12-09).
+--warm: chỉnh chất giọng (nhe/day = ấm, sang/sangro = sáng cho giọng trầm) rồi chuẩn hoá về -15 LUFS (cùng bộ lọc với tools/chuan-hoa-giong; "day" = bản C đã chốt 2026-12-09).
 --voice: lấy giọng từ file khác (vd aroll.mov PCM chưa qua AAC) thay cho tiếng của in.mp4 (in.mp4 có thể câm, vd bản render HyperFrames).
 Mức đã chốt (đo 2026-12-09): giọng -15 LUFS; flash-camera 0.18; whoosh 0.22-0.3, pop 0.25-0.35, slice 0.3, click 0.4.
 Cuối chuỗi luôn chặn trần -1.5 dB (alimiter 0.84): để 0.95 thì file AAC lên tới -0.1 dBTP.

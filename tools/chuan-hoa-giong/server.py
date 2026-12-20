@@ -1,4 +1,4 @@
-"""Chuẩn hoá giọng (http://localhost:8769): kéo-thả clip nói bị bé, nâng về -16 LUFS mà không vỡ tiếng; tuỳ chọn làm ấm giọng mỏng.
+"""Chuẩn hoá giọng (http://localhost:8769): kéo-thả clip nói bị bé, nâng về -16 LUFS mà không vỡ tiếng; tuỳ chọn làm ấm giọng mỏng hoặc làm sáng giọng trầm.
 
 Kéo thanh âm lượng chỉ nhân cả đoạn lên: đỉnh nhọn chạm trần và vỡ trong khi giọng vẫn bé. Ở đây ffmpeg loudnorm đo 2 lượt,
 ghìm đỉnh (true peak -1.5 dB) rồi mới nâng. Hình giữ nguyên (-c:v copy), chỉ tiếng được mã hoá lại (AAC 256k).
@@ -39,7 +39,7 @@ AUD = {".wav", ".m4a", ".mp3", ".aac"}
 TARGETS = {-14.0, -16.0}
 # khử ồn nền trước khi nâng: cắt ù dưới 80 Hz + afftdn tự bám mức ồn (tn=1). Không EQ / nén: giữ nguyên chất giọng.
 CLEAN = "highpass=f=80,afftdn=nr=10:nf=-30:tn=1,"
-# làm ấm giọng (mic cài áo / DJI Mic thu mỏng): thêm thân ở 150-260 Hz, bớt chói 3-3.5 kHz, nén cho giọng dày, rồi mới loudnorm.
+# chỉnh chất giọng. Làm ấm (mic cài áo / DJI Mic thu mỏng): thêm thân ở 150-260 Hz, bớt chói 3-3.5 kHz, nén cho giọng dày, rồi mới loudnorm.
 # "day" = bản C đã chốt trên video whiteboard/vox 2026-12-09 (đo dải 80-200 Hz +2.5 dB so với gốc, 2-5 kHz -1.8 dB).
 WARM = {
     "": "",
@@ -47,7 +47,14 @@ WARM = {
            "acompressor=threshold=-20dB:ratio=3:attack=10:release=200:knee=4,",
     "day": "highpass=f=65,lowshelf=f=150:g=5:t=q:w=0.7,equalizer=f=230:t=q:w=1:g=2.5,equalizer=f=3500:t=q:w=1.4:g=-2.5,"
            "highshelf=f=9000:g=-2,acompressor=threshold=-22dB:ratio=4:attack=8:release=180:knee=6,asoftclip=type=tanh:threshold=0.9:output=1,",
+    # làm sáng giọng (giọng trầm sẵn, nghe ù / đục / bí): bớt ù 150-400 Hz, thêm rõ chữ 2.8-3 kHz, thêm "hơi" trên 8 kHz.
+    # Đo 2026-12-20 trên TH1/GD1: "sang" dải 2-5 kHz +2 dB, 80-200 Hz -1.3 dB; "sangro" +4 dB / -2 dB (có deesser chặn xì).
+    "sang": "highpass=f=85,lowshelf=f=180:g=-2.5:t=q:w=0.7,equalizer=f=350:t=q:w=1.2:g=-1.5,equalizer=f=3000:t=q:w=1.4:g=2,"
+            "highshelf=f=8000:g=2,acompressor=threshold=-20dB:ratio=3:attack=10:release=200:knee=4,",
+    "sangro": "highpass=f=95,lowshelf=f=200:g=-4:t=q:w=0.7,equalizer=f=400:t=q:w=1:g=-2.5,equalizer=f=2800:t=q:w=1.2:g=3.5,"
+              "highshelf=f=9000:g=3,deesser=i=0.4,acompressor=threshold=-22dB:ratio=4:attack=8:release=180:knee=6,asoftclip=type=tanh:threshold=0.9:output=1,",
 }
+TONE = {"nhe": "ấm nhẹ", "day": "ấm dày", "sang": "sáng nhẹ", "sangro": "sáng rõ"}
 MAX = 8 * 1024 ** 3
 
 
@@ -107,8 +114,10 @@ def normalize(name: str, src: Path, target: float, clean: bool = False, warm: st
         notes.append(f"Gốc rất bé ({before['lufs']:.1f} LUFS), nâng {gain:.0f} dB nên tiếng nền (quạt, phòng) cũng to lên theo. Lần sau để mic gần miệng hơn.")
     if clean:
         notes.append("Đã khử ồn nền. Nghe thử bản sau: giọng bị đục hoặc méo thì chạy lại, bỏ chọn khử ồn.")
-    if warm:
-        notes.append("Đã làm ấm giọng (" + ("nhẹ" if warm == "nhe" else "dày") + "). Nghe thử: ù hoặc đục quá thì chọn mức nhẹ hơn; vẫn mỏng thì lần sau tắt khử ồn trên mic và kẹp mic gần miệng hơn.")
+    if warm in ("nhe", "day"):
+        notes.append(f"Đã làm giọng {TONE[warm]}. Nghe thử: ù hoặc đục quá thì chọn mức nhẹ hơn (giọng trầm sẵn thì chọn sáng); vẫn mỏng thì lần sau tắt khử ồn trên mic và kẹp mic gần miệng hơn.")
+    elif warm:
+        notes.append(f"Đã làm giọng {TONE[warm]}. Nghe thử: chói hoặc xì ở chữ s, x thì chọn mức nhẹ hơn; vẫn ù thì lần sau kẹp mic xa miệng thêm một gang tay, đừng để sát ngực.")
     if before["lufs"] >= -35 and abs(gain) < 1 and not warm:
         notes.append("Gốc đã gần đúng mức, gần như không đổi.")
     if after["lufs"] is not None and abs(after["lufs"] - target) > 1.5:
@@ -190,7 +199,7 @@ class H(BaseHTTPRequestHandler):
                         left -= len(chunk)
                 warm = q.get("warm", [""])[0]
                 if warm not in WARM:
-                    raise ValueError("mức làm ấm chỉ nhận: tắt, nhe, day")
+                    raise ValueError("chất giọng chỉ nhận: tắt, nhe, day, sang, sangro")
                 return self.send(200, normalize(name, src, target, q.get("clean", ["0"])[0] == "1", warm))
             if u.path == "/api/reveal":
                 OUT.mkdir(exist_ok=True)
