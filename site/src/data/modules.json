@@ -2468,6 +2468,25 @@
           "stars": "4,4k"
         }
       ]
+    },
+    {
+      "id": "awesome-muse-prompts",
+      "title": "Kho prompt mẫu cho Muse Video và Muse Image",
+      "desc": "Hơn 120 prompt làm video và ảnh AI, chia 9 chủ đề như cận cảnh thời trang, selfie vlog, hoài cổ thập niên 80-90, tranh thuỷ mặc. Prompt nào cũng có ảnh xem trước, kèm file JSON để lấy về dùng.",
+      "img": "repos/awesome-muse-prompts.jpg",
+      "tags": [
+        "Kho prompt",
+        "Video AI"
+      ],
+      "repos": [
+        {
+          "name": "awesome-muse-prompts",
+          "url": "https://github.com/museaigen/awesome-muse-prompts",
+          "by": "museaigen",
+          "license": "MIT",
+          "stars": "1,2k"
+        }
+      ]
     }
   ]
 }
