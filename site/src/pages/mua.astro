@@ -52,12 +52,12 @@ const cfg = { prods: priced, apps: { ios: bankApps.ios, android: bankApps.androi
         <input id="ph" type="tel" inputmode="tel" autocomplete="tel" required placeholder="09xx xxx xxx" />
         <div class="hp" aria-hidden="true"><label for="ws">Website</label><input id="ws" name="website" tabindex="-1" autocomplete="off" /></div>
         <div class="cf-turnstile ts" data-sitekey="0x4AAAAAAGozji_elyGkM4-t" data-theme="light" data-size="flexible" data-language="vi"></div>
-        <label class="agree"><input id="ag" type="checkbox" /><span>Tôi đã đọc <a href="#dieu-kien" id="open-terms">Chuẩn bị &amp; điều kiện</a> và đồng ý mua sản phẩm số, không hoàn tiền sau khi mua.</span></label>
+        <label class="agree"><input id="ag" type="checkbox" /><span>Tôi đã đọc <a href="#dieu-kien" id="open-terms">Chuẩn bị &amp; điều kiện</a> và đồng ý mua sản phẩm số, không hoàn tiền vì đổi ý.</span></label>
         <label class="agree opt"><input id="nt" type="checkbox" /><span>Gửi email cho tôi khi có hiệu ứng hoặc gói mới (không bắt buộc, huỷ được bất cứ lúc nào). Bản cập nhật của gói đã mua luôn được báo.</span></label>
         <p class="err" id="ferr" role="alert"></p>
         <button class="pay-btn" type="submit" id="fbtn"><span>Thanh toán <span data-f="price"></span></span><span aria-hidden="true">→</span></button>
         <div class="note-row"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 6.5h18v11H3z M3 7l9 6 9-6"/></svg><span>Tiền vào là hệ thống tự gửi email kèm link tải tới email bạn điền, thường chưa tới 1 phút.</span></div>
-        <div class="warn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3 2 20h20L12 3Z M12 10v4.5 M12 17.2v.3"/></svg><span>Sản phẩm số, <b>không hoàn tiền</b> sau khi mua.</span></div>
+        <div class="warn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3 2 20h20L12 3Z M12 10v4.5 M12 17.2v.3"/></svg><span>Sản phẩm số, <b>không hoàn tiền vì đổi ý</b>. Không nhận được gói, chuyển dư hoặc file lỗi không sửa được thì được hoàn, xem <a href={u('chinh-sach/giao-hang-hoan-tien/')} target="_blank" rel="noopener">chính sách hoàn tiền</a>.</span></div>
       </form>
     </section>
 
@@ -108,7 +108,7 @@ const cfg = { prods: priced, apps: { ios: bankApps.ios, android: bankApps.androi
       </ul>
       <h3>Điều kiện</h3>
       <ul>
-        <li>Đây là sản phẩm số, bạn nhận file ngay sau khi thanh toán nên không hoàn tiền.</li>
+        <li>Đây là sản phẩm số, bạn nhận file ngay sau khi thanh toán nên không hoàn tiền vì đổi ý. Các trường hợp được hoàn nằm ở <a href={u('chinh-sach/giao-hang-hoan-tien/')} target="_blank" rel="noopener">chính sách hoàn tiền</a>.</li>
         <li>Bạn được dùng gói cho video của mình, kể cả video bán hàng hay làm cho khách. Không bán lại hoặc chia sẻ file gói.</li>
         <li>Link tải dùng được 7 ngày, tối đa 5 lần. Hết hạn thì trả lời email biên nhận để lấy link mới.</li>
         <li>Kẹt chỗ nào cứ hỏi trong nhóm Zalo hoặc trả lời email biên nhận.</li>
