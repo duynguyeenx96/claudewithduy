@@ -1,6 +1,6 @@
 # Auto Caption
 
-Phụ đề tự động cho video người nói, chạy trong Claude Code. Đưa video (hoặc file .srt) vào, Claude nghe lời, chia từng màn vài chữ cho bạn duyệt, rồi ghép phụ đề lên video: chữ đang nói sáng lên, con số và tên riêng tự to hơn.
+Phụ đề tự động cho video người nói, chạy trong Claude Code. Đưa video (hoặc file .srt) vào, Whisper (trình nghe giọng nói mã nguồn mở) chép lại lời, Claude chia từng màn vài chữ cho bạn duyệt, rồi ghép phụ đề lên video: chữ đang nói sáng lên, con số và tên riêng tự to hơn.
 
 ## Cài
 
@@ -9,7 +9,9 @@ Phụ đề tự động cho video người nói, chạy trong Claude Code. Đư
 /plugin install auto-caption@claudewithduy
 ```
 
-Máy cần Python 3.9+ và FFmpeg. Kiểm tra bằng cách nói với Claude "kiểm tra máy cho auto caption", hoặc chạy `python3 scripts/auto_caption.py doctor`.
+Máy cần Python 3.9+ và FFmpeg.
+
+Cấu hình: tối thiểu CPU 4 nhân, RAM 8 GB, ổ trống 1 GB (Whisper khoảng 500 MB, tải một lần); khuyến nghị Mac chip M1 trở lên hoặc CPU 8 nhân, RAM 16 GB. Không cần card đồ hoạ. Trên MacBook M1 Pro 16 GB, clip 18,7 giây mất 6,6 giây nghe lời và 12 giây dựng phụ đề. Kiểm tra bằng cách nói với Claude "kiểm tra máy cho auto caption", hoặc chạy `python3 scripts/auto_caption.py doctor`.
 
 ## Dùng
 

@@ -373,7 +373,7 @@
         "prompts": [
           {
             "say": "/fx-pack-1:effects video.mp4 thêm hiệu ứng cho đẹp, tự chọn chỗ hợp lý",
-            "note": "Claude nghe lời thoại, tự chọn câu nào gắn hiệu ứng gì. Không cần biết tên hiệu ứng."
+            "note": "Whisper chép lại lời thoại, Claude tự chọn câu nào gắn hiệu ứng gì. Không cần biết tên hiệu ứng."
           },
           {
             "say": "Chỗ mình nói \"giá rẻ\" thì cho chữ GIÁ RẺ to sau đầu",
@@ -1608,7 +1608,7 @@
         "prompts": [
           {
             "say": "/cat-tho:cat-tho (rồi kéo video vào)",
-            "note": "Claude nghe lời, báo sẽ bỏ bao nhiêu giây khoảng lặng và liệt kê từng chỗ nghi nói lỗi. Chưa cắt gì."
+            "note": "Whisper chép lại lời, Claude báo sẽ bỏ bao nhiêu giây khoảng lặng và liệt kê từng chỗ nghi nói lỗi. Chưa cắt gì."
           },
           {
             "say": "Cắt c1, c2, giữ c3",
@@ -1699,11 +1699,25 @@
         "plugin": "auto-caption",
         "note": "Lần đầu Claude kiểm tra máy và báo thiếu gì. Đưa video mà không có .srt thì skill tự cài trình nghe lời thoại (khoảng 1 phút). File gốc giữ nguyên, kết quả nằm cạnh, tên có thêm đuôi _caption."
       },
+      "machine": {
+        "min": [
+          "macOS 12, Windows 10 hoặc Linux 64-bit",
+          "CPU 4 nhân",
+          "RAM 8 GB",
+          "Ổ trống 1 GB (trình nghe lời Whisper khoảng 500 MB, tải một lần)"
+        ],
+        "rec": [
+          "Mac chip M1 trở lên, hoặc CPU 8 nhân",
+          "RAM 16 GB",
+          "SSD, để đọc ghi video nhanh hơn"
+        ],
+        "note": "Không cần card đồ hoạ. Đo trên MacBook M1 Pro 16 GB với clip 9:16 dài 18,7 giây: Whisper nghe lời mất 6,6 giây, dựng phụ đề mất 12 giây, mỗi bước dùng chưa tới 1 GB RAM. Chỉ đưa file .srt thì bỏ qua bước nghe lời, không cần tải Whisper."
+      },
       "guide": {
         "prompts": [
           {
             "say": "/auto-caption:auto-caption (rồi kéo video vào)",
-            "note": "Claude nghe lời, chia từng màn vài chữ và đánh dấu từ khoá cho bạn xem trước. Chưa dựng gì."
+            "note": "Whisper chép lại lời, Claude chia từng màn vài chữ và đánh dấu từ khoá cho bạn xem trước. Chưa dựng gì."
           },
           {
             "say": "Đây là file .srt, ghép phụ đề lên video giúp mình",

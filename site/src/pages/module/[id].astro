@@ -105,6 +105,16 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
         </ol>
       </section>
     )}
+    {ready && (m as any).machine && (
+      <section class="steps-sec" id="cau-hinh-may">
+        <div class="label">Cấu hình máy</div>
+        <div class="mc-grid">
+          <div><h3 class="mc-h">Tối thiểu</h3><ul class="mc-list">{(m as any).machine.min.map((x: string) => <li>{x}</li>)}</ul></div>
+          <div><h3 class="mc-h">Khuyến nghị</h3><ul class="mc-list acc">{(m as any).machine.rec.map((x: string) => <li>{x}</li>)}</ul></div>
+        </div>
+        {(m as any).machine.note && <p class="g-note" style="margin-top:14px">{(m as any).machine.note}</p>}
+      </section>
+    )}
     {ready && m.tool?.zip && (
       <section class="steps-sec">
         <div class="label">Chạy tool</div>
@@ -170,6 +180,12 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
     .fx-name{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .fx-desc{margin:4px 0 0;line-height:1.5;color:var(--ink)}
     .fx-new{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-t);border:1px solid var(--accent);border-radius:3px;padding:0 5px;vertical-align:1px}
+    .mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:16px}
+    @media (max-width:640px){.mc-grid{grid-template-columns:1fr}}
+    .mc-h{font-size:15px;font-weight:600;margin:0 0 8px}
+    .mc-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+    .steps-sec .mc-list li{display:block;padding:10px 0;line-height:1.5;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink2)}
+    .mc-list.acc{border-top-color:var(--accent)}
     .g-note{margin:0;font-size:14px;color:var(--ink2);line-height:1.5}
     .g-faq{margin:16px 0 0}
     .g-faq>div{padding:16px 0;border-bottom:1px solid var(--line)}
