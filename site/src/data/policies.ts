@@ -1,8 +1,9 @@
 // Các chính sách bắt buộc khi thông báo nền tảng TMĐT kinh doanh trực tiếp có đặt hàng trực tuyến
 // với Bộ Công Thương (online.gov.vn, Luật TMĐT + NĐ 248/2026/NĐ-CP). Mỗi trang 1 link để dán vào tờ khai.
 // Nội dung bám đúng cách /mua đang chạy nhưng KHÔNG nêu tên hạ tầng/dịch vụ (Cloudflare, SePay, Resend...) hay định dạng mã đơn.
-// Thông tin chủ sở hữu lấy từ site.owner trong modules.json.
+// Thông tin chủ sở hữu lấy từ site.owner trong lib.ts (mst, địa chỉ, điện thoại đọc từ biến build OWNER_*).
 import { site } from '../lib';
+import { PRODUCTS } from '../../worker/products.js';
 
 const o = (site as any).owner as { name: string; mst: string; address: string; phone: string; email: string };
 const d = (site as any).donate as { bank: string; account: string; name: string };
@@ -11,11 +12,14 @@ const fb = site.social.facebook;
 // Chưa điền owner.email thì hiện ô vàng [chưa điền] để thấy khi xem local. owner.phone để trống = không công khai số điện thoại.
 const todo = (k: string) => `<mark>[chưa điền ${k}]</mark>`;
 const mail = o.email ? `<a href="mailto:${o.email}">${o.email}</a>` : todo('email');
-const phoneLi = o.phone ? `<li>Điện thoại / Zalo: ${o.phone}.</li>` : '';
+const phoneLi = o.phone ? `<li>Điện thoại: ${o.phone}.</li>` : '';
+
+const priceLis = Object.values(PRODUCTS as Record<string, { name: string; price: number | null }>)
+  .filter(p => p.price).map(p => `<li>${p.name}: <b>${p.price!.toLocaleString('vi-VN')}đ</b></li>`).join('\n');
 
 export type Policy = { slug: string; title: string; desc: string; body: string };
 
-export const updated = '09/12/2026';
+export const updated = '22/12/2026';
 
 export const policies: Policy[] = [
   {
@@ -75,6 +79,10 @@ ${phoneLi}
     body: `
 <h2>1. Giá niêm yết</h2>
 <p>Giá mỗi gói được niêm yết bằng đồng Việt Nam (VNĐ) trên trang gói và trang thanh toán. Số tiền bạn chuyển đúng bằng số hiện trên mã QR.</p>
+<ul>
+${priceLis}
+</ul>
+<p>Các giá trên đã bao gồm thuế và phí. Gói chưa có trong danh sách là gói chưa có giá.</p>
 <h2>2. Thuế và phí</h2>
 <p>Giá niêm yết là giá cuối cùng, đã bao gồm các khoản thuế theo quy định. Website không thu thêm phí giao hàng, phí xử lý hay phí nào khác. Sản phẩm là gói số giao qua email nên không có phí vận chuyển.</p>
 <p>Phí chuyển khoản (nếu có) do ngân hàng của bạn quy định. Hầu hết ngân hàng miễn phí chuyển khoản nhanh 24/7.</p>

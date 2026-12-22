@@ -15,6 +15,9 @@ QUAY-VIDEO.md
 
 # khoá bí mật khi chạy wrangler dev
 site/.dev.vars
+
+# thông tin chủ sở hữu (OWNER_MST, OWNER_ADDRESS, OWNER_PHONE) cho bản build
+site/.env
 site/.wrangler/
 
 # thư mục dựng video (project HyperFrames, tách nền, bản xuất), file nặng

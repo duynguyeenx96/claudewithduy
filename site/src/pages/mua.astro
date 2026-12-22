@@ -1,14 +1,14 @@
 ---
-// Trang mua: /mua/?goi=<id>. Chỉ gói có giá trong worker/products.js mới mua được;
+// Trang mua: /mua/?goi=<id>. Chỉ gói có giá trong worker/products.js và SALES_OPEN = "1" mới mua được;
 // Worker còn chặn thêm bằng SALES_OPEN. Đơn đang dở lưu trong localStorage để tải lại trang vẫn tiếp tục.
 // Điện thoại: nút "Chuyển khoản bằng app" mở app ngân hàng qua deeplink VietQR (src/data/bank-apps.json).
 import Base from '../layouts/Base.astro';
-import { fxPro, zalo, donate, u } from '../lib';
+import { fxPro, zalo, donate, u, salesOpen } from '../lib';
 import { PRODUCTS } from '../../worker/products.js';
 import bankApps from '../data/bank-apps.json';
 const priced = Object.fromEntries(
   Object.entries(PRODUCTS as Record<string, { name: string; price: number | null }>)
-    .filter(([, p]) => p.price)
+    .filter(([, p]) => salesOpen && p.price)
     .map(([id, p]) => [id, { name: p.name, price: p.price, desc: fxPro.find(f => f.id === id)?.desc ?? '', count: fxPro.find(f => f.id === id)?.count ?? '' }]),
 );
 // Mã ngân hàng nhận tiền cho deeplink (ba=<stk>@<mã>). TPBank = tpb.

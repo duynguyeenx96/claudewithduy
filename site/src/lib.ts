@@ -1,5 +1,6 @@
 import data from './data/modules.json';
 import media from './data/media.json';
+import wrangler from '../wrangler.jsonc?raw';
 
 export type Mod = (typeof data.modules)[number] & {
   skill?: { req: string[]; cmd: string; plugin?: string; note?: string; only?: string };
@@ -10,7 +11,20 @@ export type Mod = (typeof data.modules)[number] & {
 };
 export type Credit = { name: string; url: string; by: string; license: string; use: string };
 
-export const site = data.site;
+/** Đã mở đặt mua chưa: đọc thẳng SALES_OPEN trong wrangler.jsonc để site và worker luôn khớp. */
+export const salesOpen = /"SALES_OPEN":\s*"1"/.test(wrangler);
+
+// Thông tin riêng của chủ sở hữu không nằm trong repo công khai: máy local để ở site/.env (gitignore),
+// Cloudflare để ở Build variables. Thiếu thì bản build trên Cloudflare dừng, không lên site thiếu thông tin bắt buộc.
+const ownerEnv = {
+  mst: import.meta.env.OWNER_MST || '',
+  address: import.meta.env.OWNER_ADDRESS || '',
+  phone: import.meta.env.OWNER_PHONE || '',
+};
+const missing = Object.entries(ownerEnv).filter(([, v]) => !v).map(([k]) => `OWNER_${k.toUpperCase()}`);
+if (missing.length && process.env.WORKERS_CI) throw new Error(`Thiếu biến build: ${missing.join(', ')}`);
+
+export const site = { ...data.site, owner: { ...data.site.owner, ...ownerEnv } };
 export const modules = data.modules as Mod[];
 export const flow = data.flow;
 export const topics = data.topics;
