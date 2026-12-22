@@ -7,11 +7,14 @@ import { PRODUCTS } from '../../worker/products.js';
 // Gói có giá: hiện giá; chỉ có nút Mua khi SALES_OPEN = "1". Còn lại giữ khoá + Chưa mở.
 const price = (id: string) => (PRODUCTS as Record<string, { price: number | null }>)[id]?.price ?? null;
 const total = fxFree.length + fxPro.length;
+const buyable = fxPro.filter(p => salesOpen && price(p.id));
+const locked = fxPro.filter(p => !buyable.includes(p));
+const proGroups = [{ kind: 'buy', list: buyable }, { kind: 'pro', list: locked }].filter(g => g.list.length);
 const full = fxFree.filter(m => (m as any).full);
 const nFx = full.reduce((a, m) => a + (m.effects?.length ?? 0), 0);
 const groups = full.map(f => ({ f, subs: fxFree.filter(m => (m as any).pack === (f as any).pack && !(m as any).full) }));
 ---
-<Base title="FX Pack: Claude with Duy" description={`Các gói hiệu ứng cho video người nói: ${nFx} hiệu ứng miễn phí và các gói đang làm.`} current="fx" image="og.jpg">
+<Base title="FX Pack: Claude with Duy" description={`Các gói hiệu ứng cho video người nói: ${nFx} hiệu ứng miễn phí và ${salesOpen ? 'các gói trả phí' : 'các gói đang làm'}.`} current="fx" image="og.jpg">
   <div class="wrap" style="padding-top:72px;padding-bottom:24px">
     <div class="label" style="margin-bottom:16px">FX Pack</div>
     <h1 class="h1" style="font-size:clamp(36px,5vw,60px);margin:0 0 20px">Gói hiệu ứng</h1>
@@ -22,7 +25,8 @@ const groups = full.map(f => ({ f, subs: fxFree.filter(m => (m as any).pack === 
       <div class="label" style="font-size:11px;padding:16px 0 8px">Loại</div>
       <button type="button" class="t on" data-t="all"><span>Tất cả</span><span class="n">{pad(total)}</span></button>
       <button type="button" class="t" data-t="free"><span>Miễn phí</span><span class="n">{pad(fxFree.length)}</span></button>
-      <button type="button" class="t" data-t="pro"><span class="lk"><svg class="lock" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>Chưa mở</span><span class="n">{pad(fxPro.length)}</span></button>
+      {buyable.length > 0 && <button type="button" class="t" data-t="buy"><span>Trả phí</span><span class="n">{pad(buyable.length)}</span></button>}
+      <button type="button" class="t" data-t="pro"><span class="lk"><svg class="lock" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>Chưa mở</span><span class="n">{pad(locked.length)}</span></button>
       <div class="side-cmd">
         <div class="label" style="font-size:11px;margin-bottom:8px">Thêm marketplace (một lần)</div>
         <Cmd text={marketplaceAdd} />
@@ -51,15 +55,17 @@ const groups = full.map(f => ({ f, subs: fxFree.filter(m => (m as any).pack === 
           </div>
         </section>
       ))}
-      <section class="pk" data-kind="pro">
-        <h3 class="pk-h"><span class="lk"><svg class="lock" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>Chưa mở</span> <span class="label">đang quay và chỉnh</span></h3>
+      {proGroups.map(g => (
+      <section class="pk" data-kind={g.kind}>
+        {g.kind === 'buy' ? <h3 class="pk-h">Trả phí <span class="label">{g.list.length} gói · nhận file qua email</span></h3> : <h3 class="pk-h"><span class="lk"><svg class="lock" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>Chưa mở</span> <span class="label">đang quay và chỉnh</span></h3>}
         <div class="grid">
-          {fxPro.map(p => (
-            <article data-kind="pro">
+          {g.list.map(p => (
+            <article data-kind={g.kind}>
               <div class={p.video ? 'vframe dark card' : 'vframe card pro-card'} data-demo={p.video ? '' : undefined}>
                 {p.video && <video src={u(p.video)} muted loop playsinline preload="metadata" data-audio=""></video>}
                 {p.video && <SoundBtn />}
-                {!p.video && <span class="big-lock"><svg class="lock" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg></span>}
+                {!p.video && g.kind === 'buy' && <span class="big-name">{p.name.split(' · ')[1]}</span>}
+                {!p.video && g.kind === 'pro' && <span class="big-lock"><svg class="lock" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg></span>}
                 {!(salesOpen && price(p.id)) && <span class="mark pro"><svg class="lock" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>Chưa mở</span>}
               </div>
               <div class="label" style="font-size:11px">{p.count}</div>
@@ -67,18 +73,19 @@ const groups = full.map(f => ({ f, subs: fxFree.filter(m => (m as any).pack === 
               <p class="desc">{p.desc}</p>
               {price(p.id) && !salesOpen && <p class="price"><b>{price(p.id)!.toLocaleString('vi-VN')}đ</b> <span>đã gồm thuế, phí</span></p>}
               {salesOpen && price(p.id)
-                ? <a class="btn solid sm buy" href={u(`mua/?goi=${p.id}`)}>Mua · {price(p.id)!.toLocaleString('vi-VN')}đ</a>
+                ? <><a class="btn solid sm buy" href={u(`mua/?goi=${p.id}`)}>Mua · {price(p.id)!.toLocaleString('vi-VN')}đ</a><p class="note">Giá đã gồm thuế, phí.</p></>
                 : <p class="note">{price(p.id) ? 'Chưa mở đặt mua.' : 'Đang quay và chỉnh, chưa mở.'}</p>}
             </article>
           ))}
         </div>
       </section>
+      ))}
     </div>
   </div>
   <script>
     const btns = document.querySelectorAll<HTMLButtonElement>('.t');
     const cards = document.querySelectorAll<HTMLElement>('section.pk');
-    const names: Record<string, string> = { all: 'Tất cả', free: 'Miễn phí', pro: 'Chưa mở' };
+    const names: Record<string, string> = { all: 'Tất cả', free: 'Miễn phí', buy: 'Trả phí', pro: 'Chưa mở' };
     function pick(t: string) {
       let n = 0;
       cards.forEach(c => { const ok = t === 'all' || c.dataset.kind === t; c.hidden = !ok; if (ok) n += c.querySelectorAll('article').length; });
@@ -105,6 +112,7 @@ const groups = full.map(f => ({ f, subs: fxFree.filter(m => (m as any).pack === 
     article{display:flex;flex-direction:column;gap:12px;min-width:0}
     .card{aspect-ratio:16/9;border-radius:4px;position:relative;display:flex;align-items:center;justify-content:center}
     .big-lock{color:var(--mute)}
+    .big-name{font-family:var(--serif);font-weight:600;font-size:26px;text-align:center;padding:0 20px;color:var(--ink2)}
     .big-lock .lock{width:40px;height:40px}
     .pro-card{background:var(--bg2);border:1px dashed var(--line)}
     .empty{font-size:11px}

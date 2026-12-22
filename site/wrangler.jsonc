@@ -21,7 +21,7 @@
     { "binding": "FILES", "bucket_name": "claudewithduy-shop-files" }
   ],
   "vars": {
-    "SALES_OPEN": "0",
+    "SALES_OPEN": "1",
     "DOWNLOADS_OPEN": "1",
     "SEPAY_ACC": "06516324401",
     "SEPAY_BANK": "TPBank",
