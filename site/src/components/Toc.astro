@@ -1,0 +1,64 @@
+---
+// Mục lục bên phải, dùng chung trang chính và trang module. Chỉ hiện khi lề phải đủ rộng (từ 1600px).
+export type TocItem = { id: string; n: string; label: string; kids?: { id: string; n: string; label: string }[] };
+interface Props { items: TocItem[]; from?: string } // from: hiện khi đỉnh phần tử này chạm đáy header; bỏ trống thì hiện sẵn
+const { items, from } = Astro.props;
+---
+<nav class:list={['toc', !from && 'show']} id="toc" aria-label="Mục lục trang" data-from={from}>
+  <div class="label toc-h">Trên trang này</div>
+  <ol>
+    {items.map(g => (
+      <li class="toc-g"><a href={`#${g.id}`}><span>{g.n}</span>{g.label}</a>
+        {g.kids && g.kids.length > 0 && <ol>{g.kids.map(k => <li data-mod={k.id}><a href={`#${k.id}`}><span>{k.n}</span>{k.label}</a></li>)}</ol>}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<script>
+  // Sáng mục đang đọc: mục lớn cuối cùng (và mục con của nó) có đỉnh đã qua 1/3 màn hình
+  const toc = document.getElementById('toc')!;
+  const from = toc.dataset.from ? document.getElementById(toc.dataset.from) : null;
+  const head = document.querySelector<HTMLElement>('header.top');
+  const links = [...toc.querySelectorAll<HTMLAnchorElement>('a')];
+  const targets = links.map(a => document.getElementById(a.hash.slice(1)));
+  const isTop = links.map(a => a.parentElement!.classList.contains('toc-g'));
+  let ticking = false, last = -1;
+  function onScroll() {
+    ticking = false;
+    const top = head ? head.getBoundingClientRect().bottom : 0;
+    if (from) toc.classList.toggle('show', from.getBoundingClientRect().top <= top + 1);
+    const line = top + innerHeight / 3;
+    let sec = 0, kid = -1;
+    targets.forEach((t, i) => {
+      if (!t || t.hidden || t.getBoundingClientRect().top > line) return;
+      if (isTop[i]) { sec = i; kid = -1; } else kid = i;
+    });
+    links.forEach((a, i) => a.classList.toggle('on', i === sec || i === kid));
+    // mục lục dài hơn khung thì tự cuộn theo mục đang sáng
+    const now = kid >= 0 ? kid : sec;
+    if (now !== last && toc.scrollHeight > toc.clientHeight) toc.scrollTop = links[now].offsetTop - toc.clientHeight / 2;
+    last = now;
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
+</script>
+
+<style>
+  .toc{display:none}
+  @media (min-width:1600px){
+    .toc{display:block;position:fixed;z-index:9;top:104px;right:max(24px,calc((100vw - 1152px) / 2 - 264px));width:220px;max-height:calc(100vh - 480px);overflow:auto;
+      opacity:0;visibility:hidden;transform:translateX(12px);transition:opacity .25s,transform .25s,visibility 0s .25s}
+    .toc.show{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .25s}
+  }
+  .toc-h{font-size:11px;margin-bottom:12px}
+  .toc ol{list-style:none;margin:0;padding:0}
+  .toc > ol{border-left:1px solid var(--line)}
+  .toc a{display:flex;gap:10px;padding:5px 0 5px 14px;margin-left:-1px;border-left:2px solid transparent;font-size:13px;line-height:1.35;color:var(--mute)}
+  .toc a span{font-family:var(--mono);font-size:11px;padding-top:1px;flex:none}
+  .toc ol ol a{padding-left:26px}
+  .toc a:hover{color:var(--ink)}
+  .toc a.on{color:var(--ink);border-left-color:var(--accent)}
+  .toc a.on span{color:var(--accent-t)}
+</style>

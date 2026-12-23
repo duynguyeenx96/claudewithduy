@@ -4,9 +4,10 @@ import Blocks from '../../components/Blocks.astro';
 import BeforeAfter from '../../components/BeforeAfter.astro';
 import Feature from '../../components/Feature.astro';
 import Cmd from '../../components/Cmd.astro';
+import Toc from '../../components/Toc.astro';
 import Credits from '../../components/Credits.astro';
 import SoundBtn from '../../components/SoundBtn.astro';
-import { modules, templates, site, u, marketplaceAdd, pluginInstall, marketplaceUpdate, pluginUpdate, guideOf, fxVideo, type Mod } from '../../lib';
+import { modules, templates, site, u, marketplaceAdd, pluginInstall, marketplaceUpdate, pluginUpdate, guideOf, fxVideo, pad, type Mod } from '../../lib';
 
 export function getStaticPaths() {
   return modules.map(m => ({ params: { id: m.id }, props: { m } }));
@@ -33,10 +34,25 @@ const appLd = {
 };
 const guide = guideOf(m);
 const faqLd = guide?.issues?.length ? { '@type': 'FAQPage', mainEntity: guide.issues.map(([q, a]: [string, string]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) } : null;
+// Mục lục bên phải: chỉ liệt kê phần trang này có
+const toc = [
+  { id: 'gioi-thieu', label: 'Giới thiệu' },
+  m.effects?.length && { id: 'hieu-ung', label: 'Hiệu ứng', kids: grouped.length > 1 ? grouped.map((g, k) => ({ id: `nhom-${g.id}`, n: pad(k + 1), label: g.name })) : [] },
+  m.series?.length && { id: 'tuyen', label: 'Tuyến video' },
+  ready && m.skill?.plugin && { id: 'cai-skill', label: 'Cài skill' },
+  ready && m.skill?.plugin && { id: 'cap-nhat', label: 'Cập nhật' },
+  ready && (m as any).machine && { id: 'cau-hinh-may', label: 'Cấu hình máy' },
+  ready && m.tool?.zip && { id: 'chay-tool', label: 'Chạy tool' },
+  ready && guide?.prompts?.length && { id: 'cau-lenh-mau', label: 'Câu lệnh mẫu' },
+  ready && guide?.issues?.length && { id: 'xu-ly-loi', label: 'Lỗi hay gặp' },
+  ready && guide?.tips?.length && { id: 'meo', label: 'Mẹo' },
+  m.credits?.length && { id: 'dua-tren', label: 'Dựa trên' },
+].filter(Boolean).map((x: any, k) => ({ ...x, n: pad(k + 1) }));
 const styleCount = templates.filter(t => t.topic === m.name).length;
 ---
 <Base title={`${m.name}: Claude with Duy`} description={m.desc} current="module" ld={guide?.issues?.length ? [appLd, faqLd] : [appLd]}>
-  <article class="wrap" style="padding-top:64px;padding-bottom:96px">
+  {toc.length > 2 && <Toc items={toc} />}
+  <article class="wrap" id="gioi-thieu" style="padding-top:64px;padding-bottom:96px">
     <a class="label" href={u('#module')}>← Tất cả module</a>
     <div class="head">
       <div>
@@ -104,14 +120,14 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
     )}
 
     {ready && m.skill?.plugin && (
-      <section class="steps-sec">
+      <section class="steps-sec" id="cai-skill">
         <div class="label">Cài skill</div>
         <ol>
           <li><span>01</span><div>Thêm marketplace (một lần):<Cmd text={marketplaceAdd} /></div></li>
           <li><span>02</span><div>Cài:<Cmd text={pluginInstall(m.skill.plugin)} /></div></li>
           <li><span>03</span><div>Gõ <code class="inl">{m.skill.cmd}</code> hoặc nói việc cần làm.</div></li>
         </ol>
-        <div class="label" style="margin-top:32px">Cập nhật</div>
+        <div class="label" id="cap-nhat" style="margin-top:32px;scroll-margin-top:88px">Cập nhật</div>
         <ol>
           <li><span>01</span><div>Bật tự cập nhật (một lần): trong Claude Code gõ <code class="inl">/plugin</code>, sang tab <b>Marketplaces</b>, chọn <code class="inl">{site.marketplace}</code> rồi bật auto-update. Có bản mới, Claude Code tự tải; thấy báo <code class="inl">Plugin updated</code> thì gõ <code class="inl">/reload-plugins</code> hoặc mở lại Claude Code.</div></li>
           <li><span>02</span><div>Hoặc cập nhật tay trong Terminal, rồi mở lại Claude Code:<Cmd text={marketplaceUpdate} /><Cmd text={pluginUpdate(m.skill.plugin)} /></div></li>
@@ -129,7 +145,7 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
       </section>
     )}
     {ready && m.tool?.zip && (
-      <section class="steps-sec">
+      <section class="steps-sec" id="chay-tool">
         <div class="label">Chạy tool</div>
         <ol>
           <li><span>01</span><div>Tải .zip, giải nén.</div></li>
@@ -175,7 +191,7 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
   </article>
   <style>
     .head{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:48px 64px;align-items:start}
-    .steps-sec{margin-top:72px;border-top:1px solid var(--ink);padding-top:20px;max-width:760px}
+    .steps-sec{margin-top:72px;border-top:1px solid var(--ink);padding-top:20px;max-width:760px;scroll-margin-top:72px}
     .steps-sec ol{list-style:none;margin:16px 0 0;padding:0}
     .steps-sec li{display:grid;grid-template-columns:48px 1fr;padding:16px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.6}
     .steps-sec li>span{font-family:var(--mono);font-size:13px;color:var(--accent-t);padding-top:3px}

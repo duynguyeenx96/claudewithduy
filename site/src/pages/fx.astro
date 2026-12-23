@@ -71,6 +71,7 @@ const groups = full.map(f => ({ f, subs: fxFree.filter(m => (m as any).pack === 
               <div class="label" style="font-size:11px">{p.count}</div>
               <h4>{p.name}</h4>
               <p class="desc">{p.desc}</p>
+              {p.ai && <p class="note">Người trong video mẫu được tạo bằng AI.</p>}
               {price(p.id) && !salesOpen && <p class="price"><b>{price(p.id)!.toLocaleString('vi-VN')}đ</b> <span>đã gồm thuế, phí</span></p>}
               {salesOpen && price(p.id)
                 ? <><a class="btn solid sm buy" href={u(`mua/?goi=${p.id}`)}>Mua · {price(p.id)!.toLocaleString('vi-VN')}đ</a><p class="note">Giá đã gồm thuế, phí.</p></>

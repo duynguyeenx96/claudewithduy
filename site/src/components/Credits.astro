@@ -4,7 +4,7 @@ interface Props { credits: Credit[] }
 const { credits } = Astro.props;
 const host = (url: string) => (url.includes('github.com') ? 'Xem repo GitHub' : 'Xem trang gốc');
 ---
-<section class="credits">
+<section class="credits" id="dua-tren">
   <div class="label">Dựa trên</div>
   <ul>
     {credits.map(c => (
