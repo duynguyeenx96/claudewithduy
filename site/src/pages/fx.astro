@@ -71,10 +71,9 @@ const groups = full.map(f => ({ f, subs: fxFree.filter(m => (m as any).pack === 
               <div class="label" style="font-size:11px">{p.count}</div>
               <h4>{p.name}</h4>
               <p class="desc">{p.desc}</p>
-              {p.ai && <p class="note">Người trong video mẫu được tạo bằng AI.</p>}
               {price(p.id) && !salesOpen && <p class="price"><b>{price(p.id)!.toLocaleString('vi-VN')}đ</b> <span>đã gồm thuế, phí</span></p>}
               {salesOpen && price(p.id)
-                ? <><a class="btn solid sm buy" href={u(`mua/?goi=${p.id}`)}>Mua · {price(p.id)!.toLocaleString('vi-VN')}đ</a><p class="note">Giá đã gồm thuế, phí.</p></>
+                ? <><a class="btn solid sm buy" href={u(`mua/?goi=${p.id}`)}>Mua · {price(p.id)!.toLocaleString('vi-VN')}đ</a><p class="note">Giá đã gồm thuế, phí.{p.ai && ' Video mẫu dùng người AI.'}</p></>
                 : <p class="note">{price(p.id) ? 'Chưa mở đặt mua.' : 'Đang quay và chỉnh, chưa mở.'}</p>}
             </article>
           ))}
@@ -120,7 +119,7 @@ const groups = full.map(f => ({ f, subs: fxFree.filter(m => (m as any).pack === 
     article h4{font-family:var(--serif);font-weight:600;font-size:21px;line-height:1.2;margin:-6px 0 0}
     article h4 a{color:inherit;text-decoration:none}
     article h4 a:hover{color:var(--accent)}
-    .desc{margin:-4px 0 0;font-size:14px;line-height:1.5;color:var(--ink2)}
+    .desc{flex:1 0 auto;margin:-4px 0 0;font-size:14px;line-height:1.5;color:var(--ink2)}
     .note{margin:0;font-size:13px;color:var(--mute)}
     .more{font-size:14px}
     .mark{position:absolute;top:10px;left:10px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:3px;z-index:2}
