@@ -29,8 +29,11 @@ def main():
     ap.add_argument('--level', type=float, default=0.14)
     ap.add_argument('--target-lufs', type=float, default=None, help='độ to của nền khi đang bật, vd -35 (thay cho --level)')
     ap.add_argument('--ramp', type=float, default=0.8)
+    ap.add_argument('--loop', action='store_true', help='cho phép lặp bài nhạc ngắn hơn video')
     a = ap.parse_args()
-    D = dur(a.src)
+    D = dur(a.src); L = dur(a.music)
+    if L < D and not a.loop:
+        raise SystemExit(f'nhạc chỉ dài {L:.0f}s, video dài {D:.0f}s: nghe sẽ bị lặp. Chọn bài dài hơn, hoặc thêm --loop nếu chủ ý lặp')
     if a.target_lufs is not None:
         a.level = 10 ** ((a.target_lufs - lufs(a.music)) / 20)
     on = []
