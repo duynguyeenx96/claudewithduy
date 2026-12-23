@@ -2419,7 +2419,9 @@
       "id": "fx-pro-03",
       "name": "FX Pro 03 · Thẻ sau đầu",
       "count": "10 hiệu ứng · 3 style",
-      "desc": "Thẻ kính nằm sau đầu, chữ hiện theo từng từ, đường neon, bước 01-02-03, khung tròn, SFX và rung khung."
+      "desc": "Thẻ kính nằm sau đầu, chữ hiện theo từng từ, đường neon, bước 01-02-03, khung tròn, thanh tìm kiếm và rung khung. Có 3 style: nền kem, xanh đêm, tông ấm.",
+      "video": "videos/modules/fx-pro-03.mp4",
+      "ai": true
     },
     {
       "id": "fx-pro-04",
@@ -2449,6 +2451,14 @@
       "count": "6 cảnh",
       "desc": "Đồ hoạ full khung đè lên lời nói và nhịp chèn không lời: REC thu thành file, timeline rối báo lỗi, terminal tick từng bước, vòng xuất 0-100%, clip bị gạch đỏ, 3 thẻ quay dựng đăng.",
       "video": "videos/modules/fx-pro-06.mp4",
+      "ai": true
+    },
+    {
+      "id": "fx-pro-07",
+      "name": "FX Pro 07 · Sale BĐS",
+      "count": "11 style",
+      "desc": "Dành cho môi giới nói trước camera: chữ to sau đầu, ruy băng neon, tường ảnh 3D, cảnh tin nhắn, số chạy, chuyển cảnh nhanh. Có sẵn âm thanh theo hiệu ứng.",
+      "video": "videos/modules/fx-pro-07.mp4",
       "ai": true
     }
   ],

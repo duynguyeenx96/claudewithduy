@@ -19,7 +19,7 @@ const priceLis = Object.values(PRODUCTS as Record<string, { name: string; price:
 
 export type Policy = { slug: string; title: string; desc: string; body: string };
 
-export const updated = '22/12/2026';
+export const updated = '23/12/2026';
 
 export const policies: Policy[] = [
   {
