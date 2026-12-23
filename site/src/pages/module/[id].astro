@@ -17,6 +17,13 @@ const prev = modules[(i - 1 + modules.length) % modules.length];
 const next = modules[(i + 1) % modules.length];
 const ready = m.status === 'ready';
 const fxWith = (m.effects ?? []).filter(e => fxVideo(e.fx));
+// Gói đủ: chia video theo gói con (tên nhóm = phần sau " · "), gói con không có tên nhóm thì để một lưới.
+const subs = (m as any).full ? modules.filter(x => (x as any).pack === (m as any).pack && !(x as any).full && x.name.includes(' · ')) : [];
+const grouped = subs.map(s => ({ id: s.id, name: s.name.split(' · ')[1], list: (s.effects ?? []).flatMap(e => fxWith.filter(x => x.fx === e.fx)) })).filter(g => g.list.length);
+const inGroup = new Set(grouped.flatMap(g => g.list.map(e => e.fx)));
+const rest = fxWith.filter(e => !inGroup.has(e.fx));
+const fxGroups = [...grouped, ...(rest.length ? [{ id: '', name: grouped.length ? 'Khác' : '', list: rest }] : [])];
+const hasAi = fxWith.some(e => e.ai);
 const fxNo = (m.effects ?? []).filter(e => !fxVideo(e.fx));
 const appLd = {
   '@type': 'SoftwareApplication', name: m.name, description: m.desc, applicationCategory: 'MultimediaApplication',
@@ -50,12 +57,17 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
 
     {m.effects && m.effects.length > 0 && (
       <section class="steps-sec fx-sec" id="hieu-ung">
-        <div class="label">{m.effects.length} hiệu ứng{fxWith.length > 0 && ` · ${fxWith.length} có video mẫu`}</div>
-        <p class="fx-hint">Gõ tên hiệu ứng (chữ màu cam) khi nhờ Claude, hoặc mô tả bằng lời. Đánh dấu <span class="fx-new">thêm</span> là hiệu ứng lấy từ một gói khác, không có trong repo gốc claude-video-effects.</p>
+        <div class="label">{m.effects.length} hiệu ứng{fxWith.length > 0 && ` · ${fxNo.length ? fxWith.length + ' có video mẫu' : 'đủ video mẫu'}`}</div>
+        <p class="fx-hint">Gõ tên hiệu ứng (chữ màu cam) khi nhờ Claude, hoặc mô tả bằng lời. Đánh dấu <span class="fx-new">thêm</span> là hiệu ứng lấy từ một gói khác, không có trong repo gốc claude-video-effects.{hasAi && ' Một số video mẫu dùng người tạo bằng AI.'}</p>
+        {grouped.length > 1 && (
+          <nav class="fx-jump" aria-label="Nhóm hiệu ứng">{grouped.map(g => <a class="chip chip-link" href={`#nhom-${g.id}`}>{g.name} ({g.list.length})</a>)}</nav>
+        )}
         {fxWith.length > 0 && (
           <div class="fx-pages" data-fx-lazy>
+            {fxGroups.map(g => (<>
+            {g.name && <h3 class="fx-h" id={g.id ? `nhom-${g.id}` : undefined}>{g.name} <span class="label">{g.list.length} hiệu ứng</span>{g.id && <a href={u(`module/${g.id}/`)}>Cài riêng gói này →</a>}</h3>}
             <ol class="fx-grid">
-              {fxWith.map((e, k) => (
+              {g.list.map(e => (
                 <li>
                   <div class="vframe dark fx-v" data-demo>
                     <video data-src={u(fxVideo(e.fx)!)} muted loop playsinline preload="none" data-audio=""></video>
@@ -66,6 +78,7 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
                 </li>
               ))}
             </ol>
+            </>))}
           </div>
         )}
         {fxNo.length > 0 && (
@@ -170,6 +183,9 @@ const styleCount = templates.filter(t => t.topic === m.name).length;
     .inl{font-family:var(--mono);font-size:13px;color:var(--accent-t);background:var(--bg2);padding:1px 6px;border-radius:3px}
 .fx-sec{max-width:none;scroll-margin-top:88px}
     .fx-hint{margin:12px 0 0;font-size:14px;color:var(--ink2);line-height:1.6}
+    .fx-jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+    .fx-h{font-family:var(--serif);font-weight:600;font-size:24px;margin:48px 0 0;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;scroll-margin-top:88px}
+    .fx-h a{font-size:14px;font-family:var(--sans,inherit);font-weight:400;margin-left:auto}
     .fx-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(460px,100%),1fr));column-gap:48px}
     .fx-list li{grid-template-columns:36px 1fr;padding:14px 0;font-size:15px}
     .fx-list li>.fx-body{display:block}

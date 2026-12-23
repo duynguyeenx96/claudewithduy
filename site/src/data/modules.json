@@ -106,12 +106,19 @@
           "desc": "Zoom giật nhanh vào đúng một từ"
         },
         {
+          "fx": "cinema",
+          "desc": "Bìa phim tài liệu: người đen trắng, vòng tròn phát sáng, tít nảy từng chữ",
+          "extra": true,
+          "ai": true
+        },
+        {
           "fx": "slow-push",
           "desc": "Đẩy chậm vào mặt, phòng nhoè dần"
         },
         {
           "fx": "over-the-shoulder-zoom",
-          "desc": "Camera đẩy vào góc trên, biểu đồ kính bật cạnh đầu, rồi sang góc kia"
+          "desc": "Camera đẩy vào góc trên, biểu đồ kính bật cạnh đầu, rồi sang góc kia",
+          "ai": true
         },
         {
           "fx": "spotlight",
@@ -130,14 +137,10 @@
           "desc": "Khung hình xoáy hút vào chính nó"
         },
         {
-          "fx": "cinema",
-          "desc": "Bìa phim tài liệu: người đen trắng, vòng tròn vàng, tít nảy từng chữ",
-          "extra": true
-        },
-        {
           "fx": "cinema-v1",
           "desc": "Bản 1 của cinema: tít lớn đập vào, hạt phim",
-          "extra": true
+          "extra": true,
+          "ai": true
         },
         {
           "fx": "backdrop-word",
@@ -149,11 +152,13 @@
         },
         {
           "fx": "crayon-write",
-          "desc": "Bút sáp đỏ viết chữ sau đầu, gạch chân rồi bay đi"
+          "desc": "Bút sáp đỏ viết chữ sau đầu, gạch chân rồi bay đi",
+          "ai": true
         },
         {
           "fx": "red-collage",
-          "desc": "Người đen trắng, chữ đỏ khổng lồ phía sau, 3 dòng chữ đập vào"
+          "desc": "Người đen trắng, chữ đỏ khổng lồ phía sau, 3 dòng chữ đập vào",
+          "ai": true
         },
         {
           "fx": "pastel-word",
@@ -165,7 +170,8 @@
         },
         {
           "fx": "match-cut",
-          "desc": "Trang báo cắt liên tục trên một từ, khoá trong hộp đỏ sau đầu"
+          "desc": "Trang báo cắt liên tục trên một từ, khoá trong hộp đỏ sau đầu",
+          "ai": true
         },
         {
           "fx": "spotlight-type",
@@ -175,7 +181,8 @@
         {
           "fx": "spotlight-neon",
           "desc": "Phòng tối, chữ neon kính phát sáng bật từng chữ sau lưng",
-          "extra": true
+          "extra": true,
+          "ai": true
         },
         {
           "fx": "cover-star",
@@ -195,7 +202,8 @@
         },
         {
           "fx": "fan-build",
-          "desc": "Bìa reel chia bài thành hình quạt sau đầu, từng lá một"
+          "desc": "Bìa reel chia bài thành hình quạt sau đầu, từng lá một",
+          "ai": true
         },
         {
           "fx": "profile-wall",
@@ -236,11 +244,13 @@
         },
         {
           "fx": "the-bill",
-          "desc": "In lời dặn như tờ hoá đơn lên tường trên đầu"
+          "desc": "In lời dặn như tờ hoá đơn lên tường trên đầu",
+          "ai": true
         },
         {
           "fx": "lineup",
-          "desc": "Ô đánh số xoè hình vòng cung trên đầu"
+          "desc": "Ô đánh số xoè hình vòng cung trên đầu",
+          "ai": true
         },
         {
           "fx": "tier-list",
@@ -286,7 +296,8 @@
         },
         {
           "fx": "select-resize",
-          "desc": "Khung chọn xanh bắt lấy con số, con trỏ kéo to ra"
+          "desc": "Khung chọn xanh bắt lấy con số, con trỏ kéo to ra",
+          "ai": true
         },
         {
           "fx": "editor",
@@ -295,7 +306,8 @@
         },
         {
           "fx": "countdown-flip",
-          "desc": "Đồng hồ lật 3, 2, 1 trên đầu"
+          "desc": "Đồng hồ lật 3, 2, 1 trên đầu",
+          "ai": true
         },
         {
           "fx": "broll-split",
@@ -311,7 +323,8 @@
         },
         {
           "fx": "pause-point",
-          "desc": "Dừng hình, mũi tên vẽ tay chỉ vào bạn"
+          "desc": "Dừng hình, mũi tên vẽ tay chỉ vào bạn",
+          "ai": true
         },
         {
           "fx": "reject-stamp",
@@ -331,7 +344,8 @@
         },
         {
           "fx": "headline-box",
-          "desc": "Zoom vào kèm tít 2 dòng, dòng 2 trong hộp trắng"
+          "desc": "Zoom vào kèm tít 2 dòng, dòng 2 trong hộp trắng",
+          "ai": true
         },
         {
           "fx": "split-headline",
@@ -347,7 +361,8 @@
         },
         {
           "fx": "sticker-name",
-          "desc": "Giấy màu cắt dán bay vào, tên to phát sáng sau đầu, dòng chữ viết tay neon"
+          "desc": "Giấy màu cắt dán bay vào, tên to phát sáng sau đầu, dòng chữ viết tay neon",
+          "ai": true
         },
         {
           "fx": "script-line",
@@ -499,12 +514,19 @@
           "desc": "Zoom giật nhanh vào đúng một từ"
         },
         {
+          "fx": "cinema",
+          "desc": "Bìa phim tài liệu: người đen trắng, vòng tròn phát sáng, tít nảy từng chữ",
+          "extra": true,
+          "ai": true
+        },
+        {
           "fx": "slow-push",
           "desc": "Đẩy chậm vào mặt, phòng nhoè dần"
         },
         {
           "fx": "over-the-shoulder-zoom",
-          "desc": "Camera đẩy vào góc trên, biểu đồ kính bật cạnh đầu, rồi sang góc kia"
+          "desc": "Camera đẩy vào góc trên, biểu đồ kính bật cạnh đầu, rồi sang góc kia",
+          "ai": true
         },
         {
           "fx": "spotlight",
@@ -523,14 +545,10 @@
           "desc": "Khung hình xoáy hút vào chính nó"
         },
         {
-          "fx": "cinema",
-          "desc": "Bìa phim tài liệu: người đen trắng, vòng tròn vàng, tít nảy từng chữ",
-          "extra": true
-        },
-        {
           "fx": "cinema-v1",
           "desc": "Bản 1 của cinema: tít lớn đập vào, hạt phim",
-          "extra": true
+          "extra": true,
+          "ai": true
         }
       ],
       "group": "fx",
@@ -608,11 +626,13 @@
         },
         {
           "fx": "crayon-write",
-          "desc": "Bút sáp đỏ viết chữ sau đầu, gạch chân rồi bay đi"
+          "desc": "Bút sáp đỏ viết chữ sau đầu, gạch chân rồi bay đi",
+          "ai": true
         },
         {
           "fx": "red-collage",
-          "desc": "Người đen trắng, chữ đỏ khổng lồ phía sau, 3 dòng chữ đập vào"
+          "desc": "Người đen trắng, chữ đỏ khổng lồ phía sau, 3 dòng chữ đập vào",
+          "ai": true
         },
         {
           "fx": "pastel-word",
@@ -624,7 +644,8 @@
         },
         {
           "fx": "match-cut",
-          "desc": "Trang báo cắt liên tục trên một từ, khoá trong hộp đỏ sau đầu"
+          "desc": "Trang báo cắt liên tục trên một từ, khoá trong hộp đỏ sau đầu",
+          "ai": true
         },
         {
           "fx": "spotlight-type",
@@ -634,7 +655,8 @@
         {
           "fx": "spotlight-neon",
           "desc": "Phòng tối, chữ neon kính phát sáng bật từng chữ sau lưng",
-          "extra": true
+          "extra": true,
+          "ai": true
         },
         {
           "fx": "cover-star",
@@ -724,7 +746,8 @@
         },
         {
           "fx": "fan-build",
-          "desc": "Bìa reel chia bài thành hình quạt sau đầu, từng lá một"
+          "desc": "Bìa reel chia bài thành hình quạt sau đầu, từng lá một",
+          "ai": true
         },
         {
           "fx": "profile-wall",
@@ -831,11 +854,13 @@
         },
         {
           "fx": "the-bill",
-          "desc": "In lời dặn như tờ hoá đơn lên tường trên đầu"
+          "desc": "In lời dặn như tờ hoá đơn lên tường trên đầu",
+          "ai": true
         },
         {
           "fx": "lineup",
-          "desc": "Ô đánh số xoè hình vòng cung trên đầu"
+          "desc": "Ô đánh số xoè hình vòng cung trên đầu",
+          "ai": true
         },
         {
           "fx": "tier-list",
@@ -947,7 +972,8 @@
         },
         {
           "fx": "select-resize",
-          "desc": "Khung chọn xanh bắt lấy con số, con trỏ kéo to ra"
+          "desc": "Khung chọn xanh bắt lấy con số, con trỏ kéo to ra",
+          "ai": true
         },
         {
           "fx": "editor",
@@ -956,7 +982,8 @@
         },
         {
           "fx": "countdown-flip",
-          "desc": "Đồng hồ lật 3, 2, 1 trên đầu"
+          "desc": "Đồng hồ lật 3, 2, 1 trên đầu",
+          "ai": true
         },
         {
           "fx": "broll-split",
@@ -1038,7 +1065,8 @@
         },
         {
           "fx": "pause-point",
-          "desc": "Dừng hình, mũi tên vẽ tay chỉ vào bạn"
+          "desc": "Dừng hình, mũi tên vẽ tay chỉ vào bạn",
+          "ai": true
         },
         {
           "fx": "reject-stamp",
@@ -1058,7 +1086,8 @@
         },
         {
           "fx": "headline-box",
-          "desc": "Zoom vào kèm tít 2 dòng, dòng 2 trong hộp trắng"
+          "desc": "Zoom vào kèm tít 2 dòng, dòng 2 trong hộp trắng",
+          "ai": true
         },
         {
           "fx": "split-headline",
@@ -1136,7 +1165,8 @@
       "effects": [
         {
           "fx": "sticker-name",
-          "desc": "Giấy màu cắt dán bay vào, tên to phát sáng sau đầu, dòng chữ viết tay neon"
+          "desc": "Giấy màu cắt dán bay vào, tên to phát sáng sau đầu, dòng chữ viết tay neon",
+          "ai": true
         },
         {
           "fx": "script-line",
