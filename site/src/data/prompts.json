@@ -12,5 +12,13 @@
       "Hair test results: Lying on your side with “hair spread out” can easily cause a bun to render as loose, long hair. To keep the bun, add this sentence to the character section: “The hairstyle remains the bun shown in the reference image and does not come undone at any point,” and remove “hair spread out across the rug” from the setting description.",
       "Volume test results: The generated audio track has extremely low volume (approximately -50 LUFS). Before delivery, locally normalize the loudness to approximately -16 LUFS, convert to 30fps, and trim it to exactly 10.00 seconds. This is a post-production step and is not included in the generation prompt."
     ]
+  },
+  {
+    "id": "anh-01",
+    "name": "Chân dung cận mặt, ánh mắt mơ màng",
+    "model": "Ảnh AI",
+    "image": "prompt/anh-01.jpg",
+    "prompt": "Intimate close-up portrait of a beautiful young Asian woman, eyes half-open with a distant dreamy gaze, soft parted lips, cheeks flushed pink, peaceful and absorbed expression, delicate facial features, soft diffused lighting, highly detailed realistic skin.",
+    "notes": []
   }
 ]

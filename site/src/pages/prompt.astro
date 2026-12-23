@@ -1,20 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
 import { u } from '../lib';
-import ds from '../data/prompts.json';
+import data from '../data/prompts.json';
+const ds = data as { id: string; name: string; model: string; video?: string; image?: string; prompt: string; notes: string[] }[];
 ---
-<Base title="Prompt video AI sưu tầm: Claude with Duy" description="Các prompt làm video AI sưu tầm, mỗi prompt kèm video kết quả để bạn xem trước rồi chép về dùng." image="og.jpg">
+<Base title="Prompt ảnh và video AI sưu tầm: Claude with Duy" description="Các prompt làm ảnh và video AI sưu tầm, mỗi prompt kèm ảnh hoặc video kết quả để bạn xem trước rồi chép về dùng." image="og.jpg">
   <div class="wrap" style="padding-top:72px;padding-bottom:40px">
     <div class="label" style="margin-bottom:16px">Prompt sưu tầm</div>
-    <h1 class="h1" style="font-size:clamp(36px,5vw,60px);margin:0 0 20px">Prompt video AI</h1>
-    <p class="lead" style="margin:0;max-width:720px">Mỗi prompt đi kèm video kết quả để bạn xem trước. Thấy hợp thì bạn chép về rồi dán vào công cụ tạo video.</p>
+    <h1 class="h1" style="font-size:clamp(36px,5vw,60px);margin:0 0 20px">Prompt ảnh và video AI</h1>
+    <p class="lead" style="margin:0;max-width:720px">Mỗi prompt đi kèm ảnh hoặc video kết quả để bạn xem trước. Thấy hợp thì bạn chép về rồi dán vào công cụ tạo ảnh, tạo video.</p>
   </div>
   <div class="wrap ds">
     {ds.map((p) => (
       <article id={p.id}>
         <div>
-          <video class="v" src={u(p.video)} controls playsinline preload="metadata" aria-label={`Video kết quả: ${p.name}`}></video>
-          <p class="nho">Người trong video do AI tạo ra.</p>
+          {p.video && <video class="v" src={u(p.video)} controls playsinline preload="metadata" aria-label={`Video kết quả: ${p.name}`}></video>}
+          {p.image && <img class="a" src={u(p.image)} alt={`Ảnh kết quả: ${p.name}`} loading="lazy" />}
+          <p class="nho">{p.video ? 'Người trong video do AI tạo ra.' : 'Người trong ảnh do AI tạo ra.'}</p>
         </div>
         <div class="noi">
           <div class="label" style="font-size:11px">{p.model}</div>
@@ -30,6 +32,7 @@ import ds from '../data/prompts.json';
     .ds{display:grid;gap:64px;padding-bottom:112px}
     article{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px;align-items:start;scroll-margin-top:90px}
     .v{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:4px;border:1px solid var(--line)}
+    .a{display:block;width:auto;max-width:100%;height:auto;max-height:640px;border-radius:4px;border:1px solid var(--line)}
     .nho{margin:10px 0 0;font-size:13px;color:var(--ink2)}
     .noi{display:flex;flex-direction:column;gap:12px;align-items:flex-start;min-width:0}
     h2{font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.2;margin:0}
