@@ -77,8 +77,8 @@ const ogImage = image && Astro.site ? new URL(u(image), Astro.site).href : undef
       {owner.phone && <span>Điện thoại: {owner.phone}</span>}
       {owner.email && <span>Email: <a href={`mailto:${owner.email}`}>{owner.email}</a></span>}
       <slot name="foot" />
-      <a class="bct" href="https://online.gov.vn/nen-tang/933610b2-a772-48cb-8a85-ca235e91ccc0" target="_blank" rel="noopener" title="Đã xác nhận với Bộ Công Thương"><img src={u('da-thong-bao-bct.png')} alt="Đã thông báo Bộ Công Thương" width="118" height="44" /></a>
     </div>
+    <a class="bct" href="https://online.gov.vn/nen-tang/933610b2-a772-48cb-8a85-ca235e91ccc0" target="_blank" rel="noopener" title="Đã xác nhận với Bộ Công Thương"><img src={u('da-thong-bao-bct.png')} alt="Đã thông báo Bộ Công Thương" width="118" height="44" /></a>
     <nav class="fl" aria-label="Chính sách">
       <b>Chính sách</b>
       <ul>{policies.map(p => <li><a href={u(`chinh-sach/${p.slug}/`)}>{p.title}</a></li>)}</ul>

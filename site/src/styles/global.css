@@ -96,11 +96,9 @@ footer.foot .fbrand,footer.foot .fl{display:flex;flex-direction:column}
 footer.foot b{color:var(--ink);font-weight:500;margin-bottom:8px;letter-spacing:.04em;text-transform:uppercase}
 footer.foot .fl ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,auto);gap:2px 32px}
 footer.foot a{color:var(--ink2)}footer.foot .fl ul a{display:inline-block;padding:3px 0;min-height:24px}footer.foot a:hover{color:var(--accent)}
-/* Logo Đã thông báo Bộ Công Thương: nằm trong chân trang; màn hình đủ rộng thì ghim góc dưới trái, trong lề như QR ủng hộ */
-footer.foot .bct{align-self:flex-start;margin-top:14px}
-footer.foot .bct img{display:block;width:auto;height:44px}
-@media (min-width:1440px){
-  footer.foot .bct{position:fixed;z-index:40;left:16px;bottom:16px;margin:0;width:min(150px,calc((100vw - 1200px) / 2 - 8px))}
-  footer.foot .bct img{width:100%;height:auto}
-}
 @media (max-width:760px){footer.foot .fgrid{grid-template-columns:1fr}footer.foot .fl ul{grid-template-columns:1fr}}
+/* Logo Đã thông báo Bộ Công Thương: giữa 2 cột chân trang, ngang hàng tiêu đề; không đủ chỗ thì nằm dưới thông tin chủ sở hữu */
+footer.foot .bct{justify-self:start}
+footer.foot .bct img{display:block;width:auto;height:44px}
+@media (min-width:1120px){footer.foot .fgrid{grid-template-columns:auto 1fr auto}footer.foot .bct{justify-self:center}}
+@media (min-width:761px) and (max-width:1119px){footer.foot .fgrid{row-gap:14px;grid-template-rows:auto 1fr}footer.foot .bct{grid-area:2/1}footer.foot .fl{grid-area:1/2/3/3}}
