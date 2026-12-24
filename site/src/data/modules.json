@@ -2545,6 +2545,25 @@
           "stars": "1,2k"
         }
       ]
+    },
+    {
+      "id": "hypit",
+      "title": "Một video gốc thành nhiều phiên bản",
+      "desc": "Đưa một video mẫu cho Claude Code, Hypit dựng lại thành quy trình sửa được rồi đổi người dẫn, sản phẩm hoặc ngôn ngữ để ra bản mới. Phụ đề và hình bám theo từng chữ trong lời thoại. Tạo người và cảnh quay bằng AI thì tốn phí.",
+      "img": "repos/hypit.jpg",
+      "tags": [
+        "Skill Claude Code",
+        "Làm lại video"
+      ],
+      "repos": [
+        {
+          "name": "hypit",
+          "url": "https://github.com/hypit-ai/hypit",
+          "by": "hypit-ai",
+          "license": "Apache-2.0 kèm điều khoản riêng",
+          "stars": "33,4k"
+        }
+      ]
     }
   ]
 }
