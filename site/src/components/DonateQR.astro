@@ -13,7 +13,7 @@ const show = hasPublic(donate.qr);
 <style>
   /* Chỉ hiện ở màn hình đủ rộng, nằm gọn trong lề trái, không đè lên nội dung (.wrap rộng 1200px).
      Màn hình hẹp hơn: QR nằm trong phần Liên hệ.
-     QR ở giữa mép trái; góc dưới trái để trống, sau này đặt logo "Đã thông báo Bộ Công Thương". */
+     QR ở giữa mép trái; góc dưới trái dành cho logo "Đã thông báo Bộ Công Thương" (.bct trong Base.astro). */
   .dq{display:none}
   @media (min-width:1440px){
     .dq{display:block;position:fixed;z-index:40;left:16px;top:50%;transform:translateY(-50%);
