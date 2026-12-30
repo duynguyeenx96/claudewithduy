@@ -5,6 +5,7 @@
   python3 auto_caption.py plan --srt file.srt [--size 1080x1920]           # chỉ có .srt, không có video
   python3 auto_caption.py style <video|.srt> [--style tên] [--set khoá=giá_trị ...] [--save tên]
   python3 auto_caption.py styles                                            # liệt kê kiểu có sẵn + kiểu đã lưu
+  python3 auto_caption.py mau <video> [--nhom tên] [--man số]                # ảnh thử mọi mẫu chữ 2 font trên khung hình thật
   python3 auto_caption.py render <video|.srt> [--overlay]
   python3 auto_caption.py doctor [--fix]                                    # kiểm tra máy
 
@@ -12,9 +13,11 @@ Nối với plugin khác qua file <video>.words.json (cùng định dạng với
   - có sẵn thì dùng luôn, không nghe lại (ví dụ chạy trên x_cat.mp4 của Cắt thô);
   - render ghi <tên>_caption.words.json = lời đã sửa, để FX Pack chạy tiếp trên <tên>_caption.mp4.
 """
-import argparse, difflib, json, os, re, subprocess, sys, unicodedata
+import argparse, difflib, json, os, re, subprocess, sys, tempfile, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import typo
 FONTS = os.path.join(os.path.dirname(HERE), 'fonts')
 VIDEO_EXT = ('.mp4', '.mov', '.m4v', '.mkv', '.webm', '.avi')
 USER_STYLES = os.path.expanduser('~/.claudewithduy/auto-caption-styles.json')
@@ -38,6 +41,13 @@ BASE = dict(
     font='',              # đường dẫn file font riêng .ttf/.otf (bỏ trống = Be Vietnam Pro)
     upper=False,          # viết hoa toàn bộ
     pos=0.70,             # tâm phụ đề theo chiều cao (0 = mép trên, 1 = mép dưới)
+    # --- chỉ cho mẫu chữ 2 font ---
+    mau='',               # tên mẫu (ro-net, ven-song…) hoặc tron-<ngành>; bỏ trống = phụ đề thường
+    mau_chinh='',         # đổi màu chữ chính của mẫu (#RRGGBB, bỏ trống = màu của mẫu)
+    mau_tay='',           # đổi màu chữ viết tay của mẫu
+    font_tay='',          # file font viết tay riêng (chữ chính dùng khoá font)
+    anh_kim=True,         # màu chuyển sắc ánh kim (tắt = màu phẳng)
+    nen_toi=0.6,          # phủ tối nửa dưới khung cho chữ nổi (0 = không phủ)
 )
 PRESETS = {
     'tu-nhien': {},
@@ -47,12 +57,19 @@ PRESETS = {
                     words='2-4', weight='extrabold'),
     'hop-toi': dict(dim=0.6, box='line', box_color='#000000', box_alpha=0.6, shadow=False, key_scale=1.15),
 }
+for _t in typo.TEN: PRESETS[_t] = dict(mau=_t, size=0.115)
+for _n in typo.NHOM:
+    if len(typo.NHOM[_n]) > 1: PRESETS['tron-' + _n] = dict(mau='tron-' + _n, size=0.115)
 DESC = {
     'tu-nhien': 'chữ trắng, chưa nói thì mờ, tới lúc nói sáng lên, từ khoá to hơn, không viền (mặc định)',
     'vang-nay': 'mỗi lần 2-4 chữ, chữ đang nói vàng và nảy nhẹ, viền đen',
     'nen-mau': 'mỗi lần 2-4 chữ, chữ đang nói nằm trong ô màu vàng, chữ tối, không nảy',
     'hop-toi': 'cả dòng nằm trong hộp đen mờ, chữ chưa nói mờ',
 }
+
+
+DESC.update({m[0]: m[7] for m in typo.MAU_CHU})
+DESC.update({'tron-' + n: 'mỗi màn một mẫu, trộn trong ngành: ' + ', '.join(ds) for n, ds in typo.NHOM.items()})
 
 
 def user_styles():
@@ -65,6 +82,9 @@ def resolve(name, sets, start=None):
     if start: st.update(start)
     if name:
         mine = user_styles()
+        if re.fullmatch(r'\d+', name) and name not in mine:      # số trong ảnh thử
+            if not 1 <= int(name) <= len(typo.TEN): sys.exit(f'Chỉ có mẫu số 1 đến {len(typo.TEN)}.')
+            name = typo.TEN[int(name) - 1]
         if name in mine: st = dict(BASE, **mine[name])
         elif name in PRESETS: st = dict(BASE, **PRESETS[name])
         else: sys.exit(f'Không có kiểu "{name}". Có: {", ".join(list(PRESETS) + list(mine))}')
@@ -75,13 +95,17 @@ def resolve(name, sets, start=None):
         d = BASE[k]
         if isinstance(d, bool): v = v.lower() in ('1', 'true', 'yes', 'co', 'có', 'on')
         elif isinstance(d, float): v = float(v.replace(',', '.'))
-        elif k in ('color', 'active', 'outline', 'box_color'):
+        elif k == 'mau':
+            if v.isdigit() and 1 <= int(v) <= len(typo.TEN): v = typo.TEN[int(v) - 1]
+            if v and not typo.hop_le(v): sys.exit(f'mau: không có "{v}". Có: {", ".join(typo.TEN)}, tron-<{"|".join(typo.NHOM)}>')
+        elif k in ('mau_chinh', 'mau_tay') and not v: pass
+        elif k in ('color', 'active', 'outline', 'box_color', 'mau_chinh', 'mau_tay'):
             v = v if v.startswith('#') else '#' + v
             if not re.fullmatch(r'#[0-9A-Fa-f]{6}', v): sys.exit(f'{k}: màu phải dạng #RRGGBB')
         elif k == 'box' and v not in ('none', 'word', 'line'): sys.exit('box: none | word | line')
         elif k == 'words' and not re.fullmatch(r'\d+-\d+', v): sys.exit('words: dạng 3-6')
         elif k == 'weight' and v not in ('bold', 'extrabold'): sys.exit('weight: bold | extrabold')
-        elif k == 'font' and v:
+        elif k in ('font', 'font_tay') and v:
             v = os.path.abspath(os.path.expanduser(v.strip('"\'')))
             if not os.path.isfile(v): sys.exit(f'font: không thấy file {v}')
             miss = vn_missing(v)
@@ -243,7 +267,7 @@ def show(cap, path):
         txt = ' '.join(f"[{w['w']}]" if w.get('k') else w['w'] for w in ws)
         print(f"{i:02d}  {ws[0]['s']:6.2f}-{ws[-1]['e']:<6.2f} {txt}")
     print(f"\n{len(cap['screens'])} màn. [chữ] = từ khoá làm to. File: {path}")
-    print('Kiểu: ' + ', '.join(f'{k}={v}' for k, v in cap['style'].items()))
+    print('Kiểu: ' + ', '.join(f'{k}={v}' for k, v in cap['style'].items() if v != ''))
 
 
 def base_of(path):
@@ -319,7 +343,7 @@ def cmd_style(a):
 
 def cmd_styles(a):
     print('Kiểu có sẵn:')
-    for k in PRESETS: print(f'  {k:10s} {DESC[k]}')
+    for k in PRESETS: print(f'  {str(typo.TEN.index(k) + 1) + '.' if k in typo.TEN else '':3s} {k:16s} {DESC[k]}')
     mine = user_styles()
     if mine:
         print('Kiểu đã lưu:')
@@ -355,7 +379,7 @@ def cmd_doctor(a):
     else:
         opt('chưa có trình nghe lời: chỉ cần khi đưa video không kèm .srt; lần đầu nghe sẽ tự cài faster-whisper (~1 phút)')
         if a.fix: need_fix.append('faster-whisper')
-    for f in ('BeVietnamPro-Bold.ttf', 'BeVietnamPro-ExtraBold.ttf'):
+    for f in ['BeVietnamPro-ExtraBold.ttf', *typo.F.values()]:
         if os.path.exists(os.path.join(FONTS, f)): ok(f'font {f}')
         else: bad(f'font {f}', 'cài lại plugin: /plugin install auto-caption@claudewithduy'); hard = True
     for name, sv in user_styles().items():          # font riêng trong kiểu đã lưu
@@ -400,6 +424,7 @@ def cmd_render(a):
     fontp = st['font'] if st.get('font') and os.path.isfile(st['font']) else \
         os.path.join(FONTS, 'BeVietnamPro-ExtraBold.ttf' if st['weight'] == 'extrabold' else 'BeVietnamPro-Bold.ttf')
     if st.get('font') and fontp != st['font']: print(f"Không thấy font {st['font']}, dùng Be Vietnam Pro.")
+    ty = typo.Typo(cap, st, W, H, dur) if st['mau'] else None
     fcache = {}
     def font(sz):
         if sz not in fcache: fcache[sz] = ImageFont.truetype(fontp, sz)
@@ -410,7 +435,7 @@ def cmd_render(a):
     show_text = (lambda t: t.upper()) if st['upper'] else (lambda t: t)
 
     layouts = []
-    for sc in cap['screens']:
+    for sc in ([] if ty else cap['screens']):
         items = []
         for w in sc['words']:
             sz = ksize if w.get('k') else fsize
@@ -441,6 +466,7 @@ def cmd_render(a):
     strip_h += strip_h % 2
     y0 = max(0, min(H - strip_h, int(H * st['pos'] - strip_h / 2)))
     rad = int(fsize * 0.22)
+    if ty: layouts, strip_h, y0 = ty.blocks, ty.strip_h, ty.y0
 
     def draw_state(L, t):
         top = (strip_h - L['h']) // 2
@@ -485,13 +511,20 @@ def cmd_render(a):
     out, n = base + '_caption' + ext, 2
     while os.path.exists(out): out = f'{base}_caption{n}{ext}'; n += 1
     raw = ['-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{strip_h}', '-r', f'{fps:.6f}', '-i', '-']
+    toi = None
+    if ty and st['nen_toi'] > 0:                                 # lớp phủ tối nằm giữa video và chữ
+        toi = tempfile.NamedTemporaryFile(suffix='.png', delete=False); toi.close()
+        typo.nen_toi(W, H, st['pos'], min(1.0, st['nen_toi'])).save(toi.name)
+        raw += ['-loop', '1', '-framerate', f'{fps:.6f}', '-i', toi.name]
     if overlay:
+        lop = '[bg][1:v]overlay=format=auto:shortest=0[b2];[b2]' if toi else '[bg]'
         cmd = ['ffmpeg', '-v', 'error', '-y', *raw, '-filter_complex',
-               f'color=c=black@0:s={W}x{H}:r={fps:.6f},format=rgba[bg];[bg][0:v]overlay=0:{y0}:format=auto,format=yuva444p10le',
+               f'color=c=black@0:s={W}x{H}:r={fps:.6f},format=rgba[bg];{lop}[0:v]overlay=0:{y0}:format=auto,format=yuva444p10le',
                '-t', f'{dur:.3f}', '-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', out]
     else:
+        lop = '[v0][2:v]overlay=format=auto[b2];[b2]' if toi else '[v0]'
         cmd = ['ffmpeg', '-v', 'error', '-y', '-i', video, *raw, '-filter_complex',
-               f'[0:v]format=yuv420p[v0];[v0][1:v]overlay=0:{y0}:format=auto:shortest=1,format=yuv420p[v]',
+               f'[0:v]format=yuv420p[v0];{lop}[1:v]overlay=0:{y0}:format=auto:shortest=1,format=yuv420p[v]',
                '-map', '[v]', '-map', '0:a?', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium',
                '-c:a', 'copy', '-movflags', '+faststart', out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
@@ -502,6 +535,12 @@ def cmd_render(a):
         L = layouts[li] if li < len(layouts) and layouts[li]['show'][0] <= t else None
         if L is None:
             p.stdin.write(blank); continue
+        if ty:
+            key = (li,) + ty.tien(L, t)
+            if key not in cache:
+                if len(cache) > 60: cache.clear()
+                cache[key] = ty.ve(L, key[1:]).tobytes()
+            p.stdin.write(cache[key]); continue
         # khung chỉ đổi lúc chữ đang sáng dần / đang nảy / đổi chữ đang nói: còn lại dùng lại
         key = (li,) + tuple((round(min(1, max(0, (t - it['s']) / 0.08)), 2), it['s'] <= t < max(it['e'], it['s'] + 0.12))
                             for it in L['items'])
@@ -511,16 +550,43 @@ def cmd_render(a):
             cache[key] = draw_state(L, t).tobytes()
         p.stdin.write(cache[key])
     p.stdin.close()
-    if p.wait() != 0: sys.exit('ffmpeg lỗi khi xuất.')
+    hong = p.wait() != 0
+    if toi: os.unlink(toi.name)
+    if hong: sys.exit('ffmpeg lỗi khi xuất.')
     ob = base_of(out)
     with open(ob + '.srt', 'w', encoding='utf-8') as f:
         for i, L in enumerate(layouts, 1):
-            f.write(f"{i}\n{ts(L['show'][0])} --> {ts(L['show'][1])}\n{' '.join(it['t'] for it in L['items'])}\n\n")
+            f.write(f"{i}\n{ts(L['show'][0])} --> {ts(L['show'][1])}\n{' '.join(show_text(w['w']) for w in cap['screens'][i - 1]['words'])}\n\n")
     words = [{'w': w['w'], 's': w['s'], 'e': w['e']} for sc in cap['screens'] for w in sc['words']]
     json.dump(words, open(ob + '.words.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     print(f'Xong: {out}\nPhụ đề chia màn: {ob}.srt\nLời đã sửa cho bước sau (FX Pack): {ob}.words.json')
     if overlay and video is None:
         print('Không có video: đây là lớp phụ đề nền trong suốt (ProRes 4444), kéo đè lên video trong CapCut / Premiere.')
+
+
+def cmd_mau(a):
+    need('PIL', 'Pillow')
+    from PIL import Image
+    cj, cap = load_cap(a.input); W, H = cap['W'], cap['H']
+    if a.nhom and a.nhom not in typo.NHOM: sys.exit(f'nhom: {", ".join(typo.NHOM)}')
+    st = dict(BASE, **cap['style'])
+    if not st['mau']: st = dict(BASE, **PRESETS['ro-net'], pos=st['pos'])     # đang là phụ đề thường: thử với cỡ mặc định của mẫu
+    n = len(cap['screens'])
+    if a.man and not 1 <= a.man <= n: sys.exit(f'man: 1 đến {n}')
+    # câu để thử: 4-6 chữ, có từ khoá thì càng tốt
+    i = a.man - 1 if a.man else min(range(n), key=lambda j: (abs(len(cap['screens'][j]['words']) - 5)
+                                    - .5 * any(w.get('k') for w in cap['screens'][j]['words']), j))
+    khung = Image.new('RGB', (W, H), (40, 40, 44)); video = cap.get('video')
+    if video and os.path.exists(video):
+        ws = cap['screens'][i]['words']; r = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f"{(ws[0]['s'] + ws[-1]['e']) / 2:.2f}", '-i', video,
+                            '-frames:v', '1', '-vf', f'scale={W}:{H}', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True)
+        if len(r.stdout) == W * H * 3: khung = Image.frombytes('RGB', (W, H), r.stdout)
+    out = base_of(a.input) + '.mau.png'
+    typo.anh_thu(cap, st, khung, a.nhom, i).save(out)
+    print(f'Ảnh thử: {out} (màn {i + 1}). Chọn bằng số hoặc tên:')
+    for j, m in enumerate(typo.MAU_CHU, 1):
+        if not a.nhom or m[1] == a.nhom: print(f'  {j:2d}. {m[0]:11s} {m[1]:11s} {m[7]}')
+    print('Trộn mỗi màn một mẫu: ' + ', '.join('tron-' + n for n, ds in typo.NHOM.items() if len(ds) > 1))
 
 
 ap = argparse.ArgumentParser()
@@ -531,6 +597,7 @@ p2 = sub.add_parser('style'); p2.add_argument('input'); p2.add_argument('--style
 p2.add_argument('--save')
 sub.add_parser('styles')
 pd = sub.add_parser('doctor'); pd.add_argument('--fix', action='store_true')
+p4 = sub.add_parser('mau'); p4.add_argument('input'); p4.add_argument('--nhom'); p4.add_argument('--man', type=int)
 p3 = sub.add_parser('render'); p3.add_argument('input'); p3.add_argument('--overlay', action='store_true')
 a = ap.parse_args()
-dict(plan=cmd_plan, style=cmd_style, styles=cmd_styles, render=cmd_render, doctor=cmd_doctor)[a.cmd](a)
+dict(plan=cmd_plan, style=cmd_style, styles=cmd_styles, render=cmd_render, mau=cmd_mau, doctor=cmd_doctor)[a.cmd](a)

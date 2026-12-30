@@ -17,7 +17,9 @@ Cấu hình: tối thiểu CPU 4 nhân, RAM 8 GB, ổ trống 1 GB (Whisper kho�
 
 Nói bình thường: "làm phụ đề cho video này", "đây là file .srt, ghép phụ đề lên video giúp mình", "đổi chữ đang nói sang màu hồng, bỏ nảy", "tô nền vàng sau chữ đang nói", "lưu kiểu này tên là kenh-minh".
 
-4 kiểu có sẵn: tự nhiên (mặc định), vàng nảy, nền màu, hộp tối. Chỉnh được màu chữ, màu chữ đang nói, viền, nền, nảy, cỡ chữ, số chữ mỗi màn, vị trí, viết hoa.
+4 kiểu phụ đề thường: tự nhiên (mặc định), vàng nảy, nền màu, hộp tối. Chỉnh được màu chữ, màu chữ đang nói, viền, nền, nảy, cỡ chữ, số chữ mỗi màn, vị trí, viết hoa.
+
+12 mẫu chữ phối 2 font: chữ chính đi với một chữ viết tay, màu ánh kim, chia theo ngành (người nói, bất động sản, thời trang, đồ ăn, đám cưới, làm đẹp). Nói "cho mình xem mẫu chữ", Claude xuất một ảnh có đánh số, đặt sẵn trên khung hình và câu nói trong video của bạn; bạn chọn số nào thì cả video theo mẫu đó. Muốn đổi kiểu theo từng câu thì nói "trộn mẫu ngành bất động sản".
 
 ## Tự chỉnh thêm bằng Claude của bạn
 
