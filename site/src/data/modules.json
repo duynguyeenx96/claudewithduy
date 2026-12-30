@@ -1697,6 +1697,13 @@
           "use": "nghe lời thoại, mốc thời gian từng chữ"
         },
         {
+          "name": "TinyASR",
+          "url": "https://github.com/dkaraush/tinyasr",
+          "by": "dkaraush, Telegram",
+          "license": "Apache-2.0",
+          "use": "nghe lời thoại ngay trên trình duyệt, ở bản dùng trên web"
+        },
+        {
           "name": "Be Vietnam Pro",
           "url": "https://github.com/bettergui/BeVietnamPro",
           "by": "The Be Vietnam Pro Project Authors",
@@ -1728,6 +1735,13 @@
         "cmd": "/auto-caption:auto-caption <kéo video hoặc file .srt vào>",
         "plugin": "auto-caption",
         "note": "Lần đầu Claude kiểm tra máy và báo thiếu gì. Đưa video mà không có .srt thì skill tự cài trình nghe lời thoại (khoảng 1 phút). File gốc giữ nguyên, kết quả nằm cạnh, tên có thêm đuôi _caption."
+      },
+      "tool": {
+        "line": "Chỉ cần lời thoại và file phụ đề thì dùng ngay trên web: máy nghe clip tiếng Việt, bạn sửa lời trên trang rồi tải .srt hoặc .txt. Clip không tải lên đâu cả.",
+        "req": [
+          "Chrome hoặc Edge bản mới"
+        ],
+        "web": "cong-cu/auto-caption/"
       },
       "machine": {
         "min": [

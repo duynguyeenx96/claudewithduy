@@ -1,0 +1,440 @@
+---
+import Base from '../../layouts/Base.astro';
+import { u } from '../../lib';
+// Nghe lời tiếng Việt ngay trên trình duyệt (src/asr), sửa lời trên trang rồi tải .srt / .txt. File không rời máy người dùng.
+// Luồng từng bước như trang chuan-hoa-giong: chọn 1 file → xem file → bấm Nghe lời → sửa và tải. Không tự chạy khi thả file.
+---
+<Base title="Tạo phụ đề tiếng Việt trên web: Claude with Duy" description="Kéo video vào, máy nghe lời tiếng Việt rồi chia sẵn từng dòng phụ đề. Bạn sửa lời ngay trên trang và tải file .srt hoặc .txt. Video không tải lên đâu cả." current="module" image="og.jpg">
+  <div class="wrap" style="padding-top:72px;padding-bottom:16px">
+    <div class="label" style="margin-bottom:16px">Tool · chạy trên trình duyệt</div>
+    <h1 class="h1" style="font-size:clamp(36px,5vw,60px);margin:0 0 20px">Tạo phụ đề</h1>
+    <p class="lead" style="margin:0;max-width:720px">Đưa clip nói tiếng Việt vào đây thì máy sẽ nghe rồi chép lại lời, có sẵn dấu câu và chia thành từng dòng phụ đề. Bạn sửa chỗ nghe nhầm ngay trên trang, xong thì tải file .srt để kéo vào CapCut hoặc file .txt để viết bài.</p>
+  </div>
+
+  <div class="wrap tool" data-state="pick">
+    <ol class="steps">
+      <li data-s="pick"><span>01</span>Chọn file</li>
+      <li data-s="file"><span>02</span>Nghe lời</li>
+      <li data-s="done"><span>03</span>Sửa và tải về</li>
+    </ol>
+
+    <section id="s-pick" class="nar">
+      <div id="drop">
+        <b>Kéo thả 1 clip vào đây</b>
+        <span>mp4, mov, m4v, webm hoặc wav, m4a, mp3. Tối đa 1 GB và 30 phút.</span>
+        <button class="btn sm solid" id="pick" type="button">Chọn file</button>
+        <input type="file" id="file" accept="video/mp4,video/quicktime,video/webm,.m4v,.mov,audio/*" hidden />
+      </div>
+      <p class="err" id="pick-err" role="alert" hidden></p>
+      <p class="how">Clip được xử lý ngay trên máy bạn, không tải lên đâu cả. Trang này nghe được tiếng Việt thôi, và nên dùng trên máy tính.</p>
+    </section>
+
+    <section id="s-file" class="nar" hidden>
+      <div class="file">
+        <div class="pv" id="pv"></div>
+        <div class="fi">
+          <div class="label" style="font-size:11px">File đã chọn</div>
+          <b id="f-name"></b>
+          <span class="meta" id="f-meta"></span>
+          <button class="btn sm" id="change" type="button">Đổi file</button>
+        </div>
+      </div>
+      <button class="btn solid go" id="go" type="button">Nghe lời</button>
+      <div class="prog" id="prog" hidden>
+        <div class="bar"><i id="bar"></i></div>
+        <span id="prog-t">Đang chuẩn bị…</span>
+        <p id="live" lang="vi"></p>
+        <span class="meta">Đừng đóng tab trong lúc máy đang nghe. Lần đầu dùng thì trang phải tải bộ nghe khoảng 70 MB, từ lần sau trình duyệt nhớ sẵn nên sẽ nhanh hơn.</span>
+        <button class="btn sm" id="stop" type="button" style="justify-self:start">Dừng</button>
+      </div>
+      <p class="err" id="run-err" role="alert" hidden></p>
+    </section>
+
+    <section id="s-done" hidden>
+      <div class="ed">
+        <div class="left">
+          <div class="screen" id="screen"><div class="cap" id="cap" aria-hidden="true"><span></span></div></div>
+          <div class="dl">
+            <button class="btn solid" id="srt" type="button">Tải .srt</button>
+            <button class="btn" id="txt" type="button">Tải .txt</button>
+            <button class="btn" id="copy" type="button">Chép lời</button>
+          </div>
+          <p class="meta" id="name"></p>
+          <p class="how">CapCut trên máy tính có mục nhập phụ đề từ file, bạn chọn file .srt này là chữ nằm đúng lúc nói.</p>
+          <div class="again">
+            <button class="btn sm" id="next" type="button">Làm file khác</button>
+          </div>
+        </div>
+
+        <div class="right">
+          <div class="tb">
+            <label>Mỗi dòng
+              <select id="mode">
+                <option value="ngan">Ngắn, 3 đến 6 chữ (video dọc)</option>
+                <option value="vua">Vừa, 6 đến 10 chữ</option>
+                <option value="cau">Dài, gần trọn câu (video ngang)</option>
+              </select>
+            </label>
+            <form id="fr">
+              <label>Tìm <input type="text" id="fnd" placeholder="chữ nghe nhầm" autocomplete="off" /></label>
+              <label>Thay bằng <input type="text" id="rep" placeholder="chữ đúng" autocomplete="off" /></label>
+              <button class="btn sm">Thay tất cả</button>
+            </form>
+            <button class="btn sm" id="undo" type="button" disabled>Hoàn tác</button>
+          </div>
+          <div id="lines"></div>
+          <p class="hint"><span id="stat" role="status"></span></p>
+          <p class="hint">Bấm vào một chữ để nhảy tới đúng chỗ đó, bấm thêm lần nữa để sửa. Sửa xong bấm <kbd>Enter</kbd>, hoặc <kbd>Tab</kbd> để qua chữ kế. Xoá trống một chữ thì chữ đó không có trong phụ đề nữa. Tên riêng và tiếng Anh là chỗ máy hay nghe nhầm nhất, nên bạn soát kỹ mấy chỗ đó nhé.</p>
+        </div>
+      </div>
+    </section>
+
+    <p class="how nar">Muốn chữ chạy theo lời và ghép thẳng lên video, có sẵn 12 mẫu chữ phối hai font, thì dùng <a href={u('module/auto-caption/')}>plugin Auto Caption</a>. Plugin nhận luôn file .srt bạn vừa sửa ở đây.</p>
+    <p class="how nar src">Bộ nghe là mã nguồn mở: <a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener">TinyASR</a> (Apache-2.0) và <a href="https://github.com/snakers4/silero-vad" target="_blank" rel="noopener">Silero VAD</a> (MIT).</p>
+  </div>
+
+  <script>
+    import { FFmpeg } from '@ffmpeg/ffmpeg';
+    import { toBlobURL } from '@ffmpeg/util';
+    import { align, chunk, cueText, loudness, replaceAll, silences, tidy, toSrt, toTxt, type Heard, type Mode, type Word } from '../../asr/captions';
+
+    const MAX_MB = 1024, MAX_MIN = 30;
+    const CORE = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
+    const VID = ['.mp4', '.mov', '.m4v', '.webm'], AUD = ['.wav', '.m4a', '.mp3', '.aac'];
+
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
+    const tool = $('.tool'), drop = $('#drop');
+    const extOf = (n: string) => (n.match(/\.[^.]+$/)?.[0] || '').toLowerCase();
+    const mb = (b: number) => b >= 1048576 ? (b / 1048576).toFixed(b >= 104857600 ? 0 : 1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+    const clock = (s: number, d = 0) => `${Math.floor(s / 60)}:${(d ? (Math.floor(s % 60 * 10) / 10).toFixed(1) : String(Math.floor(s % 60))).padStart(d ? 4 : 2, '0')}`;
+
+    type State = 'pick' | 'file' | 'run' | 'done';
+    let state: State = 'pick', cur: File | null = null, pvUrl = '', player: HTMLMediaElement | null = null, portrait = true;
+    let cues: Word[][] = [], past: string[] = [], dirty = false;
+    const setState = (s: State) => {
+      state = s; tool.dataset.state = s;
+      $('#s-pick').hidden = s !== 'pick'; $('#s-file').hidden = s !== 'file' && s !== 'run'; $('#s-done').hidden = s !== 'done';
+      const busy = s === 'run';
+      $<HTMLButtonElement>('#change').disabled = busy; $('#go').hidden = busy; $('#prog').hidden = !busy;
+      const order = ['pick', 'file', 'done'], at = order.indexOf(busy ? 'file' : s);
+      document.querySelectorAll<HTMLElement>('.steps li').forEach((li, i) => { li.className = i < at ? 'past' : i === at ? 'on' : ''; });
+    };
+    const showErr = (id: string, msg = '') => { const e = $(id); e.textContent = msg; e.hidden = !msg; };
+
+    // ---------- Bước 1 ----------
+    function probe(url: string, isVid: boolean): Promise<{ w?: number; h?: number; dur?: number; el?: HTMLMediaElement }> {
+      return new Promise(res => {
+        const el = document.createElement(isVid ? 'video' : 'audio') as HTMLMediaElement;
+        let done = false; const fin = (r: object) => { if (!done) { done = true; res(r); } };
+        el.preload = 'metadata'; el.controls = true; (el as HTMLVideoElement).playsInline = true;
+        el.onloadedmetadata = () => fin({ w: (el as HTMLVideoElement).videoWidth || undefined, h: (el as HTMLVideoElement).videoHeight || undefined, dur: isFinite(el.duration) ? el.duration : undefined, el });
+        el.onerror = () => fin({}); setTimeout(() => fin({}), 5000);
+        el.src = url;
+      });
+    }
+    const longMsg = `Clip dài quá ${MAX_MIN} phút. Bạn cắt thành từng phần rồi làm lần lượt nhé.`;
+    async function choose(files: FileList | null | undefined) {
+      if (state !== 'pick' || !files?.length || drop.classList.contains('busy')) return;
+      showErr('#pick-err');
+      const file = files[0], ext = extOf(file.name), isVid = VID.includes(ext);
+      if (!isVid && !AUD.includes(ext)) return showErr('#pick-err', `"${file.name}" không phải mp4, mov, m4v, webm, wav, m4a, mp3.`);
+      if (file.size > MAX_MB * 1048576) return showErr('#pick-err', `"${file.name}" nặng ${mb(file.size)}, quá 1 GB. Bạn xuất riêng phần tiếng ra m4a hoặc mp3 rồi đưa vào, kết quả vẫn y như vậy.`);
+      drop.classList.add('busy');
+      const url = URL.createObjectURL(file), info = await probe(url, isVid);
+      drop.classList.remove('busy');
+      if ((info.dur ?? 0) > MAX_MIN * 60) { URL.revokeObjectURL(url); return showErr('#pick-err', longMsg); }
+      cur = file; pvUrl = url; player = info.el ?? null; portrait = !info.w || info.h! >= info.w;
+      const pv = $('#pv'); pv.replaceChildren(); pv.className = 'pv' + (isVid ? '' : ' aud');
+      if (player) pv.append(player);
+      else { const s = document.createElement('span'); s.className = 'meta'; s.textContent = 'Trình duyệt không xem trước được file này, nhưng vẫn nghe lời bình thường.'; pv.append(s); }
+      $('#f-name').textContent = file.name;
+      $('#f-meta').textContent = [ext.slice(1).toUpperCase(), info.w && `${info.w}×${info.h}`, info.dur && clock(info.dur), mb(file.size)].filter(Boolean).join(' · ');
+      showErr('#run-err', files.length > 1 ? `Mỗi lần làm một file thôi, nên trang lấy file đầu tiên (${file.name}).` : '');
+      setState('file');
+    }
+    function clearFile() {
+      player?.pause(); player?.remove(); player = null;
+      if (pvUrl) URL.revokeObjectURL(pvUrl);
+      pvUrl = ''; cur = null; cues = []; past = []; dirty = false; $('#pv').replaceChildren(); $('#lines').replaceChildren();
+      showErr('#run-err'); showErr('#pick-err'); setState('pick');
+    }
+
+    // ---------- Bước 2: tách tiếng rồi nghe ----------
+    const prog = (pct: number, text: string) => { $('#bar').style.width = Math.round(pct) + '%'; $('#prog-t').textContent = `${text} ${Math.round(pct)}%`; };
+    let ff: FFmpeg | null = null, worker: Worker | null = null, abort: ((e: Error) => void) | null = null;
+    const STOP = 'stop';
+
+    async function pcmOf(file: File) {
+      if (!ff) {
+        const f = new FFmpeg();
+        const [coreURL, wasmURL] = await Promise.all([toBlobURL(`${CORE}/ffmpeg-core.js`, 'text/javascript'), toBlobURL(`${CORE}/ffmpeg-core.wasm`, 'application/wasm')])
+          .catch(() => { throw new Error('Không tải được bộ tách tiếng. Bạn kiểm tra mạng rồi bấm lại nhé.'); });
+        await f.load({ coreURL, wasmURL }); ff = f;
+      }
+      const f = ff, log: string[] = [], onLog = ({ message }: { message: string }) => log.push(message);
+      prog(8, 'Đang tách tiếng…'); f.on('log', onLog);
+      try {
+        await f.createDir('/in').catch(() => {}); await f.mount('WORKERFS' as any, { files: [file] }, '/in');
+        const code = await f.exec(['-hide_banner', '-nostats', '-y', '-i', '/in/' + file.name, '-map', '0:a:0', '-vn', '-t', String(MAX_MIN * 60 + 1),
+          '-af', 'aresample=16000:async=1:first_pts=0', '-ac', '1', '-f', 'f32le', '/a.f32']);
+        if (!/Stream #\S+.*Audio:/.test(log.join('\n'))) throw new Error('File này không có tiếng nên không có lời để chép.');
+        if (code) throw new Error('Không đọc được phần tiếng của file này. Bạn thử xuất lại ra mp4 hoặc m4a rồi đưa vào nhé.');
+        const d = await f.readFile('/a.f32') as Uint8Array;
+        return new Float32Array(d.buffer, d.byteOffset, d.byteLength >> 2).slice();
+      } finally {
+        f.off('log', onLog);
+        if (ff === f) { await f.deleteFile('/a.f32').catch(() => {}); await f.unmount('/in').catch(() => {}); }
+      }
+    }
+    function hear(pcm: Float32Array): Promise<Heard[]> {
+      return new Promise((ok, no) => {
+        const w = worker = new Worker(new URL('../../asr/worker.ts', import.meta.url), { type: 'module' }), out: Heard[] = [];
+        w.onerror = () => no(new Error('Bộ nghe không chạy được trên trình duyệt này. Bạn thử bằng Chrome hoặc Edge bản mới nhé.'));
+        w.onmessage = ({ data: d }) => {
+          if (d.error) no(new Error(d.error));
+          else if (d.done) ok(out);
+          else if (d.load != null) prog(15 + 25 * d.load, 'Đang tải bộ nghe…');
+          else { out.push(...d.words); prog(40 + 59 * d.at, 'Đang nghe…'); $('#live').textContent = out.slice(-40).map(x => x.text).join(' '); }
+        };
+        w.postMessage({ pcm }, [pcm.buffer]);
+      });
+    }
+    async function start() {
+      if (state !== 'file' || !cur) return;
+      player?.pause(); showErr('#run-err'); $('#live').textContent = ''; setState('run'); prog(2, 'Đang chuẩn bị…');
+      const stopped = new Promise<never>((_, no) => { abort = no; });
+      try {
+        const words = await Promise.race([stopped, (async () => {
+          const pcm = await pcmOf(cur!);
+          if (pcm.length > MAX_MIN * 60 * 16000) throw new Error(longMsg);
+          const loud = loudness(pcm), gaps = silences(pcm, loud);
+          if (loud < 0.0005) throw new Error('File này gần như im lặng nên không có lời để chép.');
+          if (loud < 0.05) { const g = 0.12 / loud; for (let i = 0; i < pcm.length; i++) pcm[i] = Math.max(-1, Math.min(1, pcm[i] * g)); }
+          prog(15, 'Đang mở bộ nghe…');
+          return align(tidy(await hear(pcm)), gaps);
+        })()]);
+        if (!words.length) throw new Error('Máy không nghe thấy lời nói tiếng Việt nào trong file này.');
+        const mode: Mode = portrait ? 'ngan' : 'cau'; $<HTMLSelectElement>('#mode').value = mode;
+        cues = chunk(words, mode); past = []; dirty = true;
+        const box = $('#screen'); box.className = 'screen' + (player instanceof HTMLVideoElement ? '' : ' aud');
+        box.querySelector('video,audio')?.remove(); if (player) box.prepend(player);
+        $('#name').textContent = cur.name; $<HTMLInputElement>('#fnd').value = $<HTMLInputElement>('#rep').value = '';
+        setState('done'); render(); tool.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e: any) {
+        if (e?.message === STOP || !/^[A-ZÀ-Ỹ]/.test(e?.message || '') || e instanceof WebAssembly.RuntimeError) { ff?.terminate(); ff = null; }
+        setState('file');
+        if (e?.message !== STOP) showErr('#run-err', e?.message || 'Có lỗi lạ. Bạn bấm Nghe lời lại nhé.');
+      } finally { worker?.terminate(); worker = null; abort = null; }
+    }
+
+    // ---------- Bước 3: sửa lời ----------
+    const lines = $('#lines');
+    const spanOf = (w: Word) => {
+      const s = document.createElement('span');
+      s.className = 'w' + (!w.w ? ' del' : w.w !== w.o ? ' fixed' : ''); s.textContent = w.w || w.o; s.tabIndex = 0;
+      if (w.w !== w.o) s.title = 'Máy nghe: ' + w.o;
+      ref.set(s, w); return s;
+    };
+    const ref = new WeakMap<Element, Word>();
+    function render() {
+      lines.replaceChildren(...cues.map(c => {
+        const row = document.createElement('div'); row.className = 'ln';
+        const tm = document.createElement('button'); tm.type = 'button'; tm.className = 'tm'; tm.textContent = clock(c[0].s, 1); tm.title = 'Nghe từ đây'; tm.dataset.t = String(c[0].s);
+        const tx = document.createElement('div'); tx.className = 'tx';
+        c.forEach((w, i) => tx.append(...(i ? [' '] : []), spanOf(w)));
+        row.append(tm, tx); return row;
+      }));
+      stat(); shown = -1; tick();
+    }
+    function stat(extra = '') {
+      const ws = cues.flat(), live = cues.filter(c => cueText(c)).length;
+      $('#stat').textContent = [extra, `${live} dòng phụ đề`, `${ws.filter(w => w.w !== w.o).length} chữ đã sửa`].filter(Boolean).join(' · ');
+      $<HTMLButtonElement>('#undo').disabled = !past.length;
+    }
+    const snap = () => { past.push(JSON.stringify([cues, $<HTMLSelectElement>('#mode').value])); if (past.length > 50) past.shift(); dirty = true; };
+    function undo() {
+      const p = past.pop(); if (!p) return;
+      const [c, m] = JSON.parse(p); cues = c; lastMode = $<HTMLSelectElement>('#mode').value = m; dirty = true; render(); stat('Đã hoàn tác');
+    }
+    const seek = (t: number) => { if (player) player.currentTime = t + 0.01; };
+    let sel: Element | null = null;
+    function select(s: Element | null) { sel?.classList.remove('sel'); sel = s; s?.classList.add('sel'); }
+    function edit(s: HTMLElement) {
+      player?.pause(); select(s); s.textContent = ref.get(s)!.w; s.contentEditable = 'true'; s.focus();
+      getSelection()?.selectAllChildren(s);
+    }
+    /** Chốt chữ đang sửa; trả về span mới thay chỗ. */
+    function commit(s: HTMLElement, keep = true) {
+      const w = ref.get(s)!, t = (s.textContent || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+      s.contentEditable = 'false';
+      if (keep && t !== w.w) { snap(); w.w = t; }
+      const n = spanOf(w); s.replaceWith(n); if (sel === s) select(n); stat(); shown = -1; tick(); return n;
+    }
+    const editing = (t: EventTarget | null) => (t as HTMLElement)?.closest?.<HTMLElement>('.w[contenteditable=true]') ?? null;
+    lines.addEventListener('click', e => {
+      const t = e.target as HTMLElement, tm = t.closest<HTMLElement>('.tm');
+      if (tm) { seek(+tm.dataset.t!); player?.play().catch(() => {}); return; }
+      const w = t.closest<HTMLElement>('.w'); if (!w || editing(w)) return;
+      if (w === sel) edit(w); else { select(w); seek(ref.get(w)!.s); }
+    });
+    lines.addEventListener('keydown', e => {
+      const w = editing(e.target);
+      if (!w) { const f = (e.target as HTMLElement).closest<HTMLElement>('.w'); if (f && e.key === 'Enter') { e.preventDefault(); edit(f); } return; }
+      if (e.isComposing) return;
+      if (e.key === 'Enter') { e.preventDefault(); commit(w).focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); commit(w, false).focus(); }
+      else if (e.key === 'Tab') {
+        e.preventDefault(); const n = commit(w), all = [...lines.querySelectorAll<HTMLElement>('.w')], to = all[all.indexOf(n) + (e.shiftKey ? -1 : 1)];
+        if (to) { edit(to); to.scrollIntoView({ block: 'nearest' }); } else n.focus();
+      }
+    });
+    lines.addEventListener('focusout', e => { const w = editing(e.target); if (w && w.isConnected) commit(w); });
+    lines.addEventListener('paste', e => {
+      if (!editing(e.target)) return;
+      e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData?.getData('text/plain') || '').replace(/\s+/g, ' '));
+    });
+    $('#fr').addEventListener('submit', e => {
+      e.preventDefault();
+      const f = $<HTMLInputElement>('#fnd'), r = $<HTMLInputElement>('#rep'); if (!f.value.trim()) return f.focus();
+      const before = past.length; snap(); const n = replaceAll(cues, f.value, r.value);
+      if (!n) { past.length = before; return stat(`Không thấy "${f.value.trim()}"`); }
+      f.value = r.value = ''; render(); stat(`Đã thay ${n} chỗ`);
+    });
+    let lastMode = 'ngan';
+    $<HTMLSelectElement>('#mode').onfocus = e => { lastMode = (e.target as HTMLSelectElement).value; };
+    $<HTMLSelectElement>('#mode').onchange = e => {
+      const el = e.target as HTMLSelectElement, m = el.value as Mode; el.value = lastMode; snap(); el.value = lastMode = m;
+      cues = chunk(cues.flat(), m); render();
+    };
+    $('#undo').onclick = undo;
+
+    // Phụ đề chạy theo video, dòng đang nói được tô và cuộn theo
+    let shown = -1;
+    function tick() {
+      if (state !== 'done' || !player) return;
+      const t = player.currentTime; let i = -1;
+      for (let k = 0; k < cues.length && cues[k][0].s <= t + 0.02; k++) i = k;
+      const row = lines.children[i], on = i >= 0 && t < cues[i][cues[i].length - 1].e + 0.15;
+      if (i !== shown) {
+        lines.querySelector('.ln.cur')?.classList.remove('cur'); row?.classList.add('cur'); shown = i;
+        if (row && !player.paused) { const a = row as HTMLElement; if (a.offsetTop < lines.scrollTop || a.offsetTop + a.offsetHeight > lines.scrollTop + lines.clientHeight) lines.scrollTo({ top: a.offsetTop - lines.clientHeight / 3, behavior: 'smooth' }); }
+      }
+      const txt = on ? cueText(cues[i]) : '', cap = $('#cap span'); if (cap.textContent !== txt) cap.textContent = txt;
+      lines.querySelector('.w.now')?.classList.remove('now');
+      if (on && row) { const ws = row.querySelectorAll('.w'); let k = 0; cues[i].forEach((w, j) => { if (w.s <= t + 0.02) k = j; }); ws[k]?.classList.add('now'); }
+    }
+    (function loop() { requestAnimationFrame(loop); if (player && !player.paused) tick(); })();
+    document.addEventListener('seeked', e => { if (e.target === player) tick(); }, true);
+
+    // ---------- Tải về ----------
+    function save(ext: 'srt' | 'txt', body: string) {
+      const a = document.createElement('a'), url = URL.createObjectURL(new Blob([body], { type: ext === 'srt' ? 'application/x-subrip' : 'text/plain;charset=utf-8' }));
+      a.href = url; a.download = cur!.name.replace(/\.[^.]+$/, '') + '.' + ext; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); dirty = false;
+    }
+    $('#srt').onclick = () => save('srt', toSrt(cues));
+    $('#txt').onclick = () => save('txt', toTxt(cues));
+    $('#copy').onclick = async () => {
+      const b = $('#copy'), ok = await navigator.clipboard.writeText(toTxt(cues).trim()).then(() => true, () => false);
+      b.textContent = ok ? 'Đã chép' : 'Không chép được'; setTimeout(() => { b.textContent = 'Chép lời'; }, 1600);
+    };
+
+    // ---------- Sự kiện ----------
+    $('#pick').onclick = () => $('#file').click();
+    $<HTMLInputElement>('#file').onchange = async e => { const i = e.target as HTMLInputElement; await choose(i.files); i.value = ''; };
+    $('#change').onclick = clearFile;
+    $('#next').onclick = () => { if (dirty && past.length && !confirmNext()) return; clearFile(); };
+    /** Có sửa mà chưa tải: bấm lần đầu chỉ nhắc, bấm lần hai mới bỏ. */
+    let warned = false;
+    function confirmNext() {
+      if (warned) { warned = false; $('#next').textContent = 'Làm file khác'; return true; }
+      warned = true; $('#next').textContent = 'Bạn chưa tải bản đã sửa, bấm lần nữa để bỏ';
+      setTimeout(() => { warned = false; $('#next').textContent = 'Làm file khác'; }, 5000); return false;
+    }
+    $('#go').onclick = start;
+    $('#stop').onclick = () => abort?.(new Error(STOP));
+    ['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => {
+      e.preventDefault(); const d = (e as DragEvent).dataTransfer; if (d) d.dropEffect = state === 'pick' ? 'copy' : 'none';
+      if (state === 'pick') drop.classList.add('over');
+    }));
+    ['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); if (t === 'drop' || !(e as DragEvent).relatedTarget) drop.classList.remove('over'); }));
+    document.addEventListener('drop', e => { if (state === 'pick') choose((e as DragEvent).dataTransfer?.files); });
+    document.addEventListener('keydown', e => {
+      if (state !== 'done' || (e.target as HTMLElement).closest('input,select,button,a,video,audio,[contenteditable=true]')) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+      else if (e.code === 'Space' && player) { e.preventDefault(); player.paused ? player.play().catch(() => {}) : player.pause(); }
+    });
+    window.addEventListener('beforeunload', e => { if (state === 'run' || (state === 'done' && dirty)) e.preventDefault(); });
+    setState('pick');
+  </script>
+
+  <style>
+    .tool{padding-bottom:112px;scroll-margin-top:72px}
+    .tool [hidden]{display:none !important}
+    .nar{max-width:860px}
+    .steps{list-style:none;display:flex;gap:8px 28px;flex-wrap:wrap;padding:0;margin:24px 0 20px;font-size:14px;color:var(--mute)}
+    .steps li{display:flex;align-items:center;gap:8px}
+    .steps li span{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-radius:20px;padding:2px 7px}
+    .steps li.on{color:var(--ink);font-weight:600}
+    .steps li.on span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+    .steps li.past span{border-color:var(--ink);color:var(--ink)}
+    #drop{display:grid;justify-items:center;gap:8px;border:1.5px dashed var(--line2);border-radius:6px;background:var(--bg2);padding:44px 16px;text-align:center;color:var(--mute);font-size:14px}
+    #drop.over{border-color:var(--accent);color:var(--accent-t)}
+    #drop.busy{opacity:.5;pointer-events:none}
+    #drop b{color:var(--ink);font-size:17px}
+    #drop .btn{margin-top:8px}
+    .file{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:20px;align-items:start;border:1px solid var(--ink);border-radius:4px;padding:14px;background:var(--bg)}
+    .pv{background:#111;border-radius:3px;overflow:hidden;display:grid;place-items:center;min-height:80px}
+    .pv :global(video){width:100%;max-height:320px;display:block}
+    .pv.aud{background:none}
+    .pv.aud :global(audio),.screen.aud :global(audio){width:100%}
+    .pv :global(.meta){color:#ccc;padding:16px;text-align:center}
+    .fi{display:grid;gap:6px;justify-items:start;min-width:0}
+    .fi b{font-size:18px;overflow-wrap:anywhere}
+    .fi .btn{margin-top:8px}
+    .meta{font-family:var(--mono);font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+    .go{margin-top:20px;min-width:200px}
+    .prog{display:grid;gap:8px;margin-top:20px}
+    .bar{height:8px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+    .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+    #prog-t{font-size:15px;font-weight:500}
+    #live{margin:0;min-height:3.1em;font-size:15px;line-height:1.55;color:var(--ink2)}
+    .err{color:var(--accent-t);font-size:14px;margin:12px 0 0;font-weight:500}
+    .how{color:var(--ink2);font-size:14px;line-height:1.55;margin:16px 0 0}
+    .src{color:var(--mute);font-size:13px}
+
+    .ed{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:start}
+    .left{position:sticky;top:84px}
+    .screen{position:relative;background:#111;border-radius:4px;overflow:hidden;container-type:inline-size;min-height:40px}
+    .screen :global(video){display:block;width:100%;max-height:calc(100vh - 330px);min-height:180px}
+    .screen.aud{background:none;overflow:visible}
+    .cap{position:absolute;left:6%;right:6%;bottom:22%;text-align:center;pointer-events:none;color:#fff;font-weight:600;font-size:clamp(14px,6cqw,26px);line-height:1.25;text-shadow:0 1px 2px rgba(0,0,0,.7),0 2px 14px rgba(0,0,0,.6);text-wrap:balance}
+    .screen.aud .cap{position:static;color:var(--ink);text-shadow:none;margin-top:10px;min-height:2.6em}
+    .dl{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .again{margin-top:16px}
+    .tb{display:flex;gap:12px 16px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+    .tb label{display:grid;gap:5px;font-size:12px;color:var(--mute)}
+    .tb form{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+    .tb select,.tb input{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:7px 9px;min-width:0}
+    .tb input{width:140px}
+    #undo:disabled{opacity:.4;cursor:default}
+    #lines{position:relative;max-height:min(640px,calc(100vh - 220px));min-height:280px;overflow:auto;border:1px solid var(--ink);border-radius:4px;background:var(--bg)}
+    #lines :global(.ln){display:grid;grid-template-columns:58px 1fr;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);align-items:baseline}
+    #lines :global(.ln:last-child){border-bottom:0}
+    #lines :global(.ln.cur){background:var(--bg2)}
+    #lines :global(.tm){font:12px/1.6 var(--mono);color:var(--mute);background:none;border:0;padding:0;text-align:left;cursor:pointer}
+    #lines :global(.tm:hover){color:var(--accent-t)}
+    #lines :global(.tx){font-size:16px;line-height:1.7}
+    #lines :global(.w){cursor:pointer;border-radius:3px;padding:1px 2px}
+    #lines :global(.w:hover){background:var(--line)}
+    #lines :global(.w.sel){box-shadow:0 0 0 1px var(--ink)}
+    #lines :global(.w.now){background:var(--ink);color:var(--bg)}
+    #lines :global(.w.fixed:not(.now)){text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px}
+    #lines :global(.w.del){color:var(--mute);text-decoration:line-through}
+    #lines :global(.w[contenteditable=true]){background:var(--bg);color:var(--ink);cursor:text;outline:2px solid var(--accent);display:inline-block;min-width:1.5em;box-shadow:none;text-decoration:none}
+    .hint{color:var(--mute);font-size:13px;line-height:1.6;margin:10px 0 0}
+    #stat{color:var(--ink);font-weight:500}
+    kbd{font:11px var(--mono);border:1px solid var(--line2);border-radius:3px;padding:1px 5px}
+    @media (max-width:860px){ .ed{grid-template-columns:1fr} .left{position:static} .screen :global(video){max-height:46vh} }
+    @media (max-width:640px){ .file{grid-template-columns:1fr} }
+  </style>
+</Base>
