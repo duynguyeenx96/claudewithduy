@@ -1,0 +1,17 @@
+{
+  "nam": 2026,
+  "mau": "#b8431a",
+  "nhac": { "mau": "house" },
+  "clip": [{ "file": "clip/chao.mp4", "tu": 0, "den": 4 }],
+  "mo_dau": ["anh/01.jpg", "anh/02.jpg", "anh/03.jpg", "anh/04.jpg"],
+  "moc": [
+    { "thang": 2, "chu": "Bắt đầu học Python", "anh": ["anh/hoc-1.jpg", "anh/hoc-2.jpg", "anh/ban-lam-viec.jpg"] },
+    { "thang": 5, "chu": "Nhận việc mới\nvai trò Backend", "nen": "anh/van-phong.jpg", "anh": ["anh/code-1.jpg", "anh/code-2.jpg"] },
+    { "thang": 9, "chu": "Làm app ghi chú", "app": { "cua_so": "anh/app-mac.png", "iphone": "anh/app-iphone.png" } },
+    {
+      "thang": 11, "chu": "Ra mắt bản web", "phu": "Gõ một câu là tìm được ghi chú", "nhip": 2,
+      "app": { "mac": { "file": "clip/web.mp4", "tu": 2, "den": 8, "nhanh": 1.4, "cham": { "luc": 1, "x": 50, "y": 8 }, "zoom": { "luc": 2, "muc": 1.4, "x": 50, "y": 20 } } }
+    }
+  ],
+  "ket": { "nen": "anh/ket.jpg", "dong1": "Tên của bạn", "dong2": "trang-cua-ban.com" }
+}

@@ -214,6 +214,20 @@
         "map",
         "3d"
       ]
+    },
+    {
+      "name": "recap-nam",
+      "source": "./plugins/recap-nam",
+      "description": "Video recap một năm: Claude đọc memory và lịch sử project, đưa kịch bản và nhạc cho bạn chọn, rồi dựng video dọc 9:16.",
+      "category": "video",
+      "license": "MIT",
+      "keywords": [
+        "video",
+        "recap",
+        "tổng kết năm",
+        "year in review",
+        "hyperframes"
+      ]
     }
   ]
 }

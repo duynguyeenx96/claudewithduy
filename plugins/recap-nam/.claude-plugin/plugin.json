@@ -1,0 +1,9 @@
+{
+  "name": "recap-nam",
+  "version": "1.0.0",
+  "description": "Video recap một năm: Claude đọc memory và lịch sử project để nhớ lại bạn đã làm gì, đưa 2-3 kịch bản và nhạc cho bạn chọn, rồi dựng video dọc 9:16 với ảnh, giao diện app và số năm cuộn sang năm mới.",
+  "author": { "name": "Claude with Duy" },
+  "homepage": "https://github.com/duynguyeenx96/claudewithduy/tree/main/plugins/recap-nam",
+  "repository": "https://github.com/duynguyeenx96/claudewithduy",
+  "license": "MIT"
+}
