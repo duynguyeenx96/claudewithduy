@@ -24,7 +24,7 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / 'site'
 DB = 'claudewithduy-shop'
-OUT = Path(__file__).resolve().parent.parent / 'work' / 'email'
+OUT = Path(__file__).resolve().parent.parent / 'work' / 'site' / 'email'
 ROOT = Path(__file__).resolve().parent.parent
 MKT = json.loads((ROOT / '.claude-plugin' / 'marketplace.json').read_text())
 MKT_NAME, MKT_PLUGINS = MKT['name'], {p['name'] for p in MKT['plugins']}

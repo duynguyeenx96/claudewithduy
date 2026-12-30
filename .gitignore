@@ -20,6 +20,9 @@ site/.dev.vars
 site/.env
 site/.wrangler/
 
+# bản xuất cuối, gom theo loại: output/<loại>/<tên>/
+output/
+
 # thư mục dựng video (project HyperFrames, tách nền, bản xuất), file nặng
 work/
 
